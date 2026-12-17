@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, createContext, useContext, useState } from "react";
 import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { registerGSAPPlugins } from "@/lib/motion";
 
 export const LENIS_EXPO_EASING = (t: number) =>
   t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
@@ -32,8 +35,15 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       smoothWheel: true,
       wheelMultiplier: 0.95,
       touchMultiplier: 1.4,
-      autoRaf: true,
+      autoRaf: false,
     });
+
+    // One clock for both: GSAP's ticker drives Lenis, and every Lenis scroll updates ScrollTrigger.
+    registerGSAPPlugins();
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     lenisRef.current = lenis;
     setLenisInstance(lenis);
@@ -72,6 +82,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
+      gsap.ticker.remove(tick);
       if (resizeObserver) {
         resizeObserver.disconnect();
       }
