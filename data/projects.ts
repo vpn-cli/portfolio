@@ -226,11 +226,11 @@ export const projects: CaseStudy[] = [
       "Tailwind CSS v4",
     ],
     heroClip: {
-      mp4: "/projects/appforge/appforge-copilot-demo.mp4",
-      webm: "/projects/appforge/appforge-copilot-demo.webm",
-      poster: "/projects/appforge/appforge-hero-redesign.webp",
+      mp4: "/projects/appforge/appforge-prompt-to-dashboard-light.mp4",
+      webm: "/projects/appforge/appforge-prompt-to-dashboard-light.webm",
+      poster: "/projects/appforge/appforge-prompt-to-dashboard-light-poster.webp",
       caption:
-        "Ask Copilot morphs into the JSON builder to stream Zod-validated components into live preview.",
+        "Recorded in the live sandbox: one Copilot prompt becomes area-chart stats, trend cards and an orders table, validated and rendered in the preview.",
     },
     problemVisualCaption:
       "Unchecked JSX eval() versus strict Zod AST validation and tenant-isolated DDL.",
