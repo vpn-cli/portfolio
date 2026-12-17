@@ -497,6 +497,7 @@ html .home-cta {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.045em;
+  color: var(--pt-title);
 }
 
 .work-card-lead {

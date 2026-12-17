@@ -388,7 +388,7 @@ export function ProjectShowcase({
                   <h2
                     id={`${item.slug}-title`}
                     data-sr="rise"
-                    className="font-display font-normal text-[clamp(3rem,4.6vw,5.5rem)] leading-[0.9] tracking-[-0.055em] text-[var(--text-primary)]"
+                    className="font-display font-normal text-[clamp(3rem,4.6vw,5.5rem)] leading-[0.9] tracking-[-0.055em] text-[var(--pt-title)]"
                   >
                     <span>{item.title}</span>
                   </h2>
