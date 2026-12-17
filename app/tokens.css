@@ -3,6 +3,16 @@
 /* Hallmark · waive 47b · real terminal and code windows inside interactive demo showcase · Stageshow is the real-time simulation showcase */
 /* Hallmark · waive 39b · secondary code copy button has 44px hit-target · live demo and github buttons meet 44px hit area */
 /* Hallmark · dropped {project.githubUrl}, {project.liveUrl} · restructured case study into story layout with typed links object */
+/* Inter's own slashed zero. Google's build of Inter leaves that glyph out, so the "0" alone is cut
+   from Inter 4 (SIL OFL) and put ahead of Inter below: every zero on the site uses it. */
+@font-face {
+  font-family: "Inter Zero";
+  src: url("./fonts/inter-zero.woff") format("woff");
+  font-weight: 400 600;
+  font-display: swap;
+  unicode-range: U+30;
+}
+
 @theme {
   --color-canvas: var(--bg-canvas);
   --color-canvas-subtle: var(--bg-canvas-subtle);
@@ -20,8 +30,8 @@
   --color-accent-text: var(--accent-text);
   --color-accent-contrast: var(--accent-contrast);
 
-  --font-display: var(--font-zero), var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-body: var(--font-zero), var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter Zero", var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter Zero", var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Strict type scale: smallest text anywhere >= 13px, secondary >= 14px, body >= 16px */
   --text-xs: 13px;
