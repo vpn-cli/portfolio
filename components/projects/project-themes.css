@@ -1,0 +1,136 @@
+/* Each project's own colours, taken from its UI: AppForge's violet, Sportz's scoreboard yellow,
+   StreamMart's infra navy. Used by the /projects field, the home page strip and the loader.
+
+   Inside an element with [data-project-theme], the site's tokens follow the project, so text,
+   buttons, toggles and the StreamMart diagram pick up its palette without their own rules.
+   The --pt-* values are registered so a field that switches project fades between palettes. */
+
+@property --pt-field {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --pt-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --pt-ink-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --pt-chip {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --pt-panel {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --pt-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --pt-accent-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+
+@property --pt-dot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+/* The primary action is the field's inverse in the project's own hue. */
+[data-project-theme="appforge"] {
+  --pt-field: oklch(0.225 0.075 289);
+  --pt-ink: oklch(0.97 0.012 289);
+  --pt-ink-2: oklch(0.83 0.04 289);
+  --pt-chip: oklch(0.3 0.085 289);
+  --pt-panel: oklch(0.27 0.08 289);
+  --pt-accent: oklch(0.91 0.055 289);
+  --pt-accent-ink: oklch(0.25 0.1 289);
+  --pt-dot: oklch(0.74 0.16 289);
+  color-scheme: dark;
+}
+
+[data-project-theme="sockets"] {
+  --pt-field: oklch(0.9 0.15 97);
+  --pt-ink: oklch(0.2 0.02 85);
+  --pt-ink-2: oklch(0.36 0.04 85);
+  --pt-chip: oklch(0.835 0.14 95);
+  --pt-panel: oklch(0.855 0.145 96);
+  --pt-accent: oklch(0.2 0.02 85);
+  --pt-accent-ink: oklch(0.93 0.13 97);
+  --pt-dot: oklch(0.58 0.21 28);
+  color-scheme: light;
+}
+
+[data-project-theme="stream-mart"] {
+  --pt-field: oklch(0.22 0.05 248);
+  --pt-ink: oklch(0.965 0.01 248);
+  --pt-ink-2: oklch(0.81 0.03 248);
+  --pt-chip: oklch(0.295 0.06 248);
+  --pt-panel: oklch(0.265 0.056 248);
+  --pt-accent: oklch(0.88 0.07 225);
+  --pt-accent-ink: oklch(0.22 0.06 248);
+  --pt-dot: oklch(0.8 0.12 200);
+  color-scheme: dark;
+}
+
+[data-project-theme] {
+  --text-primary: var(--pt-ink);
+  --text-secondary: var(--pt-ink-2);
+  --text-tertiary: var(--pt-ink-2);
+  --bg-canvas: var(--pt-field);
+  --bg-canvas-subtle: var(--pt-panel);
+  --surface-tile: var(--pt-panel);
+  --surface-tile-hover: var(--pt-chip);
+  --surface-tile-elevated: var(--pt-chip);
+  --border-subtle: var(--pt-chip);
+  --border-hover: var(--pt-ink-2);
+  --border-focus: var(--pt-ink);
+  --accent-color: var(--pt-accent);
+  --accent-hover: color-mix(in oklch, var(--pt-accent), var(--pt-field) 16%);
+  --accent-text: var(--pt-ink);
+  --accent-contrast: var(--pt-accent-ink);
+  --selection-bg: color-mix(in oklch, var(--pt-accent), transparent 60%);
+  background-color: var(--pt-field);
+  color: var(--pt-ink);
+}
+
+/* A pill: a filled step in tone, never an outline */
+.pt-pill {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--pt-chip);
+  padding: 0.3rem 0.875rem;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--pt-ink);
+  white-space: nowrap;
+}
+
+.pt-pill-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 9999px;
+  background-color: var(--pt-dot);
+}

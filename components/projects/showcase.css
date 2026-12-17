@@ -8,40 +8,31 @@
   max-width: calc((100svh - 11rem) * 1.6);
 }
 
-/* The showcase band: one dark field in both themes, using the dark theme's own values so
-   everything inside (text, toggles, the StreamMart diagram) follows it. The real product
-   screens sit on it with no frame or shadow; the tone step is the edge. */
+/* The showcase band takes the active project's palette (project-themes.css) and fades to the
+   next one as its chapter reaches the middle of the screen. The real product screens sit on
+   it with no frame or shadow; the tone step is the edge. */
 .showcase-field {
-  --field: oklch(0.175 0.014 var(--tint-hue));
-  --bg-canvas: var(--field);
-  --bg-canvas-subtle: oklch(0.15 0.014 var(--tint-hue));
-  --surface-tile: oklch(0.215 0.016 var(--tint-hue));
-  --surface-tile-hover: oklch(0.245 0.016 var(--tint-hue));
-  --surface-tile-elevated: oklch(0.26 0.017 var(--tint-hue));
-  --border-subtle: oklch(0.3 0.02 var(--tint-hue));
-  --border-focus: oklch(0.68 0.16 var(--tint-hue));
-  --text-primary: oklch(0.955 0.008 var(--tint-hue));
-  --text-secondary: oklch(0.76 0.014 var(--tint-hue));
-  --text-tertiary: oklch(0.7 0.015 var(--tint-hue));
-  --accent-color: oklch(0.68 0.16 var(--tint-hue));
-  --accent-hover: oklch(0.73 0.16 var(--tint-hue));
-  --accent-text: oklch(0.78 0.13 var(--tint-hue));
-  --accent-contrast: oklch(0.17 0.015 var(--tint-hue));
-  --selection-bg: oklch(0.68 0.16 var(--tint-hue) / 0.25);
-  color-scheme: dark;
-  background-color: var(--field);
-  color: var(--text-primary);
-}
-
-/* On the dark site the band steps deeper, so it still reads as its own field */
-html.dark .showcase-field {
-  --field: oklch(0.125 0.012 var(--tint-hue));
-  --bg-canvas-subtle: oklch(0.105 0.012 var(--tint-hue));
-  --surface-tile: oklch(0.185 0.015 var(--tint-hue));
+  transition:
+    --pt-field 900ms var(--m-ease-in-out),
+    --pt-ink 900ms var(--m-ease-in-out),
+    --pt-ink-2 900ms var(--m-ease-in-out),
+    --pt-chip 900ms var(--m-ease-in-out),
+    --pt-panel 900ms var(--m-ease-in-out),
+    --pt-accent 900ms var(--m-ease-in-out),
+    --pt-accent-ink 900ms var(--m-ease-in-out),
+    --pt-dot 900ms var(--m-ease-in-out);
 }
 
 .showcase-screen {
-  background-color: var(--surface-tile);
+  background-color: var(--pt-panel);
+  /* Keeps the rounded clip crisp while layers scale inside it */
+  isolation: isolate;
+}
+
+/* The figures sit together on one filled panel */
+.showcase-metrics {
+  border-radius: 22px;
+  background-color: var(--pt-panel);
 }
 
 /* One big primary action per chapter; the others are text links */
@@ -137,6 +128,7 @@ html.dark .showcase-field {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .showcase-field,
   .showcase-layer,
   .showcase-layer-inner,
   .showcase-tab::after {

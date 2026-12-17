@@ -129,12 +129,8 @@ export default function ProjectsPage() {
         </section>
       </div>
 
-      {/* The work sits on one dark field, like prints on a gallery wall */}
-      <div className="showcase-field">
-        <div className={`${containerClass} py-20 sm:py-24 lg:py-[6vh]`}>
-          <ProjectShowcase items={items} />
-        </div>
-      </div>
+      {/* Each project sits on a field in its own colours, like prints on a gallery wall */}
+      <ProjectShowcase items={items} containerClassName={`${containerClass} py-20 sm:py-24 lg:py-[6vh]`} />
 
       <div className={containerClass}>
         <section
