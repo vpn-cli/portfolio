@@ -19,7 +19,7 @@ const PROPS: {
   scale: number;
 }[] = [
   { id: "vipin", Prop: MiniVipin, position: [-0.72, 0, 0], scale: 1 },
-  { id: "developer", Prop: Computer, position: [-0.3, -0.62, 0], scale: 1.02 },
+  { id: "developer", Prop: Computer, position: [-0.04, -0.7, 0], scale: 0.97 },
   { id: "artist", Prop: Easel, position: [-0.42, -0.12, 0], scale: 1 },
   { id: "designer", Prop: DesignKit, position: [-0.72, -0.05, 0], scale: 1.1 },
 ];
