@@ -321,7 +321,8 @@ export function ProjectShowcase({
               </div>
 
               <figcaption className="mt-6 space-y-2 pr-[150px]">
-                <div className="flex items-center justify-between gap-4">
+                {/* Kept to the left, clear of the narrator's bubble */}
+                <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
                   <nav
                     aria-label="Jump to project"
                     className="flex items-center gap-5"

@@ -79,9 +79,11 @@ export function StreamMartDiagram({ active = true }: StreamMartDiagramProps) {
   const activeStep = FLOW_STEPS[currentStep];
 
   return (
+    // Rounded like the screen around it, whose own clip Chrome forgets until the repaint after the
+    // shutter opens.
     <div
       data-ui
-      className="@container w-full h-full flex flex-col gap-4 p-4 sm:p-6 bg-[var(--surface-tile-elevated)] text-[var(--text-primary)]"
+      className="@container w-full h-full flex flex-col gap-4 rounded-[16px] lg:rounded-[22px] p-4 sm:p-6 bg-[var(--surface-tile-elevated)] text-[var(--text-primary)]"
     >
       <div className="flex items-baseline justify-between gap-4">
         <div className="min-w-0">
