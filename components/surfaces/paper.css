@@ -1,0 +1,99 @@
+/* Warm paper: the personal pages (home, about) step off the cool site palette onto warm
+   neutrals with an ink accent. The site tokens are remapped inside .warm-scope only. */
+.warm-scope {
+  --warm-signal: oklch(0.63 0.19 36);
+  --paper: oklch(0.938 0.019 82);
+  --paper-deep: oklch(0.905 0.024 80);
+
+  --bg-canvas: oklch(0.972 0.008 84);
+  --bg-canvas-subtle: oklch(0.952 0.011 82);
+  --surface-tile: oklch(0.955 0.013 82);
+  --surface-tile-hover: oklch(0.938 0.016 82);
+  --surface-tile-elevated: oklch(0.915 0.019 80);
+  --border-subtle: oklch(0.885 0.016 80);
+  --border-hover: oklch(0.8 0.018 78);
+  --border-focus: oklch(0.22 0.016 70);
+  --text-primary: oklch(0.21 0.016 70);
+  --text-secondary: oklch(0.4 0.02 70);
+  --text-tertiary: oklch(0.46 0.018 70);
+  --accent-color: oklch(0.21 0.016 70);
+  --accent-hover: oklch(0.32 0.02 70);
+  --accent-text: oklch(0.21 0.016 70);
+  --accent-contrast: oklch(0.972 0.008 84);
+  --selection-bg: oklch(0.63 0.19 36 / 0.2);
+
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+html.dark .warm-scope {
+  --warm-signal: oklch(0.7 0.17 40);
+  --paper: oklch(0.205 0.011 70);
+  --paper-deep: oklch(0.175 0.01 70);
+
+  --bg-canvas: oklch(0.155 0.008 70);
+  --bg-canvas-subtle: oklch(0.14 0.008 70);
+  --surface-tile: oklch(0.2 0.011 70);
+  --surface-tile-hover: oklch(0.23 0.012 70);
+  --surface-tile-elevated: oklch(0.26 0.013 70);
+  --border-subtle: oklch(0.29 0.014 70);
+  --border-hover: oklch(0.36 0.016 70);
+  --border-focus: oklch(0.94 0.014 84);
+  --text-primary: oklch(0.945 0.013 84);
+  --text-secondary: oklch(0.77 0.016 80);
+  --text-tertiary: oklch(0.71 0.016 80);
+  --accent-color: oklch(0.945 0.013 84);
+  --accent-hover: oklch(0.88 0.016 84);
+  --accent-text: oklch(0.945 0.013 84);
+  --accent-contrast: oklch(0.17 0.01 70);
+  --selection-bg: oklch(0.7 0.17 40 / 0.3);
+}
+
+/* A sheet of paper with its own grain, under the content. */
+.paper-grain {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--paper);
+}
+
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+}
+
+html.dark .paper-grain::before {
+  opacity: 0.11;
+  mix-blend-mode: screen;
+}
+
+/* Pills: short facts that sit beside a heading. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 34px;
+  padding: 0.3125rem 0.9375rem;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background-color: color-mix(in oklch, var(--text-primary) 7.5%, transparent);
+}
+
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 9999px;
+  background-color: var(--warm-signal, currentColor);
+}

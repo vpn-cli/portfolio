@@ -192,7 +192,10 @@ const STACK_METADATA: Record<string, StackMeta> = {
 
 export function StackTile({ className = "" }: { className?: string }) {
   const { theme } = useTheme();
-  const isDark = theme === "dark";
+  // The server renders the light theme; switch to theme colours once mounted so hydration matches.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const isDark = mounted && theme === "dark";
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {

@@ -1,0 +1,427 @@
+/* Home: a paper hero, the three projects on their own colour fields, then the smaller tiles. */
+
+.home-page {
+  min-height: 100svh;
+  padding: 10px;
+}
+
+@media (min-width: 640px) {
+  .home-page {
+    padding: 14px;
+  }
+}
+
+/* ━━━ Hero ━━━ */
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 20px);
+  border-radius: 28px;
+  padding: 14px 16px 22px 20px;
+}
+
+@media (min-width: 640px) {
+  .home-hero {
+    min-height: calc(100svh - 28px);
+    border-radius: 36px;
+    padding: 18px 24px 28px 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-hero {
+    border-radius: 44px;
+    padding: 22px 30px 34px 48px;
+  }
+}
+
+.home-hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.home-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color var(--m-t-hover) var(--m-ease-out);
+}
+
+@media (min-width: 640px) {
+  .home-nav-link {
+    padding: 0 0.875rem;
+  }
+}
+
+.home-nav-link:hover {
+  background-color: color-mix(in oklch, var(--text-primary) 7%, transparent);
+}
+
+.home-hero-body {
+  flex: 1;
+  display: grid;
+  align-content: end;
+  gap: 44px;
+  padding-top: 56px;
+}
+
+@media (min-width: 1024px) {
+  .home-hero-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    gap: 56px;
+    padding-top: 24px;
+  }
+}
+
+.home-title {
+  margin-top: 28px;
+  font-family: var(--font-display);
+  font-size: clamp(3.9rem, 10.4vw, 10.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.062em;
+  text-wrap: balance;
+}
+
+/* Each word clips its letters while they rise (SplitText adds the class). */
+.home-title .home-title-word {
+  overflow: clip;
+  padding: 0.04em 0.02em 0.12em;
+  margin: -0.04em -0.02em -0.12em;
+}
+
+.home-lead {
+  margin-top: 30px;
+  max-width: 30ch;
+  font-size: clamp(1.3rem, 1.75vw, 1.75rem);
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+  color: var(--text-primary);
+}
+
+.home-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 30px;
+  margin-top: 38px;
+}
+
+html .home-cta {
+  min-height: 58px;
+  padding: 0 1.5rem 0 1.875rem;
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Text links: an underline that draws in on hover. */
+.home-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  white-space: nowrap;
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.home-link svg {
+  transition: transform var(--fb-spring-snappy);
+}
+
+.home-link:hover svg {
+  transform: translateX(3px);
+}
+
+.home-link-text {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 420ms var(--m-ease-out);
+}
+
+.home-link:hover .home-link-text,
+.home-link:focus-visible .home-link-text {
+  background-size: 100% 1.5px;
+}
+
+.home-link-quiet {
+  font-size: 15px;
+}
+
+.home-link-quiet:hover svg {
+  transform: translateY(3px);
+}
+
+/* Portrait: a print set down slightly askew, which straightens under the pointer. */
+.home-portrait {
+  justify-self: center;
+  width: min(100%, 440px);
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .home-portrait {
+    justify-self: end;
+    width: min(100%, 400px);
+    margin-right: 4%;
+  }
+}
+
+.home-portrait-link {
+  display: block;
+  border-radius: 30px;
+}
+
+.home-portrait-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 30px;
+  background-color: var(--paper-deep);
+  rotate: 2.4deg;
+  transition:
+    rotate var(--fb-spring-release),
+    scale var(--fb-spring-release);
+}
+
+.home-portrait-link:hover .home-portrait-frame {
+  rotate: 0deg;
+  scale: 1.015;
+}
+
+.home-hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 36px;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+/* ━━━ Sections below the hero ━━━ */
+.home-section {
+  padding: 96px 10px 0;
+}
+
+@media (min-width: 640px) {
+  .home-section {
+    padding: 128px 18px 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-section {
+    padding: 160px 34px 0;
+  }
+}
+
+.home-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.home-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 5.75rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+/* Work cards: each on its project's own field. */
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .work-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.work-card {
+  border-radius: 34px;
+  background-color: var(--pt-field);
+  color: var(--pt-ink);
+}
+
+.work-card-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  border-radius: inherit;
+}
+
+.work-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 24px;
+  background-color: var(--pt-panel);
+}
+
+.work-card-media video,
+.work-card-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: scale 900ms var(--m-ease-expo);
+}
+
+.work-card-link:hover .work-card-media video,
+.work-card-link:hover .work-card-media img {
+  scale: 1.045;
+}
+
+.work-card-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 14px 14px;
+}
+
+.work-card-title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 2.6vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.work-card-lead {
+  max-width: 34ch;
+  padding-right: 52px;
+  font-size: 16.5px;
+  line-height: 1.42;
+  color: var(--pt-ink);
+}
+
+.work-card-go {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  color: var(--pt-accent-ink);
+  background-color: var(--pt-accent);
+  transition:
+    rotate var(--fb-spring-release),
+    scale var(--fb-spring-release);
+}
+
+.work-card-link:hover .work-card-go {
+  rotate: 45deg;
+  scale: 1.06;
+}
+
+/* ━━━ Smaller tiles ━━━ */
+.more-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.more-grid > div {
+  min-height: 260px;
+}
+
+@media (min-width: 700px) {
+  .more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .more-about,
+  .more-stack,
+  .more-contact {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .more-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .more-about {
+    grid-column: span 5;
+  }
+
+  .more-byte {
+    grid-column: span 3;
+  }
+
+  .more-links {
+    grid-column: span 4;
+  }
+
+  .more-stack {
+    grid-column: span 7;
+  }
+
+  .more-contact {
+    grid-column: span 5;
+  }
+}
+
+.home-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 72px 6px 28px;
+  font-size: 14px;
+  color: var(--text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-portrait-frame,
+  .work-card-go,
+  .work-card-media video,
+  .work-card-media img,
+  .home-link svg {
+    transition: none;
+  }
+}

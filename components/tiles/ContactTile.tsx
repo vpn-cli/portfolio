@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { BentoTile } from "./BentoTile";
 import { ArrowUpRight, Copy, Check, Mail, Sun, Moon } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
+import { notify } from "@/components/feedback/notify";
 
 interface LocalTimeState {
   timeStr: string;
@@ -73,6 +74,7 @@ export function ContactTile({ className = "" }: { className?: string }) {
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
+      notify("Email copied", email);
       setTimeout(() => setCopied(false), 1500);
     } catch {
       try {
@@ -86,6 +88,7 @@ export function ContactTile({ className = "" }: { className?: string }) {
         document.execCommand("copy");
         document.body.removeChild(textarea);
         setCopied(true);
+        notify("Email copied", email);
         setTimeout(() => setCopied(false), 1500);
       } catch {
         // Fallback silently

@@ -19,7 +19,7 @@ interface BentoTileProps {
 export function BentoTile({
   children,
   className = "",
-  enableTilt = true,
+  enableTilt = false,
   cursorText,
   id,
   tabIndex = 0,
@@ -66,8 +66,8 @@ export function BentoTile({
     }
   };
 
-  const tileClasses = `bento-tile bento-surface group relative rounded-[24px] ${
-    noPadding ? "" : "p-5 sm:p-6"
+  const tileClasses = `bento-tile bento-surface group relative rounded-[30px] ${
+    noPadding ? "" : "p-6 sm:p-7"
   } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2 overflow-hidden flex flex-col justify-between ${
     enableTilt ? "transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transform-none" : ""
   } ${className}`;

@@ -1,9 +1,15 @@
-import { BentoGrid } from "@/components/motion/BentoGrid";
+import { HomeHero } from "@/components/home/HomeHero";
+import { WorkStrip } from "@/components/home/WorkStrip";
+import { HomeMore } from "@/components/home/HomeMore";
+import "@/components/surfaces/paper.css";
+import "@/components/home/home.css";
 
 export default function HomePage() {
   return (
-    <main className="w-full min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-center items-center transition-colors duration-250">
-      <BentoGrid />
+    <main className="warm-scope home-page">
+      <HomeHero />
+      <WorkStrip />
+      <HomeMore />
     </main>
   );
 }

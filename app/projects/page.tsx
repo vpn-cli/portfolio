@@ -2,38 +2,14 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/content/site";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { ProjectShowcase, type ShowcaseItem } from "@/components/projects/ProjectShowcase";
+import { PROJECT_WORK_META } from "@/data/project-work-meta";
+import "@/components/surfaces/paper.css";
 
 export const metadata: Metadata = {
   title: `Selected Work | ${siteConfig.name}`,
   description: "Featured engineering projects and technical case studies.",
 };
 
-// lead: one plain sentence per project, restating what the repo, README and metrics already show.
-const PROJECT_WORK_META: Record<
-  string,
-  { lead: string; builtWith: string; description: string; diagramCaption?: string }
-> = {
-  appforge: {
-    lead: "Describe an app in a sentence. AppForge builds the interface and the Postgres tables behind it.",
-    builtWith: "Next.js 16 · Zod AST · Groq / Gemini",
-    description:
-      "AI app builder with pre-first-chunk failover, strict Zod AST validation (81.4% eval pass rate, 92.8% valid nodes), and parameterized Postgres DDL.",
-  },
-  sockets: {
-    lead: "Live scores pushed to every fan across multiple Node.js servers, with nothing lost on the way.",
-    builtWith: "Node.js · WebSockets · Redis 7",
-    description:
-      "Horizontally scaled WebSocket sports cluster verified across 625,000 deliveries (0 lost, 98.649% ≤ 400ms) with 500-seq pause dedupe and coalesced replay.",
-  },
-  "stream-mart": {
-    lead: "A store backend that keeps taking orders while Kafka is down, and fulfils them all once it is back.",
-    builtWith: "Kafka KRaft · PostgreSQL · SKIP LOCKED",
-    description:
-      "Event-driven backend with SKIP LOCKED outbox relays and idempotent eachBatch consumers delivering 375.75 checkouts/s (+7.76×) at zero lag.",
-    diagramCaption:
-      "Diagram of the transactional outbox in payment-service, drawn from the repo. StreamMart is a backend with no UI of its own.",
-  },
-};
 
 function toShowcaseItem(project: (typeof siteConfig.projects)[number]): ShowcaseItem {
   const meta = PROJECT_WORK_META[project.slug];
@@ -74,7 +50,7 @@ export default function ProjectsPage() {
   const items = siteConfig.projects.map(toShowcaseItem);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <main className="warm-scope min-h-screen">
       <div className={containerClass}>
         <header data-reveal data-reveal-order="1" className="flex items-center justify-between gap-6 py-5">
           <TransitionLink
