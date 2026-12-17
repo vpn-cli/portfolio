@@ -1,18 +1,13 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { useLenisInstance, LENIS_EXPO_EASING } from "./SmoothScrollProvider";
+import { useLenisInstance } from "./SmoothScrollProvider";
 import { siteConfig } from "@/content/site";
+import { gsap } from "gsap";
+import { IntroLoader } from "./IntroLoader";
+import { markPageRevealed } from "@/lib/page-reveal";
 import {
   trackEvent,
   OutboundDestination,
@@ -144,23 +139,15 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     lenisRef.current = lenis;
   }, [lenis]);
 
-  // Initial load curtain refs
-  const initOverlayRef = useRef<HTMLDivElement>(null);
-  const initInnerRef = useRef<HTMLDivElement>(null);
-  const initTitleRef = useRef<HTMLSpanElement>(null);
-  const initSubRef = useRef<HTMLSpanElement>(null);
-  const initFillRef = useRef<HTMLDivElement>(null);
-  const initPctRef = useRef<HTMLSpanElement>(null);
-  const initAnimationsRef = useRef<Animation[]>([]);
-  const initRafRef = useRef<number | null>(null);
-  const initDoneRef = useRef(false);
+  // First-load greeting: lets navigation cut it short.
+  const introSkipRef = useRef<(() => void) | null>(null);
 
-  // Route transition wipe refs
+  // Route curtain refs
   const overlayRef = useRef<HTMLDivElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const fillRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLParagraphElement>(null);
+  const capTopRef = useRef<HTMLDivElement>(null);
+  const capBottomRef = useRef<HTMLDivElement>(null);
 
   const isTransitioningRef = useRef(false);
   const targetPathRef = useRef<string | null>(null);
@@ -173,206 +160,14 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const minVisibleTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const wipeInAnimationRef = useRef<Animation | null>(null);
-  const innerAnimationRef = useRef<Animation | null>(null);
-  const labelAnimationRef = useRef<Animation | null>(null);
-  const fillAnimationRef = useRef<Animation | null>(null);
-  const trackAnimationRef = useRef<Animation | null>(null);
-  const wipeOutAnimationRef = useRef<Animation | null>(null);
-  const wipeOutInnerAnimationRef = useRef<Animation | null>(null);
+  const curtainTweensRef = useRef<gsap.core.Animation[]>([]);
   const revealAnimationsRef = useRef<Animation[]>([]);
 
   const marksRef = useRef<{ name: string; time: number }[]>([]);
 
   const cancelInitialLoader = () => {
-    initDoneRef.current = true;
-    if (initRafRef.current !== null) {
-      cancelAnimationFrame(initRafRef.current);
-      initRafRef.current = null;
-    }
-    initAnimationsRef.current.forEach((a) => {
-      try {
-        a.cancel();
-      } catch {}
-    });
-    initAnimationsRef.current = [];
-    if (initOverlayRef.current) {
-      initOverlayRef.current.style.display = "none";
-      initOverlayRef.current.style.willChange = "";
-    }
-    if (initInnerRef.current) {
-      initInnerRef.current.style.willChange = "";
-    }
+    introSkipRef.current?.();
   };
-
-  // Initial page-load animation with smooth Lenis-like exponential glide
-  useLayoutEffect(() => {
-    const overlay = initOverlayRef.current;
-    const inner = initInnerRef.current;
-    const titleEl = initTitleRef.current;
-    const subEl = initSubRef.current;
-    const fillEl = initFillRef.current;
-    const pctEl = initPctRef.current;
-
-    if (!overlay || !inner) return;
-
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
-      cancelInitialLoader();
-      return;
-    }
-
-    let cancelled = false;
-    const routeText = getRouteLabel(pathname);
-    if (subEl) {
-      subEl.textContent = routeText === "Home" ? "Portfolio" : routeText;
-    }
-
-    overlay.style.willChange = "transform";
-    inner.style.willChange = "transform, opacity";
-
-    if (lenisRef.current) {
-      lenisRef.current.stop();
-    }
-
-    // Keep wordmark immediately legible on first paint with a subtle settle
-    if (titleEl) {
-      const titleAnim = titleEl.animate(
-        [
-          { transform: "translate3d(0, 10px, 0)", opacity: 0.92 },
-          { transform: "translate3d(0, 0, 0)", opacity: 1 },
-        ],
-        { duration: 480, easing: LENIS_CURVE, fill: "forwards" }
-      );
-      initAnimationsRef.current.push(titleAnim);
-    }
-
-    if (subEl) {
-      const subAnim = subEl.animate(
-        [
-          { transform: "translate3d(0, 8px, 0)", opacity: 0.85 },
-          { transform: "translate3d(0, 0, 0)", opacity: 1 },
-        ],
-        { duration: 480, easing: LENIS_CURVE, fill: "forwards" }
-      );
-      initAnimationsRef.current.push(subAnim);
-    }
-
-    // Progress hairline + tabular percentage anchored to first visual rAF frame
-    const FILL_DURATION = 580;
-    let startTime: number | null = null;
-    let progressFinished = false;
-
-    const stepProgress = (now: number) => {
-      if (cancelled || initDoneRef.current) return;
-      if (startTime === null) {
-        startTime = now;
-      }
-      const rawT = Math.min(1, (now - startTime) / FILL_DURATION);
-      const eased = LENIS_EXPO_EASING(rawT);
-
-      if (fillEl) {
-        fillEl.style.transform = `scaleX(${eased})`;
-      }
-      if (pctEl) {
-        pctEl.textContent = `${Math.round(eased * 100)}%`;
-      }
-
-      if (rawT < 1) {
-        initRafRef.current = requestAnimationFrame(stepProgress);
-      } else if (!progressFinished) {
-        progressFinished = true;
-        initRafRef.current = null;
-        onProgressComplete();
-      }
-    };
-
-    const fontsReady =
-      typeof document !== "undefined" && "fonts" in document
-        ? Promise.race([
-            document.fonts.ready.then(() => undefined),
-            new Promise<void>((resolve) => setTimeout(resolve, 640)),
-          ])
-        : Promise.resolve();
-
-    const onProgressComplete = () => {
-      fontsReady.then(launchExitGlide);
-    };
-
-    initRafRef.current = requestAnimationFrame(stepProgress);
-
-    const launchExitGlide = () => {
-      if (cancelled || initDoneRef.current) return;
-      initDoneRef.current = true;
-
-      if (fillEl) fillEl.style.transform = "scaleX(1)";
-      if (pctEl) pctEl.textContent = "100%";
-
-      // Allow scrolling & clicking immediately as the curtain glides away
-      overlay.style.pointerEvents = "none";
-      if (lenisRef.current) {
-        lenisRef.current.start();
-      }
-
-      requestAnimationFrame(() => {
-        if (cancelled) return;
-
-        animateVisiblePageReveals(revealAnimationsRef, 820);
-
-        const outerExit = overlay.animate(
-          [
-            { transform: "translate3d(0, 0, 0)" },
-            { transform: "translate3d(0, -100%, 0)" },
-          ],
-          { duration: 740, easing: LENIS_CURVE, fill: "forwards" }
-        );
-        initAnimationsRef.current.push(outerExit);
-
-        const innerExit = inner.animate(
-          [
-            { transform: "translate3d(0, 0, 0)", opacity: 1 },
-            { transform: "translate3d(0, 28%, 0)", opacity: 0 },
-          ],
-          { duration: 600, easing: LENIS_CURVE, fill: "forwards" }
-        );
-        initAnimationsRef.current.push(innerExit);
-
-        outerExit.finished
-          .then(() => {
-            if (!cancelled) {
-              cancelInitialLoader();
-            }
-          })
-          .catch(() => {});
-      });
-    };
-
-    const safetyHide = setTimeout(() => {
-      if (!cancelled) {
-        cancelInitialLoader();
-        if (lenisRef.current) lenisRef.current.start();
-      }
-    }, 1850);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(safetyHide);
-      if (initRafRef.current !== null) {
-        cancelAnimationFrame(initRafRef.current);
-        initRafRef.current = null;
-      }
-      if (!initDoneRef.current) {
-        initAnimationsRef.current.forEach((a) => {
-          try {
-            a.cancel();
-          } catch {}
-        });
-        initAnimationsRef.current = [];
-      }
-    };
-    // Run once on initial mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const markTransition = (name: string) => {
     try {
@@ -409,23 +204,8 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
   };
 
   const cancelCurtainAnimations = () => {
-    const refs = [
-      wipeInAnimationRef,
-      innerAnimationRef,
-      labelAnimationRef,
-      fillAnimationRef,
-      trackAnimationRef,
-      wipeOutAnimationRef,
-      wipeOutInnerAnimationRef,
-    ];
-    for (const ref of refs) {
-      if (ref.current) {
-        try {
-          ref.current.cancel();
-        } catch {}
-        ref.current = null;
-      }
-    }
+    curtainTweensRef.current.forEach((tween) => tween.kill());
+    curtainTweensRef.current = [];
   };
 
   const resetState = (interrupted = false) => {
@@ -460,24 +240,7 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     }
 
     if (overlayRef.current) {
-      overlayRef.current.style.display = "none";
-      overlayRef.current.style.pointerEvents = "auto";
-      overlayRef.current.style.willChange = "";
-      overlayRef.current.style.transform = "translate3d(0, -100%, 0)";
-    }
-    if (innerRef.current) {
-      innerRef.current.style.willChange = "";
-      innerRef.current.style.transform = "translate3d(0, 40%, 0)";
-    }
-    if (labelRef.current) {
-      labelRef.current.style.transform = "translate3d(0, 100%, 0)";
-      labelRef.current.style.opacity = "1";
-    }
-    if (fillRef.current) {
-      fillRef.current.style.transform = "scaleX(0)";
-    }
-    if (trackRef.current) {
-      trackRef.current.style.opacity = "1";
+      gsap.set(overlayRef.current, { display: "none", pointerEvents: "auto", yPercent: 100, y: 0 });
     }
 
     if (lenisRef.current) {
@@ -505,11 +268,10 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     }
 
     const overlay = overlayRef.current;
-    const inner = innerRef.current;
-    const label = labelRef.current;
-    const track = trackRef.current;
+    const line = lineRef.current;
+    const capBottom = capBottomRef.current;
 
-    if (!overlay || !inner) {
+    if (!overlay) {
       resetState(true);
       return;
     }
@@ -538,82 +300,40 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
         }
       }
 
-      // Reveal incoming content smoothly with Lenis curve
-      animateVisiblePageReveals(revealAnimationsRef, 760);
-
-      // Allow immediate interaction as curtain glides out
+      // Interaction is back as soon as the curtain starts to lift.
       overlay.style.pointerEvents = "none";
+      const capHeight = capBottom?.offsetHeight ?? 0;
 
-      const outerOut = overlay.animate(
-        [
-          { transform: "translate3d(0, 0, 0)" },
-          { transform: "translate3d(0, 100%, 0)" },
-        ],
-        {
-          duration: 620,
-          easing: LENIS_CURVE,
-          fill: "forwards",
-        }
-      );
-      wipeOutAnimationRef.current = outerOut;
-
-      const innerOut = inner.animate(
-        [
-          { transform: "translate3d(0, 0, 0)" },
-          { transform: "translate3d(0, -32%, 0)" },
-        ],
-        {
-          duration: 620,
-          easing: LENIS_CURVE,
-          fill: "forwards",
-        }
-      );
-      wipeOutInnerAnimationRef.current = innerOut;
-
-      if (label) {
-        labelAnimationRef.current = label.animate(
-          [
-            { transform: "translate3d(0, 0, 0)", opacity: 1 },
-            { transform: "translate3d(0, -100%, 0)", opacity: 0 },
-          ],
-          {
-            duration: 380,
-            easing: LENIS_CURVE,
-            fill: "forwards",
-          }
-        );
-      }
-
-      if (track) {
-        trackAnimationRef.current = track.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 340,
-          easing: LENIS_CURVE,
-          fill: "forwards",
-        });
-      }
-
-      outerOut.finished
-        .then(() => {
+      const timeline = gsap.timeline({
+        onComplete: () => {
           markTransition("wipe-out end");
           logTransitionTable();
-
-          if (overlayRef.current) {
-            overlayRef.current.style.display = "none";
-            overlayRef.current.style.willChange = "";
-          }
-          if (innerRef.current) {
-            innerRef.current.style.willChange = "";
-          }
-
           cancelCurtainAnimations();
-
-          if (lenisRef.current) {
-            lenisRef.current.start();
-          }
-
           resetState(false);
-        })
-        .catch(() => {});
+        },
+      });
+      if (line) {
+        timeline.to(
+          line,
+          { yPercent: -60, autoAlpha: 0, duration: 0.36, ease: "power2.in", overwrite: "auto" },
+          0
+        );
+      }
+      timeline.to(overlay, { yPercent: -100, y: -capHeight, duration: 0.78, ease: "power4.inOut" }, 0);
+      if (capBottom) {
+        timeline.fromTo(capBottom, { scaleY: 1 }, { scaleY: 0, duration: 0.78, ease: "power2.inOut" }, 0);
+      }
+      // The page settles in, and anything waiting for it starts, as the curtain clears the top half.
+      timeline.call(
+        () => {
+          (window as any).__isTransitioning = false;
+          animateVisiblePageReveals(revealAnimationsRef, 760);
+          markPageRevealed();
+        },
+        [],
+        0.26
+      );
+      curtainTweensRef.current.push(timeline);
     });
   };
 
@@ -654,19 +374,6 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     if (targetPathRef.current && currentNormalized === targetPathRef.current) {
       markTransition("pathname committed");
       routeCommittedRef.current = true;
-
-      if (fillRef.current && fillAnimationRef.current) {
-        try {
-          fillAnimationRef.current.commitStyles();
-        } catch {}
-        fillAnimationRef.current.cancel();
-        fillAnimationRef.current = fillRef.current.animate([{ transform: "scaleX(1)" }], {
-          duration: 180,
-          fill: "forwards",
-          easing: LENIS_CURVE,
-        });
-      }
-
       checkTriggerWipeOut();
     }
   }, [pathname]);
@@ -733,35 +440,19 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     prefetch(href);
 
     const overlay = overlayRef.current;
-    const inner = innerRef.current;
     const label = labelRef.current;
-    const fill = fillRef.current;
-    const track = trackRef.current;
+    const line = lineRef.current;
+    const capTop = capTopRef.current;
 
-    if (!overlay || !inner) {
+    if (!overlay) {
       router.push(href);
       resetState(true);
       return;
     }
 
-    const labelText = getRouteLabel(href);
     if (label) {
-      label.textContent = labelText;
-      label.style.transform = "translate3d(0, 100%, 0)";
-      label.style.opacity = "1";
+      label.textContent = getRouteLabel(href);
     }
-
-    if (track) {
-      track.style.opacity = "1";
-    }
-    if (fill) {
-      fill.style.transform = "scaleX(0)";
-    }
-
-    overlay.style.display = "block";
-    overlay.style.pointerEvents = "auto";
-    overlay.style.willChange = "transform";
-    inner.style.willChange = "transform";
 
     timeoutRef.current = setTimeout(() => {
       if (isTransitioningRef.current && !wipeOutStartedRef.current) {
@@ -770,63 +461,29 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
       }
     }, 1800);
 
-    const outerAnim = overlay.animate(
-      [
-        { transform: "translate3d(0, -100%, 0)" },
-        { transform: "translate3d(0, 0, 0)" },
-      ],
-      {
-        duration: 320,
-        easing: LENIS_CURVE,
-        fill: "forwards",
-      }
+    // The panel rises from below with a curved leading edge that flattens as it lands.
+    gsap.set(overlay, { display: "block", pointerEvents: "auto" });
+    const capHeight = capTop?.offsetHeight ?? 0;
+    const timeline = gsap.timeline();
+    timeline.fromTo(
+      overlay,
+      { yPercent: 100, y: capHeight },
+      { yPercent: 0, y: 0, duration: 0.56, ease: "power3.inOut" },
+      0
     );
-    wipeInAnimationRef.current = outerAnim;
-
-    innerAnimationRef.current = inner.animate(
-      [
-        { transform: "translate3d(0, 40%, 0)" },
-        { transform: "translate3d(0, 0, 0)" },
-      ],
-      {
-        duration: 320,
-        easing: LENIS_CURVE,
-        fill: "forwards",
-      }
-    );
-
-    if (label) {
-      labelAnimationRef.current = label.animate(
-        [
-          { transform: "translate3d(0, 100%, 0)" },
-          { transform: "translate3d(0, 0, 0)" },
-        ],
-        {
-          duration: 440,
-          delay: 70,
-          easing: LENIS_CURVE,
-          fill: "both",
-        }
+    if (capTop) {
+      timeline.fromTo(capTop, { scaleY: 1 }, { scaleY: 0, duration: 0.56, ease: "power2.in" }, 0);
+    }
+    if (line) {
+      timeline.fromTo(
+        line,
+        { yPercent: 110, autoAlpha: 1 },
+        { yPercent: 0, duration: 0.6, ease: "expo.out" },
+        0.2
       );
     }
-
-    if (fill) {
-      fillAnimationRef.current = fill.animate(
-        [
-          { transform: "scaleX(0)" },
-          { transform: "scaleX(0.72)", offset: 0.28 },
-          { transform: "scaleX(0.92)" },
-        ],
-        {
-          duration: 2400,
-          easing: LENIS_CURVE,
-          fill: "forwards",
-        }
-      );
-    }
-
-    outerAnim.finished
-      .then(() => {
+    timeline.call(
+      () => {
         if (!isTransitioningRef.current) return;
         markTransition("wipe-in done");
         wipeInDoneRef.current = true;
@@ -837,8 +494,11 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
         });
 
         checkTriggerWipeOut();
-      })
-      .catch(() => {});
+      },
+      [],
+      0.56
+    );
+    curtainTweensRef.current.push(timeline);
   };
 
   return (
@@ -851,104 +511,29 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
         getPreviousPath: () => previousPathRef.current,
       }}
     >
-      {/* Initial Page Loading Curtain (smooth Lenis exponential reveal) */}
-      <div
-        ref={initOverlayRef}
-        id="initial-loader"
-        aria-hidden="true"
-        className="pointer-events-auto fixed inset-0 z-[10001] overflow-hidden bg-[var(--bg-canvas)] border-b border-[var(--border-subtle)] flex items-center justify-center"
-      >
-        <div
-          ref={initInnerRef}
-          className="flex flex-col items-center justify-center px-6 text-center"
-        >
-          {/* Minimal V-mark emblem */}
-          <div className="mb-5 w-9 h-9 rounded-xl bg-[var(--surface-tile)] border border-[var(--border-subtle)] flex items-center justify-center shadow-sm">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="text-[var(--accent-color)]"
-            >
-              <path
-                d="M4.5 5.5L12 19L19.5 5.5"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+      <IntroLoader
+        lenis={lenis}
+        skipRef={introSkipRef}
+        onReveal={() => animateVisiblePageReveals(revealAnimationsRef, 820)}
+      />
 
-          <div className="py-0.5">
-            <span
-              ref={initTitleRef}
-              className="block font-display font-medium tracking-tight text-[var(--text-primary)] text-[clamp(1.75rem,4.5vw,2.75rem)] leading-snug select-none"
-            >
-              {siteConfig.name}
-            </span>
-          </div>
-
-          <div className="py-0.5 mt-0.5">
-            <span
-              ref={initSubRef}
-              className="block text-sm leading-normal text-[var(--text-secondary)] select-none"
-            >
-              Portfolio
-            </span>
-          </div>
-
-          <div className="mt-6 flex items-center gap-3">
-            <div className="h-[2px] w-[140px] rounded-full bg-[var(--border-subtle)] overflow-hidden">
-              <div
-                ref={initFillRef}
-                className="h-full w-full bg-[var(--accent-color)] origin-left"
-                style={{ transform: "scaleX(0)" }}
-              />
-            </div>
-            <span
-              ref={initPctRef}
-              className="w-9 text-right text-[13px] font-mono text-[var(--text-tertiary)] tabular-nums select-none"
-            >
-              0%
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Route-to-Route Wipe Curtain */}
+      {/* Route curtain: warm ink, the destination's name, curved edges */}
       <div
         ref={overlayRef}
         aria-hidden="true"
-        className="pointer-events-auto fixed inset-0 z-[10000] hidden overflow-hidden bg-[var(--bg-canvas)] border-b border-[var(--border-subtle)]"
-        style={{ transform: "translate3d(0, -100%, 0)", display: "none" }}
+        className="pointer-events-auto fixed inset-0 z-[10000]"
+        style={{ display: "none", transform: "translate3d(0, 100%, 0)" }}
       >
-        <div
-          ref={innerRef}
-          className="absolute inset-0 flex flex-col items-center justify-center"
-          style={{ transform: "translate3d(0, 40%, 0)" }}
-        >
-          <div className="overflow-hidden">
-            <span
-              ref={labelRef}
-              className="block font-sans font-semibold tracking-tight text-[var(--text-primary)] text-[clamp(2.5rem,8vw,6rem)] leading-none select-none"
-            >
-              Loading
-            </span>
-          </div>
-          <div
-            ref={trackRef}
-            className="mt-6 h-[1.5px] w-[140px] rounded-full bg-[var(--border-subtle)] overflow-hidden"
-          >
-            <div
-              ref={fillRef}
-              className="h-full w-full bg-[var(--accent-color)] origin-left"
-              style={{ transform: "scaleX(0)" }}
-            />
+        <div ref={capTopRef} className="curtain-cap curtain-cap-top" />
+        <div className="curtain-panel">
+          <div className="curtain-mask">
+            <p ref={lineRef} className="curtain-line">
+              <span className="curtain-dot" />
+              <span ref={labelRef}>Loading</span>
+            </p>
           </div>
         </div>
+        <div ref={capBottomRef} className="curtain-cap curtain-cap-bottom" />
       </div>
       {children}
     </TransitionContext.Provider>
