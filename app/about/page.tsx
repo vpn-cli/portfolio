@@ -1,29 +1,29 @@
-import { siteConfig } from "@/content/site";
-import { AboutHero, AboutIntro } from "@/components/about/AboutHero";
+import { AboutDesk } from "@/components/about/AboutDesk";
+import { AboutNow } from "@/components/about/AboutNow";
+import { AboutIntro } from "@/components/about/AboutIntro";
 import { AboutWorkbench } from "@/components/about/AboutWorkbench";
 import { AboutExperience } from "@/components/about/AboutExperience";
 import { AboutPrinciples } from "@/components/about/AboutPrinciples";
 import { AboutGallery } from "@/components/about/AboutGallery";
-import { AboutCurrentFocus } from "@/components/about/AboutCurrentFocus";
-import { AboutContact } from "@/components/about/AboutContact";
+import { ContactPanel } from "@/components/contact/ContactPanel";
 import "@/components/surfaces/paper.css";
 import "@/components/about/about.css";
 
 export default function AboutPage() {
   return (
-    <main className="warm-scope about-shell min-h-dvh p-2.5 sm:p-4 lg:p-5">
-      <AboutHero status={siteConfig.status} />
+    <main className="warm-scope about-shell min-h-dvh p-2.5 sm:p-3.5">
+      <AboutDesk />
 
       <div className="mx-auto w-full max-w-[1320px] px-3 sm:px-8 lg:px-12">
+        <AboutNow />
         <AboutIntro />
         <AboutWorkbench />
         <AboutExperience />
         <AboutPrinciples />
         <AboutGallery />
-        <AboutCurrentFocus />
       </div>
 
-      <AboutContact />
+      <ContactPanel location="about_contact" />
     </main>
   );
 }

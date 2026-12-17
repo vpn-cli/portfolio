@@ -91,7 +91,7 @@ export function AboutPrinciples() {
   };
 
   return (
-    <section aria-labelledby="how-i-work-heading" className="about-section">
+    <section aria-labelledby="how-i-work-heading" data-story="about-principles" className="about-section">
       <div>
         <div>
           <h2

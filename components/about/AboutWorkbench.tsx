@@ -268,7 +268,7 @@ export function AboutWorkbench() {
   };
 
   return (
-    <section aria-labelledby="workbench-heading" className="about-section">
+    <section aria-labelledby="workbench-heading" data-story="about-workbench" className="about-section">
       <div className="grid gap-x-12 gap-y-6 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
           <h2
