@@ -1,79 +1,66 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Database, Layers, Radio, Server, Users } from "lucide-react";
+import "./showcase.css";
 
 interface StreamMartDiagramProps {
+  /** Auto-advances through the steps while true (the diagram is on screen and selected). */
   active?: boolean;
 }
 
 // Every label and step is grounded directly in the StreamMart repository:
 // 1. API Gateway: api-gateway/index.js:13-24 (proxies checkout to payment-service)
 // 2. Outbox Owner & Atomic DB: payment-service/index.js:33-57 & payment-service/db/schema.js:11-17 (payments + outbox_events)
-// 3. Relay Worker: payment-service/worker.js:21-61 (polls outbox_events every 5s & publishes to Kafka)
+// 3. Relay Worker: payment-service/worker.js:21-61 (polls outbox_events & publishes to Kafka)
 // 4. Kafka Topic & Consumers: kafka/admin.js:13, order-service/index.js:25-54 & analytic-service/index.js:21-40 (topic: 'payment-successful')
-// Note: Shows strictly the transactional outbox flow; downstream direct publishes by order-service & email-service are omitted.
+// Shows strictly the transactional outbox flow; downstream direct publishes by order-service & email-service are omitted.
 const FLOW_STEPS = [
   {
     id: "gateway",
-    number: "01",
-    role: "INGRESS",
-    serviceOwner: "api-gateway",
-    title: "Keep-Alive Gateway",
-    endpoint: "POST /api/payment",
-    tech: "Express 5 & Strict JWT",
-    icon: Server,
-    description: "API Gateway enforces 32+ char JWT_SECRET and proxies checkouts over HTTP keep-alive",
-    badge: "Port 8085",
-    sourceFile: "api-gateway/config.js",
+    title: "Keep-alive gateway",
+    owner: "api-gateway",
+    code: "POST /api/payment",
+    tech: "Express 5, strict JWT",
+    description:
+      "API Gateway enforces a 32+ char JWT_SECRET and proxies checkouts over HTTP keep-alive.",
   },
   {
     id: "payment_outbox",
-    number: "02",
-    role: "OUTBOX OWNER",
-    serviceOwner: "payment-service",
-    title: "Payment Service",
-    endpoint: "Atomic db.transaction()",
-    tech: "PostgreSQL 16",
-    icon: Database,
-    description: "Payment Service atomically inserts payment and outbox_events; /health stays 200 if Kafka drops",
-    badge: "payments & outbox_events",
-    sourceFile: "payment-service/index.js",
+    title: "Payment service",
+    owner: "payment-service",
+    code: "db.transaction()",
+    tech: "PostgreSQL 16, owns the outbox",
+    description:
+      "Payment Service atomically inserts the payment and its outbox_events row; /health stays 200 if Kafka drops.",
   },
   {
     id: "relay_worker",
-    number: "03",
-    role: "RELAY WORKER",
-    serviceOwner: "payment-service",
-    title: "SKIP LOCKED Relay",
-    endpoint: "FOR UPDATE SKIP LOCKED",
-    tech: "Batched KafkaJS",
-    icon: Radio,
-    description: "Relay claims 50 rows lock-free, batch-publishes to KRaft Kafka, and prunes old rows",
-    badge: "Topic: payment-successful",
-    sourceFile: "payment-service/worker.js",
+    title: "SKIP LOCKED relay",
+    owner: "payment-service",
+    code: "FOR UPDATE SKIP LOCKED",
+    tech: "Batched KafkaJS, topic payment-successful",
+    description:
+      "The relay claims 50 rows lock-free, batch-publishes to KRaft Kafka, and prunes old rows.",
   },
   {
     id: "consumers",
-    number: "04",
-    role: "CONSUMERS",
-    serviceOwner: "order & analytic services",
-    title: "eachBatch + DLQ",
-    endpoint: "1 SQL Tx / Batch",
-    tech: "processed_events PK",
-    icon: Users,
-    description: "Order, Email & Analytic consume at 375.75/s (0 lag), isolating poison pills to .DLQ",
-    badge: "375.75 /s · 0 lag",
-    sourceFile: "order-service/consumer-processor.js",
+    title: "eachBatch consumers",
+    owner: "order & analytic services",
+    code: "1 SQL tx per batch",
+    tech: "processed_events primary key, .DLQ",
+    description:
+      "Order, Email and Analytic consume at 375.75/s with 0 lag, isolating poison pills to .DLQ.",
   },
 ];
+
+const STEP_MS = 2600;
 
 export function StreamMartDiagram({ active = true }: StreamMartDiagramProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [userPicked, setUserPicked] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
@@ -82,146 +69,98 @@ export function StreamMartDiagram({ active = true }: StreamMartDiagramProps) {
   }, []);
 
   useEffect(() => {
-    if (reducedMotion || !active) return;
-    const timer = setInterval(() => {
+    if (reducedMotion || !active || userPicked) return;
+    const timer = window.setInterval(() => {
       setCurrentStep((prev) => (prev + 1) % FLOW_STEPS.length);
-    }, 2400);
-    return () => clearInterval(timer);
-  }, [reducedMotion, active]);
+    }, STEP_MS);
+    return () => window.clearInterval(timer);
+  }, [reducedMotion, active, userPicked]);
 
-  const activeStep = FLOW_STEPS[reducedMotion ? 3 : currentStep];
+  const activeStep = FLOW_STEPS[currentStep];
 
   return (
-    <div className="w-full h-full p-3.5 sm:p-5 flex flex-col justify-between bg-[var(--surface-tile-elevated)] text-[var(--text-primary)] select-none">
-      {/* Top Header Row */}
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
-        <div className="flex items-center gap-2">
-          <span className="text-[13px] font-mono uppercase tracking-widest text-[var(--text-tertiary)] font-semibold">
-            Diagram
-          </span>
-          <span className="text-[var(--border-subtle)]" aria-hidden="true">
-            /
-          </span>
-          <span className="text-[13px] font-medium text-[var(--text-secondary)]">
-            Transactional Outbox Flow (payment-service)
-          </span>
+    <div
+      data-ui
+      className="@container w-full h-full flex flex-col gap-4 p-4 sm:p-6 bg-[var(--surface-tile-elevated)] text-[var(--text-primary)]"
+    >
+      <div className="flex items-baseline justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[15px] font-medium leading-snug">Transactional outbox flow</p>
+          <p className="text-[13px] text-[var(--text-secondary)] leading-snug">
+            payment-service. Direct publishes are omitted.
+          </p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[13px] font-mono tracking-wider bg-[var(--surface-tile)] text-[var(--text-secondary)] border border-[var(--border-subtle)] font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
-            LIVE PIPELINE
-          </span>
-        </div>
+        <span className="shrink-0 text-[13px] font-medium text-[var(--text-secondary)]">Diagram</span>
       </div>
 
-      {/* Main Diagram Area: 4 Connected Nodes with Service Ownership Callout */}
-      <div className="my-auto py-2.5 space-y-2">
-        <div className="flex items-center justify-between text-[13px] font-mono text-[var(--text-tertiary)] px-1">
-          <span>Ingress → Service Boundary (Owns Outbox) → Kafka Broker → Consumers</span>
-          <span className="text-emerald-500/90 font-medium">Topic: payment-successful</span>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 relative items-stretch">
-          {FLOW_STEPS.map((step, idx) => {
-            const Icon = step.icon;
-            const isCurrent = !reducedMotion && currentStep === idx;
-            const isCompleted = !reducedMotion && currentStep > idx;
-            const isInsidePaymentService = step.serviceOwner === "payment-service";
-
-            return (
-              <div
-                key={step.id}
-                className={`relative rounded-xl p-3 sm:p-3.5 border transition-all duration-300 flex flex-col justify-between ${
-                  isInsidePaymentService ? "border-dashed" : ""
-                } ${
-                  isCurrent
-                    ? "bg-[var(--surface-tile)] border-[var(--text-primary)] shadow-md ring-1 ring-[var(--text-primary)]/20 scale-[1.02]"
-                    : isCompleted
-                    ? "bg-[var(--surface-tile)] border-[var(--border-hover)]"
-                    : "bg-[var(--surface-tile)]/70 border-[var(--border-subtle)] opacity-85"
+      <div className="flex-1 flex flex-col justify-center">
+      <ol aria-label="Outbox flow steps">
+        {FLOW_STEPS.map((step, idx) => {
+          const isCurrent = idx === currentStep;
+          const isPassed = idx < currentStep;
+          const isLast = idx === FLOW_STEPS.length - 1;
+          return (
+            <li key={step.id} className="relative">
+              {/* Track segment from this service to the next; fills as the event passes */}
+              {!isLast && (
+                <span aria-hidden="true" className="absolute left-[11px] top-1/2 h-full w-[2px] bg-[var(--border-subtle)]">
+                  <span
+                    className="block h-full w-full bg-[var(--accent-color)] origin-top transition-transform duration-[700ms] ease-[var(--m-ease-in-out)] motion-reduce:transition-none"
+                    style={{ transform: `scaleY(${isPassed ? 1 : 0})` }}
+                  />
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setUserPicked(true);
+                  setCurrentStep(idx);
+                }}
+                aria-current={isCurrent ? "step" : undefined}
+                className={`relative w-full text-left grid grid-cols-[24px_minmax(0,1fr)] @lg:grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-xl px-0 py-2 pr-3 transition-colors duration-[var(--m-t-hover)] ${
+                  isCurrent ? "bg-[var(--surface-tile)]" : "hover:bg-[var(--surface-tile)]/60"
                 }`}
               >
-                {/* Node Header: Step Number + Role */}
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[13px] font-bold text-[var(--text-secondary)]">
-                      {step.number}
-                    </span>
-                    <span
-                      className={`text-[13px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border ${
-                        isInsidePaymentService
-                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                          : "bg-[var(--surface-tile-elevated)] border-[var(--border-subtle)] text-[var(--text-tertiary)]"
-                      }`}
-                    >
-                      {step.role}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors duration-200 ${
+                <span aria-hidden="true" className="row-span-2 @lg:row-span-1 flex justify-center">
+                  <span
+                    className={`relative z-10 block w-3 h-3 rounded-full transition-[background-color,transform] duration-300 ease-[var(--m-ease-out)] ${
                       isCurrent
-                        ? "text-[var(--text-primary)] bg-[var(--text-primary)]/10"
-                        : "text-[var(--text-tertiary)] bg-[var(--surface-tile-elevated)]"
+                        ? "bg-[var(--accent-color)] scale-125"
+                        : isPassed
+                          ? "bg-[var(--accent-color)]"
+                          : "bg-[var(--border-hover)]"
+                    }`}
+                  />
+                </span>
+                <span className="min-w-0">
+                  <span
+                    className={`block text-[15px] font-medium leading-snug transition-colors ${
+                      isCurrent ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  </div>
-                </div>
-
-                {/* Node Title & Endpoint */}
-                <div className="space-y-0.5 my-1">
-                  <div className="text-xs sm:text-[13px] font-medium text-[var(--text-primary)] truncate">
                     {step.title}
-                  </div>
-                  <div className="font-mono text-[13px] text-[var(--text-secondary)] truncate">
-                    {step.endpoint}
-                  </div>
-                </div>
-
-                {/* Node Footer: Service Owner & Tech Tag */}
-                <div className="pt-2 mt-2 border-t border-[var(--border-subtle)]/70 flex items-center justify-between font-mono text-[13px] text-[var(--text-tertiary)]">
-                  <span className="truncate max-w-[120px]">{step.tech}</span>
-                  {isCurrent && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-ping" />
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Step Flow Directional Indicators between cards */}
-        <div className="hidden lg:flex items-center justify-between px-10 -mt-1 pointer-events-none text-[var(--border-hover)]">
-          <ArrowRight className="w-3.5 h-3.5 mx-auto" />
-          <ArrowRight className="w-3.5 h-3.5 mx-auto" />
-          <ArrowRight className="w-3.5 h-3.5 mx-auto" />
-        </div>
+                  </span>
+                  <span className="block text-[13px] text-[var(--text-secondary)] leading-snug">
+                    {step.tech}
+                  </span>
+                </span>
+                <code className="col-start-2 @lg:col-start-3 justify-self-start @lg:justify-self-end font-mono text-[13px] text-[var(--text-secondary)] whitespace-nowrap">
+                  {step.code}
+                </code>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
       </div>
 
-      {/* Honest Architecture Flow Status Bar & Explicit Caption */}
-      <div className="rounded-lg bg-[var(--surface-tile)] border border-[var(--border-subtle)] p-2.5 sm:p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[13px] font-mono">
-        <div className="flex items-center gap-2 truncate max-w-full">
-          <span className="shrink-0 flex items-center gap-1.5">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                active && !reducedMotion ? "bg-emerald-500 motion-safe:animate-pulse" : "bg-[var(--text-tertiary)]"
-              }`}
-            />
-            <span className="font-semibold text-[var(--text-primary)] uppercase text-[13px] tracking-wider">
-              Step {activeStep.number}:
-            </span>
-          </span>
-          <span className="text-[var(--text-secondary)] truncate">
-            {activeStep.description}
-          </span>
-        </div>
-
-        <div className="shrink-0 text-[13px] text-[var(--text-tertiary)] hidden sm:block border-l border-[var(--border-subtle)] pl-2.5">
-          Outbox flow only · Direct publishes omitted
-        </div>
-      </div>
+      <p
+        key={activeStep.id}
+        aria-live={userPicked ? "polite" : "off"}
+        className="sm-caption min-h-[3.2em] text-[14px] leading-relaxed text-[var(--text-primary)]"
+      >
+        {activeStep.description}
+      </p>
     </div>
   );
 }

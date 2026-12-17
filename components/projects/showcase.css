@@ -1,0 +1,86 @@
+/* /projects sticky showcase: the stage holds one picture per project and opens the next one
+   like a shutter in the direction of the scroll. */
+
+.showcase-sticky {
+  position: sticky;
+  top: max(5.5rem, calc(50vh - 17rem));
+}
+
+.showcase-layer {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--m-t-open) var(--m-ease-in-out);
+}
+
+.showcase-layer[data-state="before"] {
+  clip-path: inset(0 0 100% 0);
+}
+
+.showcase-layer[data-state="active"] {
+  clip-path: inset(0 0 0 0);
+  z-index: 1;
+}
+
+.showcase-layer-inner {
+  transform: scale(1.08);
+  transition: transform 1500ms var(--m-ease-expo);
+}
+
+.showcase-layer[data-state="active"] .showcase-layer-inner {
+  transform: scale(1);
+}
+
+/* Project switcher under the stage: the current project is underlined */
+.showcase-tab {
+  position: relative;
+}
+
+.showcase-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 500ms var(--m-ease-out);
+}
+
+.showcase-tab[aria-current="true"]::after {
+  transform: scaleX(1);
+}
+
+.showcase-caption,
+.sm-caption {
+  animation: showcase-caption-in 480ms var(--m-ease-out);
+}
+
+@keyframes showcase-caption-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-layer,
+  .showcase-layer-inner,
+  .showcase-tab::after {
+    transition: none;
+  }
+
+  .showcase-layer-inner {
+    transform: none;
+  }
+
+  .showcase-caption,
+  .sm-caption {
+    animation: none;
+  }
+}
