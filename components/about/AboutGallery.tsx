@@ -17,16 +17,16 @@ interface LeadershipRole {
 
 const leadershipRoles: LeadershipRole[] = [
   {
-    role: "Web & Design Team Head",
+    role: "Design Team Head",
     org: "Manga & Anime Society, IIT Kharagpur",
     period: "Aug 2024 to Apr 2025",
-    scope: "Led 14 student designers on publications, banners and social graphics.",
+    scope: "Led the team behind 20+ posters, banners and UI mockups for campus events, and ran Photoshop and Figma workshops.",
   },
   {
     role: "Design Coordinator",
     org: "Illumination Magazine, IIT Kharagpur",
     period: "Oct to Dec 2024",
-    scope: "Set the typography and laid out multi-page spreads.",
+    scope: "Directed the design of 25+ magazine assets that reached 15,000+ readers, and set up the review workflow between designers and editors.",
   },
   {
     role: "Web & Design Team",
@@ -219,7 +219,7 @@ export function AboutGallery() {
   };
 
   return (
-    <section aria-labelledby="design-art-heading" className="about-section">
+    <section aria-labelledby="design-art-heading" data-story="about-gallery" className="about-section">
       <div className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end">
         <h2
           id="design-art-heading"

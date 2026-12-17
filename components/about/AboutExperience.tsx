@@ -1,43 +1,8 @@
-interface ExperienceEntry {
-  company: string;
-  role: string;
-  period: string;
-  type: string;
-  highlights: string[];
-  stack: string[];
-}
-
-const experiences: ExperienceEntry[] = [
-  {
-    company: "Clairvyn AI",
-    role: "Full-Stack Developer Intern",
-    period: "May 2026 to Jul 2026",
-    type: "AI floor-planning platform",
-    highlights: [
-      "Built the Next.js control panels people use to generate floor plans.",
-      "Added paid subscriptions through the Paytm gateway, including webhook handling.",
-      "Set up GitHub Actions to build Docker images and deploy them to AWS EC2.",
-      "Fixed N+1 queries in the Node.js backend that were slowing down database calls.",
-    ],
-    stack: ["Next.js", "Node.js", "Docker", "AWS EC2", "Paytm API", "PostgreSQL", "GitHub Actions"],
-  },
-  {
-    company: "Unnati",
-    role: "Frontend Engineering Intern",
-    period: "Mar 2025 to May 2025",
-    type: "SME onboarding platform",
-    highlights: [
-      "Built the admin dashboard, with data tables and filters.",
-      "Built a React component library that other internal tools now use.",
-      "Audited components against WCAG 2.1 AA and fixed the issues I found.",
-    ],
-    stack: ["React", "TypeScript", "Tailwind CSS", "WCAG 2.1 AA", "Design Systems"],
-  },
-];
+import { experiences } from "@/content/experience";
 
 export function AboutExperience() {
   return (
-    <section aria-labelledby="experience-heading" className="about-section">
+    <section aria-labelledby="experience-heading" data-story="about-experience" className="about-section">
       <h2
         id="experience-heading"
         data-sr="rise"
