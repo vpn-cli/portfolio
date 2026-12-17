@@ -84,6 +84,7 @@ function ByteCharacter({
   isDancing,
   isYawning,
   isStretching,
+  isTalking,
   hearts,
   sleepZs,
   patSpinTrigger,
@@ -106,6 +107,7 @@ function ByteCharacter({
   isDancing: boolean;
   isYawning: boolean;
   isStretching: boolean;
+  isTalking: boolean;
   hearts: HeartParticle[];
   sleepZs: SleepZParticle[];
   patSpinTrigger: number;
@@ -166,7 +168,8 @@ function ByteCharacter({
       expression: FaceExpression,
       gaze: { x: number; y: number },
       blinkScale: number,
-      time: number
+      time: number,
+      speaking = false
     ) => {
       const canvas = faceCanvasRef.current;
       if (!canvas) return;
@@ -332,6 +335,15 @@ function ByteCharacter({
         });
       }
 
+      // A mouth, only while speaking; two waves of different speeds keep it from looking mechanical
+      if (speaking && (expression === "normal" || expression === "curious" || expression === "happy")) {
+        const open = 4 + 13 * Math.abs(Math.sin(time * 10) * Math.sin(time * 3.7 + 1));
+        ctx.fillStyle = eyeColor;
+        ctx.beginPath();
+        ctx.ellipse(256 + gx * 0.6, 184 + gy * 0.6, 17, open, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       if (faceTextureRef.current) {
         faceTextureRef.current.needsUpdate = true;
       }
@@ -426,6 +438,11 @@ function ByteCharacter({
           idleBobY = Math.sin(time * 2.2) * 0.03;
           idleTiltX = Math.sin(time * 1.4) * 0.02 + p.gazeY * 0.06;
           idleTiltY = Math.cos(time * 1.1) * 0.02 + p.gazeX * 0.12;
+          if (isTalking) {
+            // Small nods while speaking
+            idleTiltX += Math.sin(time * 5.2) * 0.045;
+            idleTiltY += Math.sin(time * 2.6) * 0.05;
+          }
         }
         isMoving = true;
       }
@@ -613,7 +630,7 @@ function ByteCharacter({
     else if (glanceTarget || isHovered) expression = "curious";
 
     // Redraw face canvas
-    drawFace(expression, { x: p.gazeX, y: p.gazeY }, p.blinkScale, time);
+    drawFace(expression, { x: p.gazeX, y: p.gazeY }, p.blinkScale, time, isTalking && !reducedMotion);
 
     if (
       isMoving ||
@@ -653,7 +670,7 @@ function ByteCharacter({
         <mesh castShadow receiveShadow position={[0, 0, 0]} scale={[1.16, 0.98, 0.9]}>
           <sphereGeometry args={[0.78, 48, 48]} />
           <meshPhysicalMaterial
-            color={isDark ? "#1e222a" : "#faf7f0"}
+            color="#faf7f0"
             roughness={0.58}
             metalness={0.02}
             clearcoat={0.0}
@@ -664,7 +681,7 @@ function ByteCharacter({
         <mesh castShadow receiveShadow position={[0, -0.28, 0]} scale={[1.04, 0.72, 0.88]}>
           <sphereGeometry args={[0.62, 40, 40]} />
           <meshPhysicalMaterial
-            color={isDark ? "#1e222a" : "#faf7f0"}
+            color="#faf7f0"
             roughness={0.58}
             metalness={0.02}
             clearcoat={0.0}
@@ -709,7 +726,7 @@ function ByteCharacter({
           <mesh position={[0, 0.02, 0]}>
             <cylinderGeometry args={[0.065, 0.09, 0.05, 32]} />
             <meshPhysicalMaterial
-              color={isDark ? "#171920" : "#d8d3c7"}
+              color="#d8d3c7"
               roughness={0.5}
               metalness={0.05}
             />
@@ -720,7 +737,7 @@ function ByteCharacter({
             <mesh position={[0, 0.13, 0]}>
               <cylinderGeometry args={[0.018, 0.022, 0.24, 32]} />
               <meshPhysicalMaterial
-                color={isDark ? "#333844" : "#b0aba0"}
+                color="#b0aba0"
                 roughness={0.4}
                 metalness={0.1}
               />
@@ -745,7 +762,7 @@ function ByteCharacter({
           <mesh castShadow position={[0, -0.06, 0]}>
             <capsuleGeometry args={[0.1, 0.16, 24, 24]} />
             <meshPhysicalMaterial
-              color={isDark ? "#1e2128" : "#f4efe6"}
+              color="#f4efe6"
               roughness={0.6}
               metalness={0.02}
             />
@@ -756,7 +773,7 @@ function ByteCharacter({
           <mesh castShadow position={[0, -0.06, 0]}>
             <capsuleGeometry args={[0.1, 0.16, 24, 24]} />
             <meshPhysicalMaterial
-              color={isDark ? "#1e2128" : "#f4efe6"}
+              color="#f4efe6"
               roughness={0.6}
               metalness={0.02}
             />
@@ -771,7 +788,7 @@ function ByteCharacter({
         >
           <sphereGeometry args={[0.16, 32, 32]} />
           <meshPhysicalMaterial
-            color={isDark ? "#1c1f26" : "#ebe5da"}
+            color="#ebe5da"
             roughness={0.6}
             metalness={0.02}
           />
@@ -784,7 +801,7 @@ function ByteCharacter({
         >
           <sphereGeometry args={[0.16, 32, 32]} />
           <meshPhysicalMaterial
-            color={isDark ? "#1c1f26" : "#ebe5da"}
+            color="#ebe5da"
             roughness={0.6}
             metalness={0.02}
           />
@@ -839,15 +856,19 @@ function FirstFrameReporter({ onFirstFrame }: { onFirstFrame: () => void }) {
   return null;
 }
 
-export default function ByteScene({
-  initialPatCount,
-  loadStartTime,
-  onLoadError,
-}: {
-  initialPatCount?: number | null;
+export type ByteReaction = "pat" | "wave" | "dance" | "dizzy";
+
+export interface ByteSceneProps {
+  talking: boolean;
+  // Byte waves each time this goes up.
+  wave: number;
+  // Told about every poke, with the running pat total when it is known.
+  onReact: (reaction: ByteReaction, pats: number | null) => void;
   loadStartTime?: number;
   onLoadError?: () => void;
-}) {
+}
+
+export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoadError }: ByteSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
 
@@ -877,12 +898,11 @@ export default function ByteScene({
   const [pointerGaze, setPointerGaze] = useState({ x: 0, y: 0 });
   const [glanceTarget, setGlanceTarget] = useState<{ x: number; y: number } | null>(null);
 
-  // Global Pat Counter state & batching refs
-  const [patCount, setPatCount] = useState<number | null>(initialPatCount ?? null);
+  // Pat counting & batching refs
   const [patSpinTrigger, setPatSpinTrigger] = useState(0);
   const [floatingPats, setFloatingPats] = useState<{ id: number; x: number }[]>([]);
 
-  const serverTotalRef = useRef<number>(initialPatCount ?? 0);
+  const serverTotalRef = useRef<number | null>(null);
   const pendingPatsRef = useRef<number>(0);
   const sessionTotalRef = useRef<number>(0);
   const lastCountedPatTime = useRef<number>(0);
@@ -891,12 +911,8 @@ export default function ByteScene({
   const rateLimitUntilRef = useRef<number>(0);
   const isFlushingRef = useRef<boolean>(false);
 
-  useEffect(() => {
-    if (typeof initialPatCount === "number") {
-      serverTotalRef.current = initialPatCount;
-      setPatCount(serverTotalRef.current + pendingPatsRef.current);
-    }
-  }, [initialPatCount]);
+  const onReactRef = useRef(onReact);
+  onReactRef.current = onReact;
 
   useEffect(() => {
     fetch("/api/pats")
@@ -909,7 +925,6 @@ export default function ByteScene({
         const total = typeof data.total === "number" ? data.total : data.count;
         if (typeof total === "number") {
           serverTotalRef.current = total;
-          setPatCount(serverTotalRef.current + pendingPatsRef.current);
         }
       })
       .catch(() => { });
@@ -923,7 +938,6 @@ export default function ByteScene({
   const [isDancing, setIsDancing] = useState(false);
   const [isYawning, setIsYawning] = useState(false);
   const [isStretching, setIsStretching] = useState(false);
-  const [speechBubble, setSpeechBubble] = useState<string | null>(null);
 
   // Floating particles
   const [hearts, setHearts] = useState<HeartParticle[]>([]);
@@ -939,7 +953,6 @@ export default function ByteScene({
   const dizzyTimeout = useRef<NodeJS.Timeout | null>(null);
   const happyTimeout = useRef<NodeJS.Timeout | null>(null);
   const waveTimeout = useRef<NodeJS.Timeout | null>(null);
-  const speechTimeout = useRef<NodeJS.Timeout | null>(null);
   const danceTimeout = useRef<NodeJS.Timeout | null>(null);
   const moodReactionTimeout = useRef<NodeJS.Timeout | null>(null);
 
@@ -1050,7 +1063,6 @@ export default function ByteScene({
           const newTotal = typeof data.total === "number" ? data.total : data.count;
           if (typeof newTotal === "number") {
             serverTotalRef.current = newTotal;
-            setPatCount(serverTotalRef.current + pendingPatsRef.current);
           }
         }
       })
@@ -1163,10 +1175,12 @@ export default function ByteScene({
     }
     lastCountedPatTime.current = now;
 
-    // Optimistic count increment
     pendingPatsRef.current += 1;
     sessionTotalRef.current += 1;
-    setPatCount(serverTotalRef.current + pendingPatsRef.current);
+    onReactRef.current(
+      "pat",
+      serverTotalRef.current === null ? null : serverTotalRef.current + pendingPatsRef.current
+    );
 
     scheduleFlush();
   }, [wakeUp, scheduleFlush]);
@@ -1178,6 +1192,7 @@ export default function ByteScene({
     setIsHappy(false);
     setIsWaving(false);
     setIsDancing(false);
+    onReactRef.current("dizzy", null);
     if (dizzyTimeout.current) clearTimeout(dizzyTimeout.current);
     dizzyTimeout.current = setTimeout(() => {
       setIsDizzy(false);
@@ -1188,12 +1203,6 @@ export default function ByteScene({
   const triggerWave = useCallback(() => {
     wakeUp();
     setIsWaving(true);
-    setSpeechBubble("hi!");
-    if (speechTimeout.current) clearTimeout(speechTimeout.current);
-    speechTimeout.current = setTimeout(() => {
-      setSpeechBubble(null);
-    }, 1500);
-
     if (waveTimeout.current) clearTimeout(waveTimeout.current);
     waveTimeout.current = setTimeout(() => {
       setIsWaving(false);
@@ -1204,17 +1213,23 @@ export default function ByteScene({
   const triggerDance = useCallback(() => {
     wakeUp();
     setIsDancing(true);
-    setSpeechBubble("yay!");
-    if (speechTimeout.current) clearTimeout(speechTimeout.current);
-    speechTimeout.current = setTimeout(() => {
-      setSpeechBubble(null);
-    }, 1600);
+    onReactRef.current("dance", null);
 
     if (danceTimeout.current) clearTimeout(danceTimeout.current);
     danceTimeout.current = setTimeout(() => {
       setIsDancing(false);
     }, 2500);
   }, [wakeUp]);
+
+  // The narrator asks for a wave when a page opens, and keeps Byte awake while speaking
+  useEffect(() => {
+    if (wave > 0) triggerWave();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wave]);
+
+  useEffect(() => {
+    if (talking) wakeUp();
+  }, [talking, wakeUp]);
 
   // Theme toggle reactions: Yawn (dark) and Stretch (light)
   const prevTheme = useRef(theme);
@@ -1305,8 +1320,9 @@ export default function ByteScene({
       const dt = Math.min(0.04, (t - lastT) / 1000);
       lastT = t;
 
+      // Returning the same empty list lets React skip the render
       setHearts((prev) =>
-        prev
+        prev.length === 0 ? prev : prev
           .map((h) => ({
             ...h,
             x: h.x + h.vx * dt,
@@ -1319,7 +1335,7 @@ export default function ByteScene({
       );
 
       setSleepZs((prev) =>
-        prev
+        prev.length === 0 ? prev : prev
           .map((z) => ({
             ...z,
             x: z.x + z.vx * dt + Math.sin(z.life * 4) * 0.005,
@@ -1351,7 +1367,7 @@ export default function ByteScene({
       const sleepThreshold = isNightTime ? 5 : 12;
 
       const idleSeconds = (Date.now() - lastInteractionTime.current) / 1000;
-      if (idleSeconds >= sleepThreshold && !isSleeping && !isDizzy && !isPressed) {
+      if (idleSeconds >= sleepThreshold && !isSleeping && !isDizzy && !isPressed && !talking) {
         setIsSleeping(true);
       }
 
@@ -1379,7 +1395,7 @@ export default function ByteScene({
       clearInterval(interval);
       window.removeEventListener("byte-sleep", handleSleepEvent);
     };
-  }, [isSleeping, isDizzy, isPressed]);
+  }, [isSleeping, isDizzy, isPressed, talking]);
 
   // Global cursor gaze tracking (tracks cursor anywhere on the page smoothly)
   useEffect(() => {
@@ -1397,7 +1413,11 @@ export default function ByteScene({
     };
 
     window.addEventListener("pointermove", handleGlobalPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", handleGlobalPointerMove);
+    window.addEventListener("scroll", wakeUp, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", handleGlobalPointerMove);
+      window.removeEventListener("scroll", wakeUp);
+    };
   }, [wakeUp]);
 
   // Pointer event handlers: Tap, Double-tap, Long-press (charge), and Drag (rotate)
@@ -1465,11 +1485,6 @@ export default function ByteScene({
       // Release from charge -> Happy Jump with full 360 spin!
       setIsCharging(false);
       triggerPat();
-      setSpeechBubble("yay!");
-      if (speechTimeout.current) clearTimeout(speechTimeout.current);
-      speechTimeout.current = setTimeout(() => {
-        setSpeechBubble(null);
-      }, 1500);
       return;
     }
 
@@ -1491,8 +1506,9 @@ export default function ByteScene({
       const timeSinceLastClick = now - (recentClicks.current[recentClicks.current.length - 1] || 0);
 
       if (timeSinceLastClick < 350) {
-        // Double-tap/double-click: wave arm and speech bubble "hi!"
+        // Double-tap/double-click: wave and say hi
         triggerWave();
+        onReactRef.current("wave", null);
         recentClicks.current = [];
       } else {
         recentClicks.current = [...recentClicks.current.filter((t) => now - t < 1500), now];
@@ -1527,36 +1543,11 @@ export default function ByteScene({
       } else if (e.key === "d" || e.key === "D") {
         e.preventDefault();
         triggerWave();
+        onReactRef.current("wave", null);
       }
     },
     [triggerPat, triggerWave]
   );
-
-  // Compute captions according to state
-  let moodCaption = "say hi 👋";
-  let statusLabel = "active";
-
-  if (isDizzy) {
-    moodCaption = "whoa…";
-    statusLabel = "dizzy";
-  } else if (isSleeping) {
-    moodCaption = "zzz…";
-    statusLabel = "sleepy";
-  } else if (isWaving) {
-    moodCaption = "hi!";
-  } else if (isCharging) {
-    moodCaption = "charging…";
-  } else if (isDancing) {
-    moodCaption = "yay!";
-  } else if (isHappy) {
-    moodCaption = "hehe";
-  } else if (isYawning) {
-    moodCaption = "yawn…";
-  } else if (isStretching) {
-    moodCaption = "stretch!";
-  } else if (glanceTarget) {
-    moodCaption = "curious…";
-  }
 
   const isDark = theme === "dark";
 
@@ -1565,6 +1556,8 @@ export default function ByteScene({
       ref={containerRef}
       tabIndex={0}
       role="button"
+      aria-label="Byte. Press to give a pat."
+      data-sound="custom"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -1578,18 +1571,8 @@ export default function ByteScene({
       }}
       onKeyDown={handleKeyDown}
       style={{ touchAction: "pan-y" }}
-      className="relative w-full h-full min-h-[190px] sm:min-h-[210px] flex items-center justify-center cursor-pointer select-none overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2 rounded-[24px]"
+      className="relative h-full w-full cursor-pointer select-none rounded-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--byte-ink)]"
     >
-      {/* Top Header Labels (Outside 3D Canvas) */}
-      <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between pointer-events-none z-20 gap-2">
-        <span className="text-[13px] font-medium text-[var(--text-secondary)] shrink-0">
-          Byte
-        </span>
-        <span className="text-[13px] text-[var(--text-tertiary)] truncate text-right">
-          <span className="hidden xl:inline">desk </span>companion
-        </span>
-      </div>
-
       {/* Floating +1 Particles on Pat */}
       {floatingPats.map((p) => (
         <span
@@ -1601,19 +1584,8 @@ export default function ByteScene({
         </span>
       ))}
 
-      {/* Floating Speech Bubble */}
-      {speechBubble && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="absolute top-12 z-30 px-3 py-1 rounded-full bg-[var(--surface-tile-elevated)] border border-[var(--border-subtle)] shadow-sm text-xs font-medium text-[var(--text-primary)] pointer-events-none motion-safe:transition-opacity motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none"
-        >
-          {speechBubble}
-        </div>
-      )}
-
-      {/* 3D Canvas Area: strictly inset between top and bottom label bands */}
-      <div className="absolute inset-x-0 top-11 bottom-9">
+      {/* The canvas is larger than the box, so jumps, waves and hearts have room */}
+      <div className="pointer-events-none absolute -inset-x-[14%] -top-[26%] bottom-0">
         <Canvas
           camera={{ position: [0, 0.05, 3.8], fov: 40 }}
           dpr={[1, 1.5]}
@@ -1622,6 +1594,8 @@ export default function ByteScene({
             antialias: true,
             powerPreference: "high-performance",
             alpha: true,
+            // Keeps the cream body cream; the default curve turns it grey
+            toneMapping: THREE.NeutralToneMapping,
           }}
           style={{ width: "100%", height: "100%", background: "transparent" }}
           onCreated={({ gl }) => {
@@ -1631,24 +1605,13 @@ export default function ByteScene({
           }}
         >
           <FirstFrameReporter onFirstFrame={handleFirstFrame} />
-          <ResponsiveCamera margin={1.28} />
+          <ResponsiveCamera margin={1.12} />
 
-          {/* Theme-aware soft studio lighting */}
-          {isDark ? (
-            <>
-              <ambientLight intensity={0.8} color="#64748b" />
-              <directionalLight position={[2.5, 4, 3]} intensity={1.5} color="#f8fafc" />
-              <directionalLight position={[-3, 2.5, -2.5]} intensity={2.8} color="#38bdf8" />
-              <directionalLight position={[2, 1, -2.5]} intensity={0.8} color="#818cf8" />
-            </>
-          ) : (
-            <>
-              <ambientLight intensity={1.3} color="#ffffff" />
-              <directionalLight position={[3, 5, 4]} intensity={1.5} color="#fffcf5" />
-              <directionalLight position={[-3, 2, 2]} intensity={0.7} color="#f8fafc" />
-              <directionalLight position={[0, -2, 2]} intensity={0.3} color="#ffffff" />
-            </>
-          )}
+          {/* The same soft studio light in both themes, a little lower at night */}
+          <ambientLight intensity={isDark ? 0.95 : 1.3} color="#ffffff" />
+          <directionalLight position={[3, 5, 4]} intensity={isDark ? 1.3 : 1.5} color="#fffcf5" />
+          <directionalLight position={[-3, 2, 2]} intensity={isDark ? 0.5 : 0.7} color="#f8fafc" />
+          <directionalLight position={[0, -2, 2]} intensity={0.3} color="#ffffff" />
 
           <ByteCharacter
             isHovered={isHovered}
@@ -1669,19 +1632,12 @@ export default function ByteScene({
             isDancing={isDancing}
             isYawning={isYawning}
             isStretching={isStretching}
+            isTalking={talking}
             hearts={hearts}
             sleepZs={sleepZs}
             patSpinTrigger={patSpinTrigger}
           />
         </Canvas>
-      </div>
-
-      {/* Bottom Footer Labels (Outside 3D Canvas) */}
-      <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between pointer-events-none z-20 text-[13px] text-[var(--text-tertiary)] gap-2">
-        <span className="truncate">pat me</span>
-        <span className="shrink-0 text-right tabular-nums">
-          {patCount !== null ? `${patCount.toLocaleString()} pats` : "…"}
-        </span>
       </div>
     </div>
   );

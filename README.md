@@ -87,11 +87,11 @@ Each featured project includes an in-depth case study analyzing real production 
 - High-frequency pointer-tracked 3D tilt built with `gsap.quickTo` (`rotateX`, `rotateY`, `scale`) for zero-lag 60fps tracking.
 - Specular spotlight illumination dynamically tracks cursor coordinates over Apple continuous squircle borders (`rounded-[32px]`).
 
-### 2. "Byte" — The Interactive 3D Companion (`components/tiles/ByteTile.tsx` & `components/three/`)
-- Powered by **React Three Fiber (R3F)** and **Drei** (`MeshTransmissionMaterial`).
-- Features dynamic optical glass refraction, chromatic aberration, and specular rim highlights.
-- Viscous gyroscopic cursor inertia tracking with smooth organic floating physics.
-- Automatically suspends WebGL render loops via `IntersectionObserver` when scrolled offscreen to conserve client GPU cycles.
+### 2. "Byte" — The Narrator (`components/byte/` & `components/three/ByteScene.tsx`)
+- A 3D robot, built with **React Three Fiber**, that stands in the corner and tells the story of each page as its sections scroll by.
+- Every line lives in `content/byte-story.ts`. Each chapter names the section it belongs to, so adding one means adding a line there.
+- Visitors can go on to the next chapter, have the story read aloud (browser speech synthesis, off by default) or stop it; the choice to stop is remembered.
+- Byte can still be patted, flung and woken up. Without WebGL a drawing takes its place.
 
 ### 3. Interactive Systems Workbench (`app/about/page.tsx` & `components/about/`)
 - Embedded telemetry simulators allowing visitors to test and inspect backend mechanics directly in the browser:

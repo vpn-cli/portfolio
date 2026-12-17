@@ -321,6 +321,13 @@ html .home-cta {
   padding-top: 40px;
 }
 
+@media (min-width: 1024px) {
+  /* Byte stands in this corner. */
+  .home-hero-foot {
+    padding-right: 120px;
+  }
+}
+
 /* The roles, as buttons: pick one, or let them turn. The fill is also the timer. */
 .home-roles {
   display: flex;

@@ -42,15 +42,15 @@ const PRINTS: Print[] = [
     alt: "Vipin Kaushik smiling on a beach, in a white shirt and glasses",
     ratio: 4 / 5,
     x: "78%",
-    y: "11%",
+    y: "9%",
     w: "16%",
     lean: 5,
   },
   drawing("edward-elric", { x: "3%", y: "12%", w: "23%", lean: -5 }),
   drawing("kobeni-chainsaw-man", { x: "18%", y: "52%", w: "11.5%", lean: 6 }),
   drawing("cat-nom", { x: "3.5%", y: "62%", w: "13%", lean: -7 }),
-  drawing("clove-valorant", { x: "70.5%", y: "57%", w: "12%", lean: -6 }),
-  drawing("cosmic-frog-wizard", { x: "77%", y: "73%", w: "21%", lean: 4 }),
+  drawing("clove-valorant", { x: "70%", y: "52%", w: "11.5%", lean: -6 }),
+  drawing("cosmic-frog-wizard", { x: "76.5%", y: "66%", w: "20%", lean: 4 }),
 ];
 
 export function AboutDesk() {

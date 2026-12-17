@@ -64,6 +64,10 @@ export interface AnalyticsEvents {
     count: number;
     session_total: number;
   };
+  byte_story: {
+    action: "next" | "quiet" | "resume" | "voice_on" | "voice_off";
+    chapter: string;
+  };
   case_study_read: {
     project: string;
     max_scroll_pct: number;

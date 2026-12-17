@@ -320,7 +320,7 @@ export function ProjectShowcase({
                 })}
               </div>
 
-              <figcaption className="mt-6 space-y-2">
+              <figcaption className="mt-6 space-y-2 pr-[150px]">
                 <div className="flex items-center justify-between gap-4">
                   <nav
                     aria-label="Jump to project"
