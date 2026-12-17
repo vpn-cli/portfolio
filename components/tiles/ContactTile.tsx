@@ -132,7 +132,7 @@ export function ContactTile({ className = "" }: { className?: string }) {
         {/* Center / Bottom: Email/copy row then Send mail row */}
         <div className="flex flex-col gap-2 sm:gap-2.5 pt-1">
           {/* Email row with copy button */}
-          <div className="w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-3 sm:px-3.5 py-1.5 rounded-xl bg-[var(--surface-tile-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-hover)] transition-colors min-h-[44px]">
+          <div className="w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-3 sm:px-3.5 py-1.5 rounded-xl bg-[var(--surface-tile-elevated)] transition-colors min-h-[44px]">
             <button
               onClick={handleCopy}
               type="button"
@@ -142,14 +142,13 @@ export function ContactTile({ className = "" }: { className?: string }) {
               {email}
             </button>
 
-            {/* Secondary button: neutral surface with hairline border, primary text color */}
+            {/* Sits on the elevated email row, so it takes the lighter tile surface to stand out */}
             <button
               onClick={handleCopy}
               type="button"
-              data-cta="secondary"
               data-ph-capture-attribute-location="contact_tile"
               aria-label={copied ? "Email copied to clipboard" : "Copy email address"}
-              className="btn-secondary w-full sm:w-auto text-[13px] min-h-[44px] px-3.5 py-1.5"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[var(--surface-tile)] hover:bg-[var(--surface-tile-hover)] text-[var(--text-primary)] text-[13px] font-medium min-h-[44px] px-3.5 py-1.5 cursor-pointer transition-[background-color,transform] duration-150 active:scale-[0.97]"
             >
               {copied ? (
                 <>

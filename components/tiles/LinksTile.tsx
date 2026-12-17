@@ -93,7 +93,7 @@ export function LinksTile({ className = "" }: { className?: string }) {
                 <span className="text-[13.5px] sm:text-[14px] xl:text-[15px] font-medium text-[var(--text-primary)] leading-tight truncate">
                   {item.label}
                 </span>
-                <span className="text-[13px] font-mono tracking-tight text-[var(--text-tertiary)] leading-tight mt-0.5 whitespace-nowrap overflow-visible">
+                <span className="text-[13px] text-[var(--text-tertiary)] leading-tight mt-0.5 whitespace-nowrap overflow-visible">
                   {item.subtext}
                 </span>
               </div>

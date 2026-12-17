@@ -127,14 +127,10 @@ export function ProjectsTile({ className = "" }: { className?: string }) {
         }}
         className="w-full h-full max-w-full flex flex-col justify-between p-4 sm:p-5 lg:p-5 xl:p-6 overflow-hidden"
       >
-        {/* Header row: "Selected work" (left) and "01 / 03" counter (right, following active project) */}
         <div className="flex items-center justify-between mb-2 sm:mb-2.5 shrink-0">
-          <h2 className="text-[18px] sm:text-[20px] font-bold text-[var(--text-primary)] leading-tight tracking-tight">
+          <h2 className="text-[18px] sm:text-[20px] font-medium text-[var(--text-primary)] leading-tight tracking-tight">
             Selected work
           </h2>
-          <span className="font-mono text-[13px] font-medium text-[var(--text-tertiary)] tabular-nums">
-            {`0${activeIdx + 1} / 0${projectsList.length}`}
-          </span>
         </div>
 
         {/* Preview area (~60% of card height): fills area edge to edge with card's inner radius */}

@@ -402,7 +402,6 @@ export function StackTile({ className = "" }: { className?: string }) {
         div[style*="--tool-bg"]:hover {
           background-color: var(--tool-hover-bg) !important;
           border-color: var(--tool-hover-border) !important;
-          box-shadow: var(--tool-hover-glow) !important;
         }
       `}</style>
     </BentoTile>

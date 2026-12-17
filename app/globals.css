@@ -147,15 +147,15 @@ body::after {
 }
 
 /* Bento Surface */
+/* Tiles are separated from the tray by a step in tone, not an outline. */
 .bento-surface {
   background-color: var(--surface-tile);
-  border: 1px solid var(--border-subtle);
-  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  border: 1px solid transparent;
+  transition: background-color var(--m-t-hover) ease, transform 0.25s ease;
 }
 
 .bento-surface:hover {
   background-color: var(--surface-tile-hover);
-  border-color: var(--border-hover);
 }
 
 @keyframes tile-fade-in {
@@ -532,7 +532,7 @@ body::after {
   background-color: var(--accent-color);
   color: var(--accent-contrast) !important;
   font-weight: 600;
-  border-radius: 0.75rem;
+  border-radius: 9999px;
   border: 1px solid transparent;
   min-height: 44px;
   min-width: 44px;
@@ -549,28 +549,27 @@ body::after {
   transform: scale(0.97);
 }
 
-/* Secondary button: neutral surface with hairline border, primary text color */
+/* Secondary button: a filled step in tone (no outline), primary text color */
 .btn-secondary,
 [data-cta="secondary"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: var(--surface-tile);
+  background-color: var(--surface-tile-elevated);
   color: var(--text-primary);
   font-weight: 500;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
+  border: 1px solid transparent;
   min-height: 44px;
   min-width: 44px;
   padding: 0.625rem 1rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 .btn-secondary:hover,
 [data-cta="secondary"]:hover {
-  background-color: var(--surface-tile-hover);
-  border-color: var(--border-hover);
+  background-color: color-mix(in oklch, var(--surface-tile-elevated), var(--text-primary) 7%);
 }
 .btn-secondary:active,
 [data-cta="secondary"]:active {
