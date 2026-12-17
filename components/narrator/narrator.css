@@ -47,6 +47,7 @@ html.dark .narrator {
   border-radius: 28px;
   color: var(--glass-ink);
   background-color: var(--glass-tint);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7);
   backdrop-filter: blur(14px) saturate(1.7);
   /* Lit from the top left, with the light leaving at the bottom right */
   box-shadow:
@@ -208,6 +209,7 @@ html.dark .narrator {
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass-bubble {
     background-color: var(--glass-solid);
+    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 }
