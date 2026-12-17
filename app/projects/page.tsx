@@ -8,18 +8,25 @@ export const metadata: Metadata = {
   description: "Featured engineering projects and technical case studies.",
 };
 
-const PROJECT_WORK_META: Record<string, { builtWith: string; description: string; diagramCaption?: string }> = {
+// lead: one plain sentence per project, restating what the repo, README and metrics already show.
+const PROJECT_WORK_META: Record<
+  string,
+  { lead: string; builtWith: string; description: string; diagramCaption?: string }
+> = {
   appforge: {
+    lead: "Describe an app in a sentence. AppForge builds the interface and the Postgres tables behind it.",
     builtWith: "Next.js 16 · Zod AST · Groq / Gemini",
     description:
       "AI app builder with pre-first-chunk failover, strict Zod AST validation (81.4% eval pass rate, 92.8% valid nodes), and parameterized Postgres DDL.",
   },
   sockets: {
+    lead: "Live scores pushed to every fan across multiple Node.js servers, with nothing lost on the way.",
     builtWith: "Node.js · WebSockets · Redis 7",
     description:
       "Horizontally scaled WebSocket sports cluster verified across 625,000 deliveries (0 lost, 98.649% ≤ 400ms) with 500-seq pause dedupe and coalesced replay.",
   },
   "stream-mart": {
+    lead: "A store backend that keeps taking orders while Kafka is down, and fulfils them all once it is back.",
     builtWith: "Kafka KRaft · PostgreSQL · SKIP LOCKED",
     description:
       "Event-driven backend with SKIP LOCKED outbox relays and idempotent eachBatch consumers delivering 375.75 checkouts/s (+7.76×) at zero lag.",
@@ -41,6 +48,7 @@ function toShowcaseItem(project: (typeof siteConfig.projects)[number]): Showcase
   return {
     slug: project.slug,
     title: project.title,
+    lead: meta?.lead ?? project.tagline,
     description: meta?.description ?? project.tagline,
     builtWith: meta?.builtWith ?? project.stack.slice(0, 3).join(" · "),
     role: project.role,
@@ -57,6 +65,8 @@ function toShowcaseItem(project: (typeof siteConfig.projects)[number]): Showcase
   };
 }
 
+const containerClass = "mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-10 2xl:px-14";
+
 const navLinkClass =
   "inline-flex min-h-[44px] items-center text-[15px] font-medium transition-colors duration-[var(--m-t-hover)]";
 
@@ -65,7 +75,7 @@ export default function ProjectsPage() {
 
   return (
     <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10">
+      <div className={containerClass}>
         <header data-reveal data-reveal-order="1" className="flex items-center justify-between gap-6 py-5">
           <TransitionLink
             href="/"
@@ -99,7 +109,7 @@ export default function ProjectsPage() {
           </nav>
         </header>
 
-        <section aria-labelledby="work-title" className="pt-14 pb-16 sm:pt-20 sm:pb-24 lg:pb-12">
+        <section aria-labelledby="work-title" className="pt-14 pb-20 sm:pt-20 sm:pb-28 lg:pb-32">
           <h1
             id="work-title"
             data-reveal
@@ -117,12 +127,19 @@ export default function ProjectsPage() {
             case study that shows how every number was measured.
           </p>
         </section>
+      </div>
 
-        <ProjectShowcase items={items} />
+      {/* The work sits on one dark field, like prints on a gallery wall */}
+      <div className="showcase-field">
+        <div className={`${containerClass} py-20 sm:py-24 lg:py-[6vh]`}>
+          <ProjectShowcase items={items} />
+        </div>
+      </div>
 
+      <div className={containerClass}>
         <section
           aria-labelledby="work-contact"
-          className="mt-16 mb-6 rounded-[28px] bg-[var(--bg-canvas-subtle)] px-6 py-14 sm:px-12 sm:py-20 lg:mt-36"
+          className="mt-20 mb-6 rounded-[28px] bg-[var(--bg-canvas-subtle)] px-6 py-14 sm:px-12 sm:py-20 lg:mt-32"
         >
           <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-24">
             <div>

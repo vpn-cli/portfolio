@@ -15,6 +15,25 @@
   transform: none;
 }
 
+/* rise: a headline lifts out of a mask. The padding keeps descenders inside the clip. */
+.sr-pending[data-sr="rise"] {
+  opacity: 1;
+  transform: none;
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.sr-pending[data-sr="rise"] > * {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+}
+
+.sr-pending.sr-in[data-sr="rise"] > * {
+  transform: none;
+  transition: transform 1100ms var(--m-ease-expo) var(--sr-delay, 0ms);
+}
+
 .sr-pending.sr-in {
   opacity: 1;
   transform: none;
@@ -27,7 +46,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sr-pending,
-  .sr-pending.sr-in {
+  .sr-pending.sr-in,
+  .sr-pending[data-sr="rise"] > * {
     opacity: 1;
     transform: none;
     clip-path: none;

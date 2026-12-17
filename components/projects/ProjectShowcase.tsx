@@ -18,6 +18,8 @@ export interface ShowcaseClip {
 export interface ShowcaseItem {
   slug: string;
   title: string;
+  /** One plain sentence on what the project does, read before the technical detail. */
+  lead: string;
   description: string;
   builtWith: string;
   role: string;
@@ -199,9 +201,7 @@ function InlineFigure({
     <figure data-sr="media" className="lg:hidden mb-10">
       <div
         ref={ref}
-        className={`relative overflow-hidden rounded-[18px] bg-[var(--bg-canvas-subtle)] ${
-          isDiagram ? "min-h-[360px]" : "aspect-[16/10]"
-        }`}
+        className={`showcase-screen relative overflow-hidden ${isDiagram ? "min-h-[360px]" : "aspect-[16/10]"}`}
       >
         <ProjectMedia
           item={item}
@@ -234,8 +234,12 @@ export function ProjectShowcase({ items }: { items: ShowcaseItem[] }) {
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
           const idx = Number((entry.target as HTMLElement).dataset.index);
+          if (!entry.isIntersecting) {
+            // Scrolled back above the first chapter: the stage returns to the first project.
+            if (idx === 0 && entry.boundingClientRect.top > 0) setActive(0);
+            continue;
+          }
           if (!Number.isNaN(idx)) setActive(idx);
         }
       },
@@ -255,11 +259,14 @@ export function ProjectShowcase({ items }: { items: ShowcaseItem[] }) {
   const activeView = viewOf(activeItem.slug);
 
   return (
-    <section aria-label="Projects" className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 xl:gap-24">
+    <section
+      aria-label="Projects"
+      className="lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] xl:gap-20"
+    >
       {/* Desktop stage: pinned while the chapters scroll past */}
       <div className="hidden lg:block">
         <figure ref={stageRef} data-reveal data-reveal-order="3" className="showcase-sticky">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-[var(--bg-canvas-subtle)]">
+          <div className="showcase-screen relative aspect-[16/10] overflow-hidden">
             {items.map((item, i) => {
               const state = i === active ? "active" : i < active ? "before" : "after";
               return (
@@ -283,7 +290,7 @@ export function ProjectShowcase({ items }: { items: ShowcaseItem[] }) {
             })}
           </div>
 
-          <figcaption className="mt-4 space-y-2">
+          <figcaption className="mt-6 space-y-2">
             <div className="flex items-center justify-between gap-4">
               <nav aria-label="Jump to project" className="flex items-center gap-5">
                 {items.map((item, i) => (
@@ -332,8 +339,8 @@ export function ProjectShowcase({ items }: { items: ShowcaseItem[] }) {
               }}
               data-index={i}
               aria-labelledby={`${item.slug}-title`}
-              className={`scroll-mt-24 lg:min-h-[86vh] lg:flex lg:flex-col lg:justify-center ${
-                i === 0 ? "pb-24 lg:pb-0" : "py-24 lg:py-0"
+              className={`scroll-mt-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16 ${
+                i === 0 ? "pb-24" : "py-24"
               }`}
             >
               <InlineFigure
@@ -347,22 +354,33 @@ export function ProjectShowcase({ items }: { items: ShowcaseItem[] }) {
 
               <h2
                 id={`${item.slug}-title`}
-                data-sr
-                className="font-display font-medium text-[clamp(2.5rem,4.2vw,3.5rem)] leading-[1.02] tracking-[-0.035em] text-[var(--text-primary)]"
+                data-sr="rise"
+                className="font-display font-normal text-[clamp(3rem,4.6vw,5.5rem)] leading-[0.9] tracking-[-0.055em] text-[var(--text-primary)]"
               >
-                {item.title}
+                <span>{item.title}</span>
               </h2>
 
-              <p data-sr className="mt-5 text-[17px] sm:text-[18px] leading-[1.55] text-[var(--text-primary)] max-w-[44ch]">
+              <p
+                data-sr
+                className="mt-8 max-w-[26ch] text-[clamp(1.375rem,1.7vw,1.75rem)] leading-[1.26] tracking-[-0.018em] text-[var(--text-primary)]"
+              >
+                {item.lead}
+              </p>
+              <p data-sr className="mt-5 max-w-[46ch] text-[16px] leading-[1.6] text-[var(--text-primary)] opacity-80">
                 {item.description}
               </p>
 
               {item.metrics.length > 0 && (
-                <dl data-sr className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+                // Rows share one value column sized to this project's widest figure.
+                <dl className="mt-12 grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-6 gap-y-4 sm:gap-x-9 sm:gap-y-5">
                   {item.metrics.map((m) => (
-                    <div key={m.label} className="flex items-baseline gap-3 sm:flex-col sm:gap-1.5">
-                      <dt className="order-2 text-[14px] leading-snug text-[var(--text-secondary)]">{m.label}</dt>
-                      <dd className="order-1 shrink-0 text-[26px] sm:text-[28px] font-medium leading-none tracking-[-0.02em] tabular-nums text-[var(--text-primary)]">
+                    <div
+                      key={m.label}
+                      data-sr
+                      className="col-span-full grid grid-cols-subgrid items-baseline"
+                    >
+                      <dt className="order-2 text-[15px] leading-snug text-[var(--text-secondary)]">{m.label}</dt>
+                      <dd className="order-1 font-display text-[clamp(1.875rem,2.6vw,2.625rem)] font-light leading-none tracking-[-0.04em] tabular-nums text-[var(--text-primary)]">
                         {m.value}
                       </dd>
                     </div>
@@ -370,55 +388,32 @@ export function ProjectShowcase({ items }: { items: ShowcaseItem[] }) {
                 </dl>
               )}
 
-              <dl data-sr className="mt-9 grid grid-cols-2 gap-x-6 gap-y-4 text-[15px] leading-snug">
+              <dl data-sr className="mt-12 space-y-1 text-[14px] leading-relaxed text-[var(--text-secondary)]">
                 <div>
-                  <dt className="text-[14px] text-[var(--text-secondary)]">Role</dt>
-                  <dd className="mt-1 text-[var(--text-primary)]">{item.role}</dd>
+                  <dt className="sr-only">Role and dates</dt>
+                  <dd>
+                    {item.role}, {item.timeline}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="text-[14px] text-[var(--text-secondary)]">When</dt>
-                  <dd className="mt-1 text-[var(--text-primary)]">{item.timeline}</dd>
-                </div>
-                <div className="col-span-2">
-                  <dt className="text-[14px] text-[var(--text-secondary)]">Built with</dt>
-                  <dd className="mt-1 text-[var(--text-primary)]">{item.builtWith}</dd>
+                  <dt className="sr-only">Built with</dt>
+                  <dd>{item.builtWith}</dd>
                 </div>
               </dl>
 
-              <div data-sr className="mt-10 flex flex-wrap items-center gap-3">
+              <div data-sr className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
                 <TransitionLink
                   href={`/work/${item.slug}`}
                   trackLocation="all_projects"
                   trackLabel={`Read case study: ${item.title}`}
-                  className="btn-primary group/cta rounded-full px-5 text-[15px]"
+                  className="btn-primary showcase-cta group/cta"
                 >
                   <span>Read the case study</span>
                   <ArrowRight
-                    className="h-4 w-4 transition-transform duration-[var(--m-t-ui)] ease-[var(--m-ease-out)] motion-safe:group-hover/cta:translate-x-1"
+                    className="h-[18px] w-[18px] transition-transform duration-[var(--m-t-ui)] ease-[var(--m-ease-out)] motion-safe:group-hover/cta:translate-x-1"
                     aria-hidden="true"
                   />
                 </TransitionLink>
-
-                {item.repoUrl && (
-                  <a
-                    href={item.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-ph-capture-attribute-location="all_projects"
-                    onClick={() =>
-                      trackEvent("outbound_click", {
-                        destination: getOutboundDestination(item.repoUrl!, "project_repo"),
-                        url: item.repoUrl!,
-                        location: "all_projects",
-                        label: `${item.title} Source`,
-                      })
-                    }
-                    className="btn-secondary rounded-full px-5 text-[15px]"
-                  >
-                    <SiGithub className="h-4 w-4" aria-hidden="true" />
-                    <span>Source</span>
-                  </a>
-                )}
 
                 {item.liveUrl && (
                   <a
@@ -434,13 +429,34 @@ export function ProjectShowcase({ items }: { items: ShowcaseItem[] }) {
                         label: `${item.title} Live demo`,
                       })
                     }
-                    className="group/live inline-flex min-h-[44px] items-center gap-1.5 px-2 text-[15px] font-medium text-[var(--text-primary)] transition-colors duration-[var(--m-t-hover)] hover:text-[var(--accent-text)]"
+                    className="showcase-link group/live"
                   >
                     <span>Live demo</span>
                     <ArrowUpRight
                       className="h-4 w-4 transition-transform duration-[var(--m-t-ui)] ease-[var(--m-ease-out)] motion-safe:group-hover/live:-translate-y-0.5 motion-safe:group-hover/live:translate-x-0.5"
                       aria-hidden="true"
                     />
+                  </a>
+                )}
+
+                {item.repoUrl && (
+                  <a
+                    href={item.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-ph-capture-attribute-location="all_projects"
+                    onClick={() =>
+                      trackEvent("outbound_click", {
+                        destination: getOutboundDestination(item.repoUrl!, "project_repo"),
+                        url: item.repoUrl!,
+                        location: "all_projects",
+                        label: `${item.title} Source`,
+                      })
+                    }
+                    className="showcase-link"
+                  >
+                    <SiGithub className="h-4 w-4" aria-hidden="true" />
+                    <span>Source</span>
                   </a>
                 )}
               </div>
