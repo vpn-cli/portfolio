@@ -93,6 +93,18 @@
   --card-radius: 24px;
   --card-radius-inner: 16px;
   --card-radius-outer: 32px;
+
+  /* ━━━ MOTION (prefixed --m- so Tailwind's own --ease-* theme values stay untouched) ━━━ */
+  --m-ease-out: cubic-bezier(0.22, 1, 0.36, 1);       /* entrances, moving hovers, UI under 600ms */
+  --m-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);       /* reveals of 800ms and longer, openings */
+  --m-ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);    /* wipes and things that travel while visible */
+  --m-ease-soft: cubic-bezier(0.33, 1, 0.68, 1);      /* slow scale and drift on pictures */
+  --m-t-press: 140ms;
+  --m-t-hover: 180ms;
+  --m-t-ui: 240ms;
+  --m-t-reveal: 800ms;
+  --m-t-open: 1100ms;
+  --m-stagger: 80ms;
 }
 
 :root,

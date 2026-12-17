@@ -6,6 +6,7 @@ import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { RouteTransitionProvider } from "@/components/motion/RouteTransition";
 import { ThemeProvider } from "@/components/motion/ThemeProvider";
 import { ClientCursor } from "@/components/motion/ClientCursor";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -62,6 +63,7 @@ export default function RootLayout({
             <SmoothScrollProvider>
               <RouteTransitionProvider>
                 <ClientCursor />
+                <ScrollReveal />
                 {children}
               </RouteTransitionProvider>
             </SmoothScrollProvider>
