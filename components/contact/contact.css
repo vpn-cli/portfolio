@@ -104,7 +104,8 @@ html.dark .contact-panel.paper-grain::before {
   .contact-middle {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    /* Beside the text rather than at the far edge, where Byte's speech bubble opens. */
+    gap: clamp(48px, 8vw, 160px);
     margin-top: 40px;
   }
 
@@ -114,7 +115,6 @@ html.dark .contact-panel.paper-grain::before {
     width: clamp(180px, 15vw, 250px);
     aspect-ratio: 1;
     padding: 0;
-    margin-right: 6vw;
     font-size: 20px;
   }
 }

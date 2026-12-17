@@ -117,9 +117,6 @@ export function ContactPanel({ location }: { location: "home_contact" | "about_c
           <TransitionLink href="/about" trackLocation={location}>
             About
           </TransitionLink>
-          <TransitionLink href="/resources" trackLocation={location}>
-            Resources
-          </TransitionLink>
           {siteConfig.socials.map((social) => (
             <a key={social.label} href={social.url} target="_blank" rel="noopener noreferrer">
               {social.label}
