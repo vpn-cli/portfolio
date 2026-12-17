@@ -5,7 +5,7 @@ import { siteConfig } from "@/content/site";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { RouteTransitionProvider } from "@/components/motion/RouteTransition";
 import { ThemeProvider } from "@/components/motion/ThemeProvider";
-import { ClientCursor } from "@/components/motion/ClientCursor";
+import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Analytics } from "@vercel/analytics/next";
@@ -61,11 +61,12 @@ export default function RootLayout({
         <PostHogProvider>
           <ThemeProvider>
             <SmoothScrollProvider>
-              <RouteTransitionProvider>
-                <ClientCursor />
-                <ScrollReveal />
-                {children}
-              </RouteTransitionProvider>
+              <FeedbackProvider>
+                <RouteTransitionProvider>
+                  <ScrollReveal />
+                  {children}
+                </RouteTransitionProvider>
+              </FeedbackProvider>
             </SmoothScrollProvider>
           </ThemeProvider>
         </PostHogProvider>
