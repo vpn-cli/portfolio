@@ -29,10 +29,10 @@ html.dark .narrator {
 }
 
 /* Light glass over a bright background, dark glass over a dark one (GlassBubble sets data-tone).
-   The tint stays near half, which keeps the text above 4.5:1 whatever scrolls past. */
+   The tints are as thin as they can be with the text still above 4.5:1 on pure white or black. */
 .glass-bubble {
   --glass-ink: oklch(0.2 0.016 70);
-  --glass-tint: oklch(0.99 0.003 84 / 0.5);
+  --glass-tint: oklch(0.99 0.003 84 / 0.52);
   --glass-press: oklch(0.2 0.016 70 / 0.1);
   --glass-solid: oklch(0.97 0.006 84);
   --rim: 255 255 255;
@@ -65,7 +65,7 @@ html.dark .narrator {
 
 .glass-bubble[data-tone="dark"] {
   --glass-ink: oklch(0.975 0.006 84);
-  --glass-tint: oklch(0.2 0.014 70 / 0.5);
+  --glass-tint: oklch(0.2 0.014 70 / 0.67);
   --glass-press: oklch(1 0 0 / 0.16);
   --glass-solid: oklch(0.27 0.014 70);
   --rim-lit: 0.5;

@@ -32,10 +32,13 @@ export function GlassBubble({ children, ...props }: Omit<HTMLMotionProps<"div">,
     if (!bubble) return;
     const own = bubble.parentElement ?? bubble;
     const look = () => {
-      const brightness = brightnessBehind(bubble.getBoundingClientRect(), own);
+      // Only what is behind the words counts: the buttons below may sit on something else entirely.
+      const words = bubble.querySelector("p") ?? bubble;
+      const brightness = brightnessBehind(words.getBoundingClientRect(), own);
       if (brightness === null) return;
-      // Different thresholds each way, so a mid-tone background does not make it flicker.
-      setTone((now) => (brightness > (now === "light" ? 0.44 : 0.56) ? "light" : "dark"));
+      // Dark glass is for backgrounds that are really dark: a recording that dims behind its own dialog
+      // stays on light glass. The gap between the two thresholds keeps it from flickering.
+      setTone((now) => (brightness > (now === "light" ? 0.34 : 0.48) ? "light" : "dark"));
     };
     look();
     const timer = setInterval(look, 350);
