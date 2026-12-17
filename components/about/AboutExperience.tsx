@@ -37,42 +37,44 @@ const experiences: ExperienceEntry[] = [
 
 export function AboutExperience() {
   return (
-    <section aria-labelledby="experience-heading" className="w-full space-y-6">
-      <div className="pb-2 border-b border-[var(--border-subtle)]">
-        <h2 id="experience-heading" className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          Experience
-        </h2>
-      </div>
+    <section aria-labelledby="experience-heading" className="about-section">
+      <h2
+        id="experience-heading"
+        data-sr="rise"
+        className="font-display text-[clamp(2.25rem,6vw,5.75rem)] font-normal leading-[0.95] tracking-[-0.055em] text-[var(--text-primary)]"
+      >
+        <span>Experience</span>
+      </h2>
 
-      <div className="divide-y divide-[var(--border-subtle)]">
+      <div className="mt-12 space-y-6 sm:mt-14">
         {experiences.map((exp) => (
           <article
             key={exp.company}
-            className="py-6 sm:py-8 first:pt-0 last:pb-0 flex flex-col md:flex-row gap-2 md:gap-8 items-start"
+            data-sr
+            className="grid gap-x-12 gap-y-8 rounded-[28px] bg-[var(--surface-tile)] p-6 sm:rounded-[36px] sm:p-10 lg:grid-cols-12 lg:p-12"
           >
-            {/* Narrow left column (~9rem) with dates in muted text; on mobile sits above role */}
-            <div className="w-full md:w-[9rem] shrink-0">
-              <time className="text-sm sm:text-base text-[var(--text-tertiary)] tabular-nums block font-normal">
-                {exp.period}
-              </time>
+            <div className="lg:col-span-5">
+              <h3 className="text-[clamp(1.625rem,2.6vw,2.375rem)] font-normal leading-[1.05] tracking-[-0.035em] text-[var(--text-primary)]">
+                {exp.company}
+              </h3>
+              <p className="mt-3 text-[18px] font-medium text-[var(--text-primary)]">{exp.role}</p>
+              <ul aria-label="Dates and team" className="mt-5 flex flex-wrap gap-2">
+                <li className="pill pill-canvas">
+                  <time>{exp.period}</time>
+                </li>
+                <li className="pill pill-canvas">{exp.type}</li>
+              </ul>
             </div>
 
-            {/* Main column: Role, Company on first line, description muted below, bullets, stack */}
-            <div className="flex-1 space-y-3 min-w-0">
-              <div>
-                <h3 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-snug">
-                  {exp.role}, {exp.company}
-                </h3>
-                <p className="text-sm sm:text-base text-[var(--text-tertiary)] font-normal mt-0.5">
-                  {exp.type}
-                </p>
-              </div>
-
-              <ul className="space-y-2 text-base text-[var(--text-secondary)]">
-                {exp.highlights.map((h, i) => (
-                  <li key={i} className="leading-relaxed font-normal flex items-start gap-3">
+            <div className="lg:col-span-7">
+              <ul className="space-y-3.5">
+                {exp.highlights.map((h) => (
+                  <li
+                    key={h}
+                    className="flex items-start gap-3.5 text-[18px] leading-[1.55] text-[var(--text-primary)]"
+                  >
                     <span
-                      className="w-1.5 h-1.5 rounded-full bg-[var(--text-primary)] shrink-0 mt-2.5"
+                      className="mt-[0.6em] h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--warm-signal)]"
                       aria-hidden="true"
                     />
                     <span>{h}</span>
@@ -80,9 +82,13 @@ export function AboutExperience() {
                 ))}
               </ul>
 
-              <div className="pt-1 text-sm sm:text-base text-[var(--text-tertiary)] font-normal leading-relaxed">
-                {exp.stack.join(", ")}
-              </div>
+              <ul aria-label={`Stack at ${exp.company}`} className="mt-8 flex flex-wrap gap-2">
+                {exp.stack.map((tool) => (
+                  <li key={tool} className="pill pill-canvas">
+                    {tool}
+                  </li>
+                ))}
+              </ul>
             </div>
           </article>
         ))}

@@ -1,82 +1,208 @@
+"use client";
+
+import { useRef } from "react";
 import Image from "next/image";
-import { ArrowUpRight, MapPin, GraduationCap } from "lucide-react";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ArrowLeft, ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
 import { TransitionLink } from "@/components/motion/RouteTransition";
+import { Magnetic } from "@/components/feedback/Magnetic";
+import { SoundToggle } from "@/components/feedback/SoundToggle";
+import { registerGSAPPlugins } from "@/lib/motion";
 import { ResumeDownloadButton } from "./ResumeDownloadButton";
 
 interface AboutHeroProps {
   status: string;
 }
 
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export function AboutHero({ status }: AboutHeroProps) {
+  const frameRef = useRef<HTMLElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+
+  // "Graduating April 2027, looking for SDE roles" reads as two facts.
+  const [graduating, seeking] = status.split(", ").map(capitalise);
+
+  useGSAP(
+    () => {
+      registerGSAPPlugins();
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (!portraitRef.current || !frameRef.current) return;
+        gsap.fromTo(
+          portraitRef.current,
+          { yPercent: -4 },
+          {
+            yPercent: 6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: frameRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: frameRef }
+  );
+
   return (
-    <section aria-labelledby="about-intro-heading" className="w-full space-y-8">
-      {/* Hero Header Lockup */}
-      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 sm:gap-6 pb-6 border-b border-[var(--border-subtle)]">
-        <div data-reveal data-reveal-order="2" className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 min-w-0">
-          <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden bg-[var(--surface-tile-elevated)] border border-[var(--border-subtle)] shrink-0">
-            <Image
-              src="/avatar.jpg"
-              alt="Portrait of Vipin Kaushik"
-              width={128}
-              height={128}
-              priority
-              className="w-full h-full object-cover"
-            />
+    <section
+      ref={frameRef}
+      aria-labelledby="about-intro-heading"
+      className="paper-grain overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[44px]"
+    >
+      <div className="mx-auto w-full max-w-[1320px] px-5 pb-10 sm:px-8 sm:pb-14 lg:px-12 lg:pb-16">
+        <header
+          data-reveal
+          data-reveal-order="1"
+          className="flex items-center justify-between gap-4 py-4 sm:py-5"
+        >
+          <TransitionLink
+            href="/"
+            trackLocation="back_link"
+            trackLabel="Back to Home"
+            className="group inline-flex min-h-[44px] items-center gap-3 text-[15px] font-medium text-[var(--text-primary)]"
+          >
+            <span className="fb-round-btn" aria-hidden="true">
+              <ArrowLeft className="h-[18px] w-[18px] transition-transform duration-[var(--m-t-ui)] ease-[var(--m-ease-out)] group-hover:-translate-x-0.5" />
+            </span>
+            <span>Home</span>
+          </TransitionLink>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <TransitionLink
+              href="/projects"
+              trackLocation="about_header"
+              trackLabel="Work"
+              className="about-link px-2"
+            >
+              Work
+            </TransitionLink>
+            <SoundToggle />
           </div>
+        </header>
 
-          <div className="space-y-2 min-w-0">
-            <div>
-              <h1
-                id="about-intro-heading"
-                className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[var(--text-primary)]"
-              >
-                Vipin Kaushik
-              </h1>
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-1.5 font-normal">
-                {status}
-              </p>
-            </div>
+        <div className="grid items-end gap-x-12 gap-y-12 pt-10 sm:pt-14 lg:grid-cols-12 lg:pt-16">
+          <div className="lg:col-span-7">
+            <h1
+              id="about-intro-heading"
+              data-reveal
+              data-reveal-order="2"
+              className="font-display text-[clamp(3.5rem,15vw,7rem)] font-normal leading-[0.86] tracking-[-0.06em] text-[var(--text-primary)] lg:text-[clamp(6.5rem,10.4vw,10.25rem)]"
+            >
+              <span className="block">Vipin</span>
+              <span className="block">Kaushik</span>
+            </h1>
 
-            <p className="text-lg sm:text-xl text-[var(--text-secondary)] font-normal">
+            <p
+              data-reveal
+              data-reveal-order="3"
+              className="mt-8 max-w-[23ch]! text-[clamp(1.3125rem,2.3vw,2.125rem)] leading-[1.16]! tracking-[-0.022em] text-[var(--text-primary)] sm:mt-10"
+            >
               Software engineer building event-driven backends and real-time systems.
             </p>
 
-            <div className="flex items-center gap-x-3 gap-y-1 text-[13px] sm:text-sm text-[var(--text-tertiary)] flex-wrap tabular-nums pt-1">
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <GraduationCap className="w-4 h-4" aria-hidden="true" />
-                Dual degree at IIT Kharagpur, 2022 to 2027
-              </span>
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <MapPin className="w-4 h-4" aria-hidden="true" />
+            <ul
+              data-reveal
+              data-reveal-order="4"
+              aria-label="At a glance"
+              className="mt-8 flex flex-wrap gap-2"
+            >
+              <li className="pill">
+                <span className="pill-dot" aria-hidden="true" />
+                {graduating}
+              </li>
+              {seeking && <li className="pill">{seeking}</li>}
+              <li className="pill">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                IIT Kharagpur dual degree, 2022 to 2027
+              </li>
+              <li className="pill">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
                 Kharagpur and New Delhi
-              </span>
+              </li>
+            </ul>
+
+            <div
+              data-reveal
+              data-reveal-order="5"
+              className="mt-10 flex flex-wrap items-center gap-3"
+            >
+              <Magnetic>
+                <ResumeDownloadButton className="about-cta" />
+              </Magnetic>
+              <Magnetic>
+                <TransitionLink
+                  href="/projects"
+                  trackLocation="about_hero"
+                  trackLabel="Case studies"
+                  data-cta="secondary"
+                  className="btn-secondary about-cta"
+                >
+                  <span>Case studies</span>
+                  <ArrowUpRight className="h-[18px] w-[18px]" aria-hidden="true" />
+                </TransitionLink>
+              </Magnetic>
             </div>
           </div>
-        </div>
 
-        <div data-reveal data-reveal-order="3" className="flex items-center gap-3 w-full sm:w-auto shrink-0 pt-2 lg:pt-0">
-          <ResumeDownloadButton />
-
-          <TransitionLink
-            href="/projects"
-            trackLocation="about_hero"
-            trackLabel="Case Studies"
-            data-cta="secondary"
-            className="btn-secondary text-sm flex-1 sm:flex-initial"
+          <figure
+            data-reveal
+            data-reveal-order="3"
+            className="relative mx-auto w-full max-w-[520px] lg:col-span-5 lg:max-w-none"
           >
-            <span>Case Studies</span>
-            <ArrowUpRight className="w-4 h-4 text-[var(--text-tertiary)]" aria-hidden="true" />
-          </TransitionLink>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-[var(--paper-deep)] sm:rounded-[30px]">
+              <div ref={portraitRef} className="absolute inset-0 will-change-transform">
+                <Image
+                  src="/images/moi-original.jpeg"
+                  alt="Vipin Kaushik smiling on a beach, in a white shirt and glasses"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 40vw, (min-width: 640px) 520px, 92vw"
+                  className="about-portrait-img object-cover object-[50%_30%]"
+                />
+              </div>
+            </div>
+          </figure>
         </div>
       </div>
+    </section>
+  );
+}
 
-      {/* Intro Narrative */}
-      <div data-reveal data-reveal-order="4" className="max-w-[70ch] space-y-5 pt-2">
-        <p className="text-2xl sm:text-3xl lg:text-4xl text-[var(--text-primary)] font-normal leading-[1.25] tracking-tight">
-          I&apos;m finishing a dual degree at IIT Kharagpur and spend most of my time building backend systems with Kafka, WebSockets and Postgres. I also do design work on the side.
+// The longer story, set large under the hero.
+export function AboutIntro() {
+  return (
+    <section
+      aria-labelledby="about-background-heading"
+      className="about-section pt-[clamp(5rem,9vw,8.5rem)]"
+    >
+      <h2
+        id="about-background-heading"
+        data-sr="rise"
+        className="font-display text-[clamp(2.25rem,6vw,5.75rem)] font-normal leading-[0.95] tracking-[-0.055em] text-[var(--text-primary)]"
+      >
+        <span>Backend first, design on the side</span>
+      </h2>
+
+      <div className="mt-10 grid gap-x-12 gap-y-7 sm:mt-12 lg:grid-cols-12 lg:items-start">
+        <p
+          data-sr
+          className="max-w-[46ch]! text-[clamp(1.3125rem,2.3vw,2.125rem)] leading-[1.2]! tracking-[-0.02em] text-[var(--text-primary)] lg:col-span-8"
+        >
+          I&apos;m finishing a dual degree at IIT Kharagpur and spend most of my time building
+          backend systems with Kafka, WebSockets and Postgres.
         </p>
-        <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-          Recent projects include StreamMart, an e-commerce backend that uses a transactional outbox to get order events into Kafka, and Sportz, a WebSocket server that pushes live match scores. Away from code, I&apos;ve led design for campus groups like the Manga &amp; Anime Society and Illumination Magazine.
+        <p data-sr className="max-w-[48ch]! text-[18px] leading-[1.6]! text-[var(--text-primary)] lg:col-span-4">
+          I also do design work on the side. Recent projects include StreamMart, an e-commerce
+          backend that uses a transactional outbox to get order events into Kafka, and Sportz, a
+          WebSocket server that pushes live match scores. Away from code, I&apos;ve led design for
+          campus groups like the Manga &amp; Anime Society and Illumination Magazine.
         </p>
       </div>
     </section>

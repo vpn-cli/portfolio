@@ -2,8 +2,9 @@
 
 import { Download } from "lucide-react";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
+import { notify } from "@/components/feedback/notify";
 
-export function ResumeDownloadButton() {
+export function ResumeDownloadButton({ className = "" }: { className?: string }) {
   const resumeUrl = "/resume.pdf";
 
   return (
@@ -12,18 +13,19 @@ export function ResumeDownloadButton() {
       download="Vipin_Kaushik_Resume.pdf"
       data-ph-capture-attribute-location="about_resume"
       data-cta="primary"
-      onClick={() =>
+      onClick={() => {
         trackEvent("outbound_click", {
           destination: getOutboundDestination(resumeUrl, "resume"),
           url: resumeUrl,
           location: "about_resume",
           label: "Download Résumé",
-        })
-      }
-      className="btn-primary flex-1 sm:flex-initial text-sm"
+        });
+        notify("Résumé downloading");
+      }}
+      className={`btn-primary ${className}`}
     >
-      <Download className="w-4 h-4 text-current" aria-hidden="true" />
-      <span>Download Résumé</span>
+      <Download className="h-[18px] w-[18px] text-current" aria-hidden="true" />
+      <span>Download résumé</span>
     </a>
   );
 }

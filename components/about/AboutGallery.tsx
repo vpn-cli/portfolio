@@ -7,18 +7,12 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { artworks, type Artwork } from "@/content/artworks";
 import { useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import { trackEvent } from "@/lib/analytics";
-import { Window } from "@/components/stageshow/kit";
 
 interface LeadershipRole {
   role: string;
   org: string;
   period: string;
   scope: string;
-  sample?: {
-    src: string;
-    caption: string;
-    alt?: string;
-  };
 }
 
 const leadershipRoles: LeadershipRole[] = [
@@ -224,81 +218,35 @@ export function AboutGallery() {
     }
   };
 
-  const rolesWithSamples = leadershipRoles.filter((r) => Boolean(r.sample));
-  const rolesWithoutSamples = leadershipRoles.filter((r) => !r.sample);
-
   return (
-    <section
-      aria-labelledby="design-art-heading"
-      className="w-full space-y-8"
-      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 700px" }}
-    >
-      <style>{`
-        @keyframes artworkFade {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        @media (prefers-reduced-motion: no-preference) {
-          .artwork-crossfade {
-            animation: artworkFade 200ms ease-out forwards;
-          }
-        }
-
-        /* Gallery piece button base: outline-free, border-free, card-free */
-        .gallery-piece-btn {
-          outline: none !important;
-          box-shadow: none !important;
-          border: none !important;
-          background: transparent !important;
-        }
-        .gallery-piece-btn:focus {
-          outline: none !important;
-          box-shadow: none !important;
-        }
-        .gallery-piece-btn:focus:not(:focus-visible) {
-          outline: none !important;
-          box-shadow: none !important;
-        }
-        .gallery-piece-btn:focus:not(:focus-visible) .gallery-piece-img {
-          outline: none !important;
-          box-shadow: none !important;
-        }
-
-        /* Focus-visible ring on the image only for keyboard Tab users */
-        .gallery-piece-btn:focus-visible .gallery-piece-img {
-          box-shadow: 0 0 0 2px var(--bg-canvas-subtle, transparent), 0 0 0 4px var(--border-focus) !important;
-        }
-      `}</style>
-
-      <div className="pb-2 border-b border-[var(--border-subtle)]">
-        <h2 id="design-art-heading" className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          Design
+    <section aria-labelledby="design-art-heading" className="about-section">
+      <div className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end">
+        <h2
+          id="design-art-heading"
+          data-sr="rise"
+          className="font-display text-[clamp(2.25rem,6vw,5.75rem)] font-normal leading-[0.95] tracking-[-0.055em] text-[var(--text-primary)] lg:col-span-6"
+        >
+          <span>Design</span>
         </h2>
-        <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-1 font-normal">
+        <p data-sr className="max-w-[46ch]! text-[18px] leading-[1.55]! text-[var(--text-primary)] lg:col-span-6 lg:justify-self-end">
           Digital illustrations, character studies and campus event posters.
         </p>
       </div>
 
-      {/* Gallery grid: placed strictly inside normal content width without negative-margin breakouts */}
-      <div className="w-full columns-1 sm:columns-2 lg:columns-3 gap-6 sm:gap-8">
+      <div className="mt-12 columns-1 gap-5 sm:mt-14 sm:columns-2 sm:gap-6 lg:columns-3">
         {artworks.map((art, index) => (
-          <figure
-            key={art.slug}
-            className="break-inside-avoid mb-6 sm:mb-8 block"
-          >
+          <figure key={art.slug} data-sr="media" className="mb-8 break-inside-avoid sm:mb-10">
             <button
               ref={(el) => {
                 triggerRefs.current[index] = el;
               }}
               type="button"
+              data-cursor-label="View"
+              aria-label={`View ${art.title} larger`}
               onClick={() => openLightbox(index)}
-              className="gallery-piece-btn group w-full text-left cursor-pointer block select-none border-0 bg-transparent p-0 min-h-[44px]"
+              className="gallery-piece-btn select-none"
             >
-              <div className="gallery-piece-img overflow-hidden rounded-xl transition-all duration-300">
+              <span className="gallery-piece-img block">
                 <Image
                   src={`/art/${art.file}`}
                   alt={art.alt}
@@ -306,126 +254,60 @@ export function AboutGallery() {
                   height={art.height}
                   placeholder={art.blurDataURL ? "blur" : "empty"}
                   blurDataURL={art.blurDataURL}
-                  priority={index < 3}
-                  loading={index < 3 ? "eager" : "lazy"}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="w-full h-auto object-contain rounded-xl block transition-all duration-300 ease-out group-hover:scale-[1.015] group-hover:brightness-[1.03]"
+                  loading="lazy"
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
+                  className="block h-auto w-full"
                 />
-              </div>
-              <figcaption className="pt-2.5 sm:pt-3 space-y-0.5 text-left">
-                <h3 className="text-sm sm:text-base font-normal text-[var(--text-primary)] leading-snug">
-                  {art.title}
-                </h3>
-                <p className="text-[13px] sm:text-sm text-[var(--text-tertiary)] leading-normal">
-                  {art.medium}
-                </p>
-              </figcaption>
+              </span>
             </button>
+            <figcaption className="mt-3.5 flex items-baseline justify-between gap-4">
+              <span className="text-[16px] text-[var(--text-primary)]">{art.title}</span>
+              <span className="shrink-0 text-[15px] text-[var(--text-secondary)]">{art.medium}</span>
+            </figcaption>
           </figure>
         ))}
       </div>
 
-      {/* Campus design roles and Competitions */}
-      <div className="pt-8 border-t border-[var(--border-subtle)] space-y-8">
-        {/* Roles with work samples (if any role defines sample) */}
-        {rolesWithSamples.length > 0 && (
-          <div className="space-y-4">
-            <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)] tracking-tight">
-              Design roles &amp; work samples
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {rolesWithSamples.map((role) => (
-                <div key={role.org} className="space-y-3">
-                  <Window
-                    chrome="hairline"
-                    className="w-full overflow-hidden [&_.ss-window__lights]:hidden border border-[var(--border-subtle)] bg-[var(--surface-tile-elevated)] rounded-xl"
-                  >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface-tile)]">
-                      <Image
-                        src={role.sample!.src}
-                        alt={role.sample!.alt || role.sample!.caption}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  </Window>
-                  <p className="text-[13px] text-[var(--text-tertiary)] italic">
-                    {role.sample!.caption}
-                  </p>
-                  <div className="space-y-1">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="font-semibold text-sm sm:text-base text-[var(--text-primary)]">
-                        {role.role}
-                      </span>
-                      <span className="text-[13px] text-[var(--text-tertiary)] tabular-nums shrink-0 font-normal">
-                        {role.period}
-                      </span>
-                    </div>
-                    <p className="text-sm text-[var(--text-secondary)]">
-                      {role.org}
-                    </p>
-                    <p className="text-[13px] text-[var(--text-tertiary)] leading-relaxed">
-                      {role.scope}
-                    </p>
-                  </div>
+      <div className="mt-24 grid gap-x-12 gap-y-14 sm:mt-32 md:grid-cols-2">
+        <div>
+          <h3 className="text-[clamp(1.625rem,2.6vw,2.375rem)] font-normal leading-[1.08] tracking-[-0.035em] text-[var(--text-primary)]">
+            Campus design roles
+          </h3>
+          <ul className="mt-8 space-y-8" role="list">
+            {leadershipRoles.map((lead) => (
+              <li key={lead.org} data-sr>
+                <p className="text-[18px] font-medium tracking-[-0.01em] text-[var(--text-primary)]">{lead.role}</p>
+                <p className="mt-1 text-[16px] text-[var(--text-primary)]">{lead.org}</p>
+                <p className="mt-2 text-[16px] leading-[1.55]! text-[var(--text-secondary)]">{lead.scope}</p>
+                <p className="pill mt-3.5">
+                  <time>{lead.period}</time>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-[clamp(1.625rem,2.6vw,2.375rem)] font-normal leading-[1.08] tracking-[-0.035em] text-[var(--text-primary)]">
+            Competitions
+          </h3>
+          <ul className="mt-8 space-y-4" role="list">
+            {awards.map((award) => (
+              <li
+                key={award.year}
+                data-sr
+                className="flex items-center justify-between gap-5 rounded-[24px] bg-[var(--surface-tile)] px-6 py-5 sm:px-7"
+              >
+                <div>
+                  <p className="text-[18px] font-medium tracking-[-0.01em] text-[var(--text-primary)]">{award.title}</p>
+                  <p className="mt-1 text-[16px] text-[var(--text-secondary)]">{award.event}</p>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Compact two-column directory for text-only roles & competitions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
-          {/* Campus design roles (text only when no sample image) */}
-          <div className="space-y-4">
-            <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)] tracking-tight">
-              Campus design roles
-            </h3>
-            <ul className="divide-y divide-[var(--border-subtle)] text-sm" role="list">
-              {rolesWithoutSamples.map((lead) => (
-                <li key={lead.org} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      {lead.role}
-                    </span>
-                    <span className="text-[13px] text-[var(--text-tertiary)] tabular-nums shrink-0 font-normal">
-                      {lead.period}
-                    </span>
-                  </div>
-                  <p className="text-sm text-[var(--text-secondary)]">
-                    {lead.org}
-                  </p>
-                  <p className="text-[13px] text-[var(--text-tertiary)] leading-relaxed">
-                    {lead.scope}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Competitions: compact list, redundant 2nd/3rd place lines removed */}
-          <div className="space-y-4">
-            <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)] tracking-tight">
-              Competitions
-            </h3>
-            <ul className="divide-y divide-[var(--border-subtle)] text-sm" role="list">
-              {awards.map((award) => (
-                <li key={award.year} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      {award.title}
-                    </span>
-                    <span className="text-[13px] text-[var(--text-tertiary)] tabular-nums shrink-0 font-normal">
-                      {award.year}
-                    </span>
-                  </div>
-                  <p className="text-sm text-[var(--text-secondary)]">
-                    {award.event}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
+                <span className="font-display text-[clamp(1.625rem,2.6vw,2.375rem)] font-light tabular-nums tracking-[-0.03em] text-[var(--text-primary)]">
+                  {award.year}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -438,7 +320,7 @@ export function AboutGallery() {
             role="dialog"
             aria-modal="true"
             aria-label={`${currentArt.title} detailed view`}
-            className="fixed inset-0 z-[10000] flex items-center justify-center bg-[oklch(0.12_0.015_var(--tint-hue)/0.92)] p-4 sm:p-8 backdrop-blur-sm select-none"
+            className="fixed inset-0 z-[10000] flex select-none items-center justify-center bg-[oklch(0.14_0.01_70/0.95)] p-4 sm:p-8"
             onClick={handleBackdropClick}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
@@ -449,7 +331,7 @@ export function AboutGallery() {
                 ref={closeBtnRef}
                 type="button"
                 onClick={closeLightbox}
-                className="w-11 h-11 rounded-full bg-[oklch(0.96_0.01_var(--tint-hue)/0.12)] hover:bg-[oklch(0.96_0.01_var(--tint-hue)/0.2)] text-[oklch(0.96_0.01_var(--tint-hue))] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95"
+                className="w-11 h-11 rounded-full bg-[oklch(0.96_0.012_84/0.12)] hover:bg-[oklch(0.96_0.012_84/0.22)] text-[oklch(0.96_0.012_84)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95"
                 aria-label="Close dialog (Escape)"
                 title="Close (Escape)"
               >
@@ -464,7 +346,7 @@ export function AboutGallery() {
                 e.stopPropagation();
                 showPrev();
               }}
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[oklch(0.96_0.01_var(--tint-hue)/0.12)] hover:bg-[oklch(0.96_0.01_var(--tint-hue)/0.2)] text-[oklch(0.96_0.01_var(--tint-hue))] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95 hidden sm:flex"
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[oklch(0.96_0.012_84/0.12)] hover:bg-[oklch(0.96_0.012_84/0.22)] text-[oklch(0.96_0.012_84)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95 hidden sm:flex"
               aria-label="Previous artwork (Left arrow)"
               title="Previous (Left arrow)"
             >
@@ -478,7 +360,7 @@ export function AboutGallery() {
                 e.stopPropagation();
                 showNext();
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[oklch(0.96_0.01_var(--tint-hue)/0.12)] hover:bg-[oklch(0.96_0.01_var(--tint-hue)/0.2)] text-[oklch(0.96_0.01_var(--tint-hue))] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95 hidden sm:flex"
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[oklch(0.96_0.012_84/0.12)] hover:bg-[oklch(0.96_0.012_84/0.22)] text-[oklch(0.96_0.012_84)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95 hidden sm:flex"
               aria-label="Next artwork (Right arrow)"
               title="Next (Right arrow)"
             >
@@ -490,7 +372,7 @@ export function AboutGallery() {
               className="relative max-w-5xl max-h-[85vh] flex flex-col items-center justify-center pointer-events-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="relative max-h-[75vh] w-auto overflow-hidden rounded-lg">
+              <div className="relative max-h-[75vh] w-auto overflow-hidden rounded-[14px]">
                 <Image
                   key={currentArt.slug}
                   src={`/art/${currentArt.file}`}
@@ -498,20 +380,20 @@ export function AboutGallery() {
                   width={currentArt.width}
                   height={currentArt.height}
                   priority
-                  className="max-h-[75vh] w-auto object-contain rounded-lg block artwork-crossfade"
+                  className="max-h-[75vh] w-auto object-contain rounded-[14px] block artwork-crossfade"
                 />
               </div>
 
               {/* Caption */}
-              <div className="mt-3 text-center text-[oklch(0.96_0.01_var(--tint-hue))] space-y-1">
+              <div className="mt-3 text-center text-[oklch(0.96_0.012_84)] space-y-1">
                 <h3 className="text-base sm:text-lg font-medium">
                   {currentArt.title}
                 </h3>
-                <p className="text-sm text-[oklch(0.80_0.015_var(--tint-hue))]">
+                <p className="text-sm text-[oklch(0.82_0.014_84)]">
                   {currentArt.medium} ({currentArt.year})
                 </p>
                 {currentArt.note && (
-                  <p className="text-[13px] text-[oklch(0.70_0.015_var(--tint-hue))] max-w-md mx-auto">
+                  <p className="text-[13px] text-[oklch(0.74_0.014_84)] max-w-md! mx-auto">
                     {currentArt.note}
                   </p>
                 )}

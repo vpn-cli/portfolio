@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { ArrowUpRight, Copy, Check, Mail, Sun, Moon, MapPin } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
+import { notify } from "@/components/feedback/notify";
+import { Magnetic } from "@/components/feedback/Magnetic";
 
 interface LocalTimeState {
   timeStr: string;
@@ -61,13 +63,18 @@ export function AboutContact() {
     };
   }, []);
 
+  const markCopied = () => {
+    setCopied(true);
+    notify("Email copied", email);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
   const handleCopy = async () => {
     trackEvent("email_copy", { location: "about_contact" });
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(email);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
+        markCopied();
         return;
       }
       throw new Error("Clipboard API unavailable");
@@ -82,8 +89,7 @@ export function AboutContact() {
         textarea.select();
         (document as any).execCommand?.("copy");
         document.body.removeChild(textarea);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
+        markCopied();
       } catch {
         /* Clipboard copy failed silently */
       }
@@ -95,101 +101,87 @@ export function AboutContact() {
   return (
     <section
       aria-labelledby="contact-heading"
-      className="w-full pt-8 pb-4 border-t border-[var(--border-subtle)] space-y-8"
-      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 700px" }}
+      className="paper-grain mt-[clamp(7.5rem,12vw,12rem)] overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[44px]"
     >
-      <div className="space-y-4 max-w-2xl">
-        <h2 id="contact-heading" className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)]">
-          Get in touch
+      <div className="mx-auto w-full max-w-[1320px] px-5 py-14 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+        <h2
+          id="contact-heading"
+          data-sr="rise"
+          className="font-display text-[clamp(3.5rem,15vw,7rem)] font-normal leading-[0.88] tracking-[-0.06em] text-[var(--text-primary)] lg:text-[clamp(6.5rem,10.4vw,10.25rem)]"
+        >
+          <span>Get in touch</span>
         </h2>
 
-        <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-          I&apos;m looking for full-time software engineering roles starting after I graduate in April 2027. Email me if you want to talk about backend systems or design.
+        <p
+          data-sr
+          className="mt-10 max-w-[52ch]! text-[clamp(1.3125rem,2.3vw,2.125rem)] leading-[1.2]! tracking-[-0.02em] text-[var(--text-primary)] lg:mt-12"
+        >
+          I&apos;m looking for full-time software engineering roles starting after I graduate in
+          April 2027. Email me if you want to talk about backend systems or design.
         </p>
 
-        {/* Local time line */}
-        <div className="flex flex-wrap items-center gap-4 text-[13px] sm:text-sm text-[var(--text-tertiary)] min-h-[24px] pt-1 tabular-nums">
-          <div className="flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
-            <span>IIT Kharagpur</span>
-          </div>
+        <div data-sr className="mt-12 flex flex-col gap-6 lg:mt-16 lg:flex-row lg:items-center lg:justify-between">
+          <button
+            onClick={handleCopy}
+            type="button"
+            data-press
+            data-sound="custom"
+            title="Copy email address"
+            aria-label={copied ? "Email copied to clipboard" : `Copy email address ${email}`}
+            className="inline-flex min-h-[44px] max-w-full items-center gap-4 self-start text-left text-[clamp(1.3125rem,2.3vw,2.125rem)] tracking-[-0.025em] text-[var(--text-primary)]"
+          >
+            <span className="break-all sm:break-normal">{email}</span>
+            <span className="fb-round-btn shrink-0" aria-hidden="true">
+              {copied ? <Check className="h-[18px] w-[18px]" /> : <Copy className="h-[18px] w-[18px]" />}
+            </span>
+          </button>
 
-          <div className="flex items-center gap-1.5">
+          <Magnetic className="self-start lg:self-auto">
+            <a
+              href={mailUrl}
+              data-cta="primary"
+              data-ph-capture-attribute-location="about_contact"
+              onClick={() =>
+                trackEvent("outbound_click", {
+                  destination: "email",
+                  url: mailUrl,
+                  location: "about_contact",
+                  label: "Send mail",
+                })
+              }
+              className="btn-primary about-cta"
+            >
+              <Mail className="h-[18px] w-[18px] text-current" aria-hidden="true" />
+              <span>Send an email</span>
+              <ArrowUpRight className="h-[18px] w-[18px] text-current" aria-hidden="true" />
+            </a>
+          </Magnetic>
+        </div>
+
+        <ul data-sr aria-label="Where and when" className="mt-8 flex min-h-[34px] flex-wrap gap-2 tabular-nums">
+          <li className="pill">
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+            IIT Kharagpur
+          </li>
+          <li className="pill pill-wrap">
             {timeState ? (
               <>
                 {timeState.isSun ? (
-                  <Sun className="w-4 h-4 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" />
+                  <Sun className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Moon className="w-4 h-4 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" />
+                  <Moon className="h-4 w-4" aria-hidden="true" />
                 )}
                 <span>
                   {timeState.timeStr} in India, {timeState.statusText}
                 </span>
               </>
             ) : (
-              <span className="invisible select-none inline-flex items-center gap-2" aria-hidden="true">
-                <span className="w-4 h-4 shrink-0 inline-block" />
-                <span>9:27 AM in India, I usually reply within a day</span>
+              <span className="invisible" aria-hidden="true">
+                9:27 AM in India, I usually reply within a day
               </span>
             )}
-          </div>
-        </div>
-      </div>
-
-      {/* Heroic closing moment: large email text with Copy button, Send email CTA in accent */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-4 border-t border-[var(--border-subtle)]">
-        <div className="flex items-center gap-3 flex-wrap">
-          <button
-            onClick={handleCopy}
-            type="button"
-            className="text-left text-lg sm:text-2xl lg:text-3xl font-medium text-[var(--text-primary)] hover:text-[var(--accent-text)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] rounded-md cursor-pointer tracking-tight min-h-[44px] flex items-center"
-            title="Click to copy email address"
-          >
-            {email}
-          </button>
-
-          {/* Secondary button: neutral surface with hairline border, primary text color */}
-          <button
-            onClick={handleCopy}
-            type="button"
-            data-cta="secondary"
-            data-ph-capture-attribute-location="about_contact"
-            aria-label={copied ? "Email copied to clipboard" : "Copy email address"}
-            className="btn-secondary text-[13px] sm:text-sm min-h-[44px] px-3.5"
-          >
-            {copied ? (
-              <>
-                <Check className="w-4 h-4 text-[var(--accent-color)]" aria-hidden="true" />
-                <span className="text-[var(--accent-color)] font-semibold">Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-4 h-4" aria-hidden="true" />
-                <span>Copy</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Primary CTA: Exactly one primary style (accent fill, white text) */}
-        <a
-          href={mailUrl}
-          data-cta="primary"
-          data-ph-capture-attribute-location="about_contact"
-          onClick={() =>
-            trackEvent("outbound_click", {
-              destination: "email",
-              url: mailUrl,
-              location: "about_contact",
-              label: "Send mail",
-            })
-          }
-          className="btn-primary text-sm sm:text-base self-start sm:self-auto shrink-0"
-        >
-          <Mail className="w-4 h-4 text-current" aria-hidden="true" />
-          <span>Send email</span>
-          <ArrowUpRight className="w-4 h-4 text-current" aria-hidden="true" />
-        </a>
+          </li>
+        </ul>
       </div>
     </section>
   );
