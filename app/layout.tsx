@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { siteConfig } from "@/content/site";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
@@ -16,6 +17,18 @@ const inter = Inter({
   weight: ["400", "500", "600"],
   variable: "--font-inter",
   display: "swap",
+});
+
+// Inter's own slashed zero. Google's build of Inter leaves that glyph out, so the "0" alone is cut
+// from Inter 4 (SIL OFL) and put ahead of it in tokens.css: every zero on the site uses it.
+// No fallback face: it would cover the whole alphabet and win over Inter.
+const interZero = localFont({
+  src: "./fonts/inter-zero.woff",
+  weight: "400 600",
+  variable: "--font-zero",
+  display: "swap",
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+30" }],
 });
 
 export const metadata: Metadata = {
@@ -50,7 +63,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${interZero.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

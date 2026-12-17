@@ -228,7 +228,7 @@ export function CaseStudyView({ project }: { project: CaseStudy }) {
                       className="relative rounded-xl p-4 bg-[var(--surface-tile)] border border-[var(--border-subtle)] flex flex-col justify-between"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-lg sm:text-xl font-medium text-[var(--text-primary)] tabular-nums">
+                        <span className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
                           {metric.value}
                         </span>
 

@@ -432,7 +432,7 @@ export function ProjectShowcase({
                           <dt className="order-2 text-[15px] leading-snug text-[var(--text-secondary)]">
                             {m.label}
                           </dt>
-                          <dd className="order-1 font-display text-[clamp(1.875rem,2.6vw,2.625rem)] font-light leading-none tracking-[-0.04em] tabular-nums text-[var(--text-primary)]">
+                          <dd className="order-1 font-display text-[clamp(1.875rem,2.6vw,2.625rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--text-primary)]">
                             {m.value}
                           </dd>
                         </div>
