@@ -1,4 +1,7 @@
-// What Byte says, page by page and section by section.
+// The mascot's name: the last three letters of Vipin, and it stays pinned to the corner.
+export const MASCOT = "Pin";
+
+// What it says, page by page and section by section.
 // Every fact in here comes from the résumé, the project READMEs or the page itself.
 
 export interface StoryLine {
@@ -9,7 +12,7 @@ export interface StoryLine {
 
 export interface StoryChapter {
   id: string;
-  // The section this chapter belongs to; Byte starts it when the section reaches mid-screen.
+  // The section this chapter belongs to; it is told when the section reaches mid-screen.
   target: string;
   lines: StoryLine[];
   // Where the story goes on after the last chapter of a page.
@@ -23,8 +26,8 @@ const HOME: StoryChapter[] = [
     id: "hello",
     target: section("home-hero"),
     lines: [
-      { text: "Hi, I’m Byte. I live in this corner, and I know how this story goes." },
-      { text: "It’s about Vipin, who studies chemical engineering, builds backends and once drew a frog wizard." },
+      { text: `Hi, I’m ${MASCOT}. That’s the last three letters of Vipin, and I’m pinned to this corner.` },
+      { text: "I’ll tell you about Vipin, who studies chemical engineering, builds backends and once drew a frog wizard." },
     ],
   },
   {

@@ -322,7 +322,7 @@ html .home-cta {
 }
 
 @media (min-width: 1024px) {
-  /* Byte stands in this corner. */
+  /* The narrator stands in this corner. */
   .home-hero-foot {
     padding-right: 120px;
   }

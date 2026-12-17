@@ -7,7 +7,7 @@ import { RouteTransitionProvider } from "@/components/motion/RouteTransition";
 import { ThemeProvider } from "@/components/motion/ThemeProvider";
 import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
-import { ByteNarrator } from "@/components/byte/ByteNarrator";
+import { Narrator } from "@/components/narrator/Narrator";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -66,7 +66,7 @@ export default function RootLayout({
                 <RouteTransitionProvider>
                   <ScrollReveal />
                   {children}
-                  <ByteNarrator />
+                  <Narrator />
                 </RouteTransitionProvider>
               </FeedbackProvider>
             </SmoothScrollProvider>

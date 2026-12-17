@@ -6,6 +6,7 @@ import { ContactShadows, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { useTheme } from "@/components/motion/ThemeProvider";
 import { trackEvent, deferUntilIdle } from "@/lib/analytics";
+import { MASCOT } from "@/content/story";
 
 interface HeartParticle {
   id: number;
@@ -40,7 +41,7 @@ function ResponsiveCamera({ margin = 1.28 }: { margin?: number }) {
     const cam = camera as THREE.PerspectiveCamera;
     const aspect = size.width / Math.max(1, size.height);
     const vFov = (cam.fov * Math.PI) / 180;
-    // Bounding box of Byte is roughly height 1.8, width 2.2
+    // Bounding box of the mascot is roughly height 1.8, width 2.2
     const fitHeightDist = (1.8 / 2) / Math.tan(vFov / 2);
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
     const fitWidthDist = (2.2 / 2) / Math.tan(hFov / 2);
@@ -65,7 +66,7 @@ type FaceExpression =
   | "yawn"
   | "stretch";
 
-function ByteCharacter({
+function MascotCharacter({
   isHovered,
   isPressed,
   isCharging,
@@ -856,19 +857,19 @@ function FirstFrameReporter({ onFirstFrame }: { onFirstFrame: () => void }) {
   return null;
 }
 
-export type ByteReaction = "pat" | "wave" | "dance" | "dizzy";
+export type MascotReaction = "pat" | "wave" | "dance" | "dizzy";
 
-export interface ByteSceneProps {
+export interface MascotSceneProps {
   talking: boolean;
-  // Byte waves each time this goes up.
+  // The mascot waves each time this goes up.
   wave: number;
   // Told about every poke, with the running pat total when it is known.
-  onReact: (reaction: ByteReaction, pats: number | null) => void;
+  onReact: (reaction: MascotReaction, pats: number | null) => void;
   loadStartTime?: number;
   onLoadError?: () => void;
 }
 
-export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoadError }: ByteSceneProps) {
+export default function MascotScene({ talking, wave, onReact, loadStartTime, onLoadError }: MascotSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
 
@@ -1115,10 +1116,10 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
       setIsHappy(false);
     }, 1200);
 
-    // Spin Byte once (ByteCharacter ignores if reducedMotion is true)
+    // Spin the mascot once (MascotCharacter ignores if reducedMotion is true)
     setPatSpinTrigger((prev) => prev + 1);
 
-    // Small "+1" floats up from Byte
+    // Small "+1" floats up from the mascot
     const id = Date.now() + Math.random();
     const x = (Math.random() - 0.5) * 36;
     setFloatingPats((prev) => [...prev, { id, x }]);
@@ -1169,7 +1170,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
     ];
     setHearts((prev) => [...prev, ...newHearts]);
 
-    // Ignore pats less than 120ms apart (still animate Byte, just don't count them)
+    // Ignore pats less than 120ms apart (still animate the mascot, just don't count them)
     if (now - lastCountedPatTime.current < 120) {
       return;
     }
@@ -1209,7 +1210,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
     }, 1500);
   }, [wakeUp]);
 
-  // Trigger happy dance (typing "byte")
+  // Trigger happy dance (typing the name)
   const triggerDance = useCallback(() => {
     wakeUp();
     setIsDancing(true);
@@ -1221,7 +1222,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
     }, 2500);
   }, [wakeUp]);
 
-  // The narrator asks for a wave when a page opens, and keeps Byte awake while speaking
+  // The narrator asks for a wave when a page opens, and keeps the mascot awake while speaking
   useEffect(() => {
     if (wave > 0) triggerWave();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1253,7 +1254,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
     }
   }, [theme, wakeUp]);
 
-  // Easter egg: type "byte" anywhere on page
+  // Easter egg: type the name anywhere on the page
   useEffect(() => {
     let keyBuffer = "";
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -1268,7 +1269,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
       }
       keyBuffer += e.key.toLowerCase();
       if (keyBuffer.length > 8) keyBuffer = keyBuffer.slice(-8);
-      if (keyBuffer.endsWith("byte")) {
+      if (keyBuffer.endsWith(MASCOT.toLowerCase())) {
         triggerDance();
         keyBuffer = "";
       }
@@ -1277,7 +1278,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, [triggerDance]);
 
-  // Link/button hover glance: Byte glances toward hovered link with curious eyes
+  // Link/button hover glance: the mascot glances toward hovered link with curious eyes
   useEffect(() => {
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
@@ -1285,9 +1286,9 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
       const clickable = target.closest("a, button, [role='button']");
       if (clickable && containerRef.current && !containerRef.current.contains(clickable)) {
         const rect = clickable.getBoundingClientRect();
-        const byteRect = containerRef.current.getBoundingClientRect();
-        const bCx = byteRect.left + byteRect.width / 2;
-        const bCy = byteRect.top + byteRect.height / 2;
+        const ownRect = containerRef.current.getBoundingClientRect();
+        const bCx = ownRect.left + ownRect.width / 2;
+        const bCy = ownRect.top + ownRect.height / 2;
         const cCx = rect.left + rect.width / 2;
         const cCy = rect.top + rect.height / 2;
         const dx = THREE.MathUtils.clamp((cCx - bCx) / (window.innerWidth / 2), -1, 1);
@@ -1357,7 +1358,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
   // Sleep & time-aware inactivity timer
   useEffect(() => {
     const handleSleepEvent = () => setIsSleeping(true);
-    window.addEventListener("byte-sleep", handleSleepEvent);
+    window.addEventListener("mascot-sleep", handleSleepEvent);
 
     const interval = setInterval(() => {
       const now = new Date();
@@ -1393,7 +1394,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener("byte-sleep", handleSleepEvent);
+      window.removeEventListener("mascot-sleep", handleSleepEvent);
     };
   }, [isSleeping, isDizzy, isPressed, talking]);
 
@@ -1501,7 +1502,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
         triggerDizzy();
       }
     } else {
-      // Tap/Click handling -> Pat Byte
+      // Tap/Click handling -> Pat the mascot
       const now = Date.now();
       const timeSinceLastClick = now - (recentClicks.current[recentClicks.current.length - 1] || 0);
 
@@ -1532,7 +1533,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
     setDragDelta({ dx: 0, dy: 0 });
   };
 
-  // Keyboard accessibility: Enter or Space = Pat Byte, D = wave
+  // Keyboard accessibility: Enter or Space = Pat the mascot, D = wave
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -1556,7 +1557,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
       ref={containerRef}
       tabIndex={0}
       role="button"
-      aria-label="Byte. Press to give a pat."
+      aria-label={`${MASCOT}. Press to give a pat.`}
       data-sound="custom"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -1571,7 +1572,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
       }}
       onKeyDown={handleKeyDown}
       style={{ touchAction: "pan-y" }}
-      className="relative h-full w-full cursor-pointer select-none rounded-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--byte-ink)]"
+      className="relative h-full w-full cursor-pointer select-none rounded-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mascot-ink)]"
     >
       {/* Floating +1 Particles on Pat */}
       {floatingPats.map((p) => (
@@ -1613,7 +1614,7 @@ export default function ByteScene({ talking, wave, onReact, loadStartTime, onLoa
           <directionalLight position={[-3, 2, 2]} intensity={isDark ? 0.5 : 0.7} color="#f8fafc" />
           <directionalLight position={[0, -2, 2]} intensity={0.3} color="#ffffff" />
 
-          <ByteCharacter
+          <MascotCharacter
             isHovered={isHovered}
             isPressed={isPressed}
             isCharging={isCharging}

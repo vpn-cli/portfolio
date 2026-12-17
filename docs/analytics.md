@@ -39,11 +39,11 @@ All events are strictly typed in `lib/analytics.ts`. TypeScript enforces type co
 | `project_open` | Case study page opened (`/work/[slug]`) on component mount. | `project: string`<br>`from_path: string`<br>`referrer_domain?: string` | Tracks case study entry. `from_path` uses previous in-app path tracked by `RouteTransitionProvider`, or `"external"` on direct landing (with `referrer_domain` from `document.referrer` or `"direct"`). |
 | `email_copy` | User clicks the "Copy email" button in `ContactPanel`. | `location: string` | Captures email copy actions with specific origin (`home_contact`, `about_contact`). |
 | `theme_toggle` | User toggles color theme between dark and light mode. | `to: "light" \| "dark"` | Tracks theme preference changes. |
-| `byte_viewed` | Fired once per visit, one second after Byte has stepped into the corner (deferred via `requestIdleCallback`). | _(none)_ | Counts visits in which Byte was seen. |
-| `byte_scene_loaded` | Fired once per visit when the 3D scene finishes rendering its first frame (deferred via `requestIdleCallback`). | `load_ms: number` | Measures 3D scene loading latency in whole milliseconds from Byte's mount to the first rendered frame. |
-| `byte_scene_failed` | Fired once per page view if WebGL is unavailable or if the 3D scene throws while loading (deferred via `requestIdleCallback`). | `reason: "no_webgl" \| "load_error"` | Reports rendering incompatibilities or loading exceptions. Byte is then shown as an SVG drawing. |
-| `byte_story` | A visitor steers the story: next line or chapter, stop, resume, or reading aloud on and off. | `action: "next" \| "quiet" \| "resume" \| "voice_on" \| "voice_off"`<br>`chapter: string` | Shows which chapters people follow and where they stop. `chapter` is the path and chapter id, such as `/about#desk`. |
-| `byte_pat_batch` | Byte desk companion pat batch sent to `/api/pats` (flushed at most once per 3s or on pagehide). | `count: number`<br>`session_total: number` | Aggregated pat reporting. Avoids firing high-frequency single-pat events to save bandwidth and event limits. |
+| `byte_viewed` | Fired once per visit, one second after the mascot has stepped into the corner (deferred via `requestIdleCallback`). | _(none)_ | Counts visits in which the mascot was seen. The `byte_*` events keep the mascot's first name, so earlier data stays comparable. |
+| `byte_scene_loaded` | Fired once per visit when the 3D scene finishes rendering its first frame (deferred via `requestIdleCallback`). | `load_ms: number` | Measures 3D scene loading latency in whole milliseconds from its mount to the first rendered frame. |
+| `byte_scene_failed` | Fired once per page view if WebGL is unavailable or if the 3D scene throws while loading (deferred via `requestIdleCallback`). | `reason: "no_webgl" \| "load_error"` | Reports rendering incompatibilities or loading exceptions. The mascot is then shown as an SVG drawing. |
+| `story_step` | A visitor steers the story: next line or chapter, stop, resume, or reading aloud on and off. | `action: "next" \| "quiet" \| "resume" \| "voice_on" \| "voice_off"`<br>`chapter: string` | Shows which chapters people follow and where they stop. `chapter` is the path and chapter id, such as `/about#desk`. |
+| `byte_pat_batch` | Batch of pats sent to `/api/pats` (flushed at most once per 3s or on pagehide). | `count: number`<br>`session_total: number` | Aggregated pat reporting. Avoids firing high-frequency single-pat events to save bandwidth and event limits. |
 | `case_study_read` | User navigates away or closes a case study page after reading. | `project: string`<br>`max_scroll_pct: number` | Fired on unmount or `pagehide` only if user scrolled deeper than 25% of the case study. |
 | `artwork_view` | Lightbox opens or advances to an artwork piece (once per piece per page view). | `artwork: string` | Measures individual artwork engagement and exploration depth. Property `artwork` holds the piece slug. |
 
@@ -59,7 +59,7 @@ This enables PostHog heatmaps, rage-click recordings, and autocapture funnels to
 
 ---
 
-## Byte Pats Endpoint Protection & Admin Telemetry
+## Pats Endpoint Protection & Admin Telemetry
 
 The `/api/pats` route handler is protected against spam and bots using a multi-layered defense:
 

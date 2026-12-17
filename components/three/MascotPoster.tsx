@@ -1,7 +1,7 @@
 "use client";
 
-// Byte as a drawing: shown while the 3D scene loads, and where WebGL is missing.
-export default function BytePoster() {
+// The mascot as a drawing: shown while the 3D scene loads, and where WebGL is missing.
+export default function MascotPoster() {
   return (
     <svg
       viewBox="28 14 144 166"

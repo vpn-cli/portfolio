@@ -4,26 +4,27 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
 import { ArrowDown, ArrowRight, Volume2, VolumeX, X } from "lucide-react";
-import { storyFor } from "@/content/byte-story";
+import { MASCOT, storyFor } from "@/content/story";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { LENIS_EXPO_EASING, useLenisInstance } from "@/components/motion/SmoothScrollProvider";
-import type { ByteReaction } from "@/components/three/ByteScene";
+import type { MascotReaction } from "@/components/three/MascotScene";
 import { trackEvent } from "@/lib/analytics";
 import { whenPageRevealed } from "@/lib/page-reveal";
-import { ByteFigure } from "./ByteFigure";
-import "./byte.css";
+import { GlassBubble } from "./GlassBubble";
+import { MascotFigure } from "./MascotFigure";
+import "./narrator.css";
 
-const QUIET_KEY = "portfolio-byte";
+const QUIET_KEY = "portfolio-story";
 const WORD_MS = 95;
 
-const REACTIONS: Record<Exclude<ByteReaction, "pat">, string> = {
+const REACTIONS: Record<Exclude<MascotReaction, "pat">, string> = {
   wave: "Hi!",
   dance: "Yay!",
   dizzy: "Whoa. Everything is spinning.",
 };
 
-// Byte stands in the corner of every page that has a story and tells it as its sections scroll by.
-export function ByteNarrator() {
+// The mascot stands in the corner of every page that has a story and tells it as its sections scroll by.
+export function Narrator() {
   const pathname = usePathname();
   const { lenis } = useLenisInstance();
   const chapters = useMemo(() => storyFor(pathname), [pathname]);
@@ -87,7 +88,7 @@ export function ByteNarrator() {
         const targets = chapters.map((chapter) => document.querySelector(chapter.target));
         if (process.env.NODE_ENV === "development") {
           const missing = chapters.filter((_, index) => !targets[index]).map((chapter) => chapter.target);
-          if (missing.length) console.warn(`Byte has no section to stand in for: ${missing.join(", ")}`);
+          if (missing.length) console.warn(`The story has chapters without a section: ${missing.join(", ")}`);
         }
         observer = new IntersectionObserver(
           (entries) => {
@@ -117,7 +118,7 @@ export function ByteNarrator() {
   const words = useMemo(() => said?.split(" ") ?? [], [said]);
   const hasMoreLines = Boolean(at && chapter && at.line < chapter.lines.length - 1);
 
-  // Byte's mouth moves for as long as the line takes: the voice if it's on, else the words appearing.
+  // The mascot's mouth moves for as long as the line takes: the voice if it's on, else the words appearing.
   useEffect(() => {
     if (!said) {
       setTalking(false);
@@ -166,7 +167,7 @@ export function ByteNarrator() {
 
   const goOn = () => {
     if (!at || !chapter) return;
-    trackEvent("byte_story", { action: "next", chapter: keyOf(at.chapter) });
+    trackEvent("story_step", { action: "next", chapter: keyOf(at.chapter) });
     setAside(null);
     if (hasMoreLines) {
       setAt({ ...at, line: at.line + 1 });
@@ -183,14 +184,14 @@ export function ByteNarrator() {
   const setQuietMode = (value: boolean) => {
     quietRef.current = value;
     setQuiet(value);
-    if (at) trackEvent("byte_story", { action: value ? "quiet" : "resume", chapter: keyOf(at.chapter) });
+    if (at) trackEvent("story_step", { action: value ? "quiet" : "resume", chapter: keyOf(at.chapter) });
     try {
       if (value) localStorage.setItem(QUIET_KEY, "quiet");
       else localStorage.removeItem(QUIET_KEY);
     } catch {}
   };
 
-  const react = (reaction: ByteReaction, pats: number | null) => {
+  const react = (reaction: MascotReaction, pats: number | null) => {
     if (quiet) {
       setQuietMode(false);
       setAt((now) => now && { ...now, line: 0 });
@@ -206,7 +207,7 @@ export function ByteNarrator() {
   };
 
   const toggleAloud = () => {
-    if (at) trackEvent("byte_story", { action: aloud ? "voice_off" : "voice_on", chapter: keyOf(at.chapter) });
+    if (at) trackEvent("story_step", { action: aloud ? "voice_off" : "voice_on", chapter: keyOf(at.chapter) });
     setAloud((value) => !value);
   };
 
@@ -214,9 +215,9 @@ export function ByteNarrator() {
     <AnimatePresence>
       {present && chapters.length > 0 && (
         <m.aside
-          key="byte"
-          aria-label="Byte, who tells the story of this page"
-          className={pathname === "/projects" ? "byte byte-under-demo" : "byte"}
+          key="narrator"
+          aria-label={`${MASCOT}, who tells the story of this page`}
+          className={pathname === "/projects" ? "narrator narrator-under-demo" : "narrator"}
           initial={{ y: 180 }}
           animate={{ y: 0 }}
           exit={{ y: 180 }}
@@ -224,9 +225,8 @@ export function ByteNarrator() {
         >
           <AnimatePresence>
             {said && (
-              <m.div
+              <GlassBubble
                 key="bubble"
-                className="byte-bubble"
                 initial={{ opacity: 0, scale: 0.8, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 8, transition: { duration: 0.16 } }}
@@ -236,36 +236,36 @@ export function ByteNarrator() {
                 onFocus={(event) => event.target.matches(":focus-visible") && setHeld(true)}
                 onBlur={() => setHeld(false)}
               >
-                <p key={said} className="byte-text">
+                <p key={said} className="story-text">
                   {words.map((word, index) => (
                     <span key={index}>
-                      <span className="byte-word" style={{ animationDelay: `${index * WORD_MS}ms` }}>
+                      <span className="story-word" style={{ animationDelay: `${index * WORD_MS}ms` }}>
                         {word}
                       </span>{" "}
                     </span>
                   ))}
                 </p>
-                <div className="byte-actions">
+                <div className="story-actions">
                   {!hasMoreLines && chapter?.link ? (
                     <TransitionLink
                       href={chapter.link.href}
-                      trackLocation="byte_story"
+                      trackLocation="story"
                       trackLabel={chapter.link.label}
-                      className="byte-next"
+                      className="story-next"
                       data-press
                     >
                       {chapter.link.label}
                       <ArrowRight aria-hidden="true" />
                     </TransitionLink>
                   ) : (
-                    <button type="button" className="byte-next" data-press onClick={goOn}>
+                    <button type="button" className="story-next" data-press onClick={goOn}>
                       Next
                       <ArrowDown aria-hidden="true" />
                     </button>
                   )}
                   <button
                     type="button"
-                    className="byte-icon ml-auto"
+                    className="story-icon ml-auto"
                     aria-pressed={aloud}
                     aria-label="Read the story aloud"
                     title={aloud ? "Stop reading aloud" : "Read aloud"}
@@ -275,7 +275,7 @@ export function ByteNarrator() {
                   </button>
                   <button
                     type="button"
-                    className="byte-icon"
+                    className="story-icon"
                     aria-label="Stop the story"
                     title="Stop the story"
                     onClick={() => setQuietMode(true)}
@@ -283,12 +283,12 @@ export function ByteNarrator() {
                     <X aria-hidden="true" />
                   </button>
                 </div>
-              </m.div>
+              </GlassBubble>
             )}
           </AnimatePresence>
 
-          <div className="byte-figure">
-            <ByteFigure talking={talking} wave={wave} onReact={react} />
+          <div className="mascot">
+            <MascotFigure talking={talking} wave={wave} onReact={react} />
           </div>
         </m.aside>
       )}

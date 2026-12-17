@@ -33,7 +33,7 @@ This repository houses the source code for **[vipin-kaushik.vercel.app](https://
 
 I specialize in building full-stack web applications and resilient distributed backends—focusing on event-driven streaming with Apache Kafka, real-time WebSocket pipelines, transactional consistency patterns, and high-performance user interfaces.
 
-The portfolio is architected as an interactive **Bento Grid Hub** paired with an **Interactive Systems Workbench**, deep technical case studies, and a real-time 3D companion ("Byte") engineered with React Three Fiber.
+The portfolio is architected as an interactive **Bento Grid Hub** paired with an **Interactive Systems Workbench**, deep technical case studies, and a 3D narrator called Pin, engineered with React Three Fiber.
 
 ---
 
@@ -68,7 +68,7 @@ Each featured project includes an in-depth case study analyzing real production 
 │                          vipin-kaushik.vercel.app                           │
 ├───────────────────────┬─────────────────────────────┬───────────────────────┤
 │    Bento Grid Hub     │     Systems Workbench       │      Interactive 3D   │
-│  - 8 Responsive Tiles │  - Live Kafka CDC Simulator │  - "Byte" Companion   │
+│  - 8 Responsive Tiles │  - Live Kafka CDC Simulator │  - "Pin", the Narrator │
 │  - Physics 3D Tilt    │  - WebSocket Room Monitor   │  - R3F & Drei Shaders │
 │  - Specular Beams     │  - AST Parser Playground    │  - Gyro Cursor Lerp   │
 ├───────────────────────┴─────────────────────────────┴───────────────────────┤
@@ -87,11 +87,11 @@ Each featured project includes an in-depth case study analyzing real production 
 - High-frequency pointer-tracked 3D tilt built with `gsap.quickTo` (`rotateX`, `rotateY`, `scale`) for zero-lag 60fps tracking.
 - Specular spotlight illumination dynamically tracks cursor coordinates over Apple continuous squircle borders (`rounded-[32px]`).
 
-### 2. "Byte" — The Narrator (`components/byte/` & `components/three/ByteScene.tsx`)
+### 2. Pin, the Narrator (`components/narrator/` & `components/three/MascotScene.tsx`)
 - A 3D robot, built with **React Three Fiber**, that stands in the corner and tells the story of each page as its sections scroll by.
-- Every line lives in `content/byte-story.ts`. Each chapter names the section it belongs to, so adding one means adding a line there.
+- Its name and every line live in `content/story.ts`. Each chapter names the section it belongs to, so adding one means adding a line there.
 - Visitors can go on to the next chapter, have the story read aloud (browser speech synthesis, off by default) or stop it; the choice to stop is remembered.
-- Byte can still be patted, flung and woken up. Without WebGL a drawing takes its place.
+- Pin can be patted, flung and woken up. Without WebGL a drawing takes its place.
 
 ### 3. Interactive Systems Workbench (`app/about/page.tsx` & `components/about/`)
 - Embedded telemetry simulators allowing visitors to test and inspect backend mechanics directly in the browser:
@@ -127,7 +127,7 @@ portfolio/
 │   ├── case-study/             # Case study view, hero clips, architecture diagrams, bugs
 │   ├── motion/                 # BentoGrid, CustomCursor, Lenis provider, RouteTransition
 │   ├── stageshow/              # Frame, browser chrome, and screen preview wrappers
-│   ├── three/                  # Three.js canvas, prism shaders, and Byte companion
+│   ├── three/                  # Three.js canvas, prism shaders, and the mascot
 │   └── tiles/                  # Individual Bento Grid tile components
 ├── content/
 │   └── site.ts                 # Centralized profile, experience, stack, and resource data

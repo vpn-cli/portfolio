@@ -2,14 +2,15 @@
 
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import BytePoster from "@/components/three/BytePoster";
-import type { ByteSceneProps } from "@/components/three/ByteScene";
+import MascotPoster from "@/components/three/MascotPoster";
+import type { MascotSceneProps } from "@/components/three/MascotScene";
+import { MASCOT } from "@/content/story";
 import { deferUntilIdle, trackEvent } from "@/lib/analytics";
 
 // three.js stays in its own chunk; the drawing stands in until it has loaded.
-const ByteScene = dynamic(() => import("@/components/three/ByteScene"), {
+const MascotScene = dynamic(() => import("@/components/three/MascotScene"), {
   ssr: false,
-  loading: () => <BytePoster />,
+  loading: () => <MascotPoster />,
 });
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -24,7 +25,7 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
   }
 
   render() {
-    return this.state.failed ? <BytePoster /> : this.props.children;
+    return this.state.failed ? <MascotPoster /> : this.props.children;
   }
 }
 
@@ -37,8 +38,8 @@ function hasWebGL() {
   }
 }
 
-// Byte in 3D, or as a drawing where WebGL is missing or the scene fails.
-export function ByteFigure(props: Pick<ByteSceneProps, "talking" | "wave" | "onReact">) {
+// The mascot in 3D, or as a drawing where WebGL is missing or the scene fails.
+export function MascotFigure(props: Pick<MascotSceneProps, "talking" | "wave" | "onReact">) {
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const startedAt = useRef(0);
 
@@ -57,15 +58,15 @@ export function ByteFigure(props: Pick<ByteSceneProps, "talking" | "wave" | "onR
 
   if (!webgl) {
     return (
-      <button type="button" aria-label="Byte" className="byte-drawing" onClick={() => props.onReact("pat", null)}>
-        <BytePoster />
+      <button type="button" aria-label={MASCOT} className="mascot-drawing" onClick={() => props.onReact("pat", null)}>
+        <MascotPoster />
       </button>
     );
   }
 
   return (
     <SceneBoundary onError={() => reportFailure("load_error")}>
-      <ByteScene {...props} loadStartTime={startedAt.current} onLoadError={() => reportFailure("load_error")} />
+      <MascotScene {...props} loadStartTime={startedAt.current} onLoadError={() => reportFailure("load_error")} />
     </SceneBoundary>
   );
 }

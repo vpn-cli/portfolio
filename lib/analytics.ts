@@ -64,7 +64,7 @@ export interface AnalyticsEvents {
     count: number;
     session_total: number;
   };
-  byte_story: {
+  story_step: {
     action: "next" | "quiet" | "resume" | "voice_on" | "voice_off";
     chapter: string;
   };

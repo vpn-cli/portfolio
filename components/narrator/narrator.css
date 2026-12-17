@@ -1,0 +1,219 @@
+/* The mascot in the corner of the page, with a glass speech bubble above it. */
+.narrator {
+  --mascot-ink: oklch(0.21 0.016 70);
+
+  position: fixed;
+  right: 10px;
+  bottom: 6px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+html.dark .narrator {
+  --mascot-ink: oklch(0.955 0.011 84);
+}
+
+.mascot {
+  position: relative;
+  width: 80px;
+  height: 76px;
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.mascot-drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Light glass over a bright background, dark glass over a dark one (GlassBubble sets data-tone).
+   The tint stays near half, which keeps the text above 4.5:1 whatever scrolls past. */
+.glass-bubble {
+  --glass-ink: oklch(0.2 0.016 70);
+  --glass-tint: oklch(0.99 0.003 84 / 0.5);
+  --glass-press: oklch(0.2 0.016 70 / 0.1);
+  --glass-solid: oklch(0.97 0.006 84);
+  --rim: 255 255 255;
+  --rim-lit: 0.95;
+  --rim-far: 0.55;
+
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 14px);
+  width: min(316px, calc(100vw - 28px));
+  padding: 18px 14px 14px 20px;
+  border-radius: 28px;
+  color: var(--glass-ink);
+  background-color: var(--glass-tint);
+  backdrop-filter: blur(14px) saturate(1.7);
+  /* Lit from the top left, with the light leaving at the bottom right */
+  box-shadow:
+    inset 1.5px 1.5px 1.5px -1px rgb(var(--rim) / var(--rim-lit)),
+    inset -1.5px -1.5px 1.5px -1px rgb(var(--rim) / var(--rim-far)),
+    inset 0 0 0 0.5px rgb(var(--rim) / 0.28),
+    inset 0 0 16px rgb(var(--rim) / 0.2),
+    0 14px 40px oklch(0.2 0.03 70 / 0.2);
+  transform-origin: calc(100% - 42px) 100%;
+  transition:
+    color 320ms ease-out,
+    background-color 320ms ease-out;
+  pointer-events: auto;
+}
+
+.glass-bubble[data-tone="dark"] {
+  --glass-ink: oklch(0.975 0.006 84);
+  --glass-tint: oklch(0.2 0.014 70 / 0.5);
+  --glass-press: oklch(1 0 0 / 0.16);
+  --glass-solid: oklch(0.27 0.014 70);
+  --rim-lit: 0.5;
+  --rim-far: 0.26;
+}
+
+.story-text {
+  font-size: 17px;
+  line-height: 1.42;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+
+.story-word {
+  display: inline-block;
+  animation: story-word 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes story-word {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.story-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  margin-left: -4px;
+}
+
+.story-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--glass-solid);
+  background-color: var(--glass-ink);
+  cursor: pointer;
+  transition:
+    color 320ms ease-out,
+    background-color 320ms ease-out;
+}
+
+.story-next svg {
+  width: 16px;
+  height: 16px;
+}
+
+.story-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 180ms ease-out;
+}
+
+.story-icon:hover,
+.story-icon[aria-pressed="true"] {
+  background-color: var(--glass-press);
+}
+
+.story-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.story-next:focus-visible,
+.story-icon:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 2px;
+}
+
+.mascot-drawing:focus-visible {
+  outline: 2px solid var(--mascot-ink);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .narrator {
+    right: 26px;
+    bottom: 16px;
+  }
+
+  .mascot {
+    width: 138px;
+    height: 128px;
+  }
+
+  .glass-bubble {
+    right: 8px;
+  }
+}
+
+/* On /projects the text runs down the right, so the mascot stands under the demo instead:
+   at the right edge of the showcase's first column (see ProjectShowcase's grid). */
+@media (min-width: 1024px) {
+  .narrator-under-demo {
+    --page: min(100vw, 1600px);
+    --pad: 40px;
+    --gutter: 56px;
+    --share: 2.4;
+    right: calc(
+      (100vw - var(--page)) / 2 + var(--pad) + var(--gutter) +
+        (var(--page) - 2 * var(--pad) - var(--gutter)) / var(--share)
+    );
+  }
+}
+
+@media (min-width: 1280px) {
+  .narrator-under-demo {
+    --gutter: 80px;
+    --share: 2.8;
+  }
+}
+
+/* The demo is narrow here, so the bubble opens above the row of tabs under it. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .narrator-under-demo .glass-bubble {
+    bottom: calc(100% + 42px);
+  }
+}
+
+@media (min-width: 1536px) {
+  .narrator-under-demo {
+    --pad: 56px;
+  }
+}
+
+/* No glass for those who ask for solid surfaces or more contrast */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-bubble {
+    background-color: var(--glass-solid);
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-word {
+    animation: none;
+  }
+}
