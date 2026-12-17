@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { Magnetic } from "@/components/feedback/Magnetic";
@@ -14,15 +15,43 @@ import { ThemeToggle } from "@/components/feedback/ThemeToggle";
 import { registerGSAPPlugins } from "@/lib/motion";
 import { whenPageRevealed } from "@/lib/page-reveal";
 import { trackEvent } from "@/lib/analytics";
+import { ROLES } from "./roles/roles";
 
 gsap.registerPlugin(useGSAP, SplitText);
+
+const RoleScene = dynamic(() => import("./roles/RoleScene"), { ssr: false });
 
 const MAIL_URL = `mailto:${siteConfig.email}?subject=Opportunity%20Inquiry`;
 
 export function HomeHero() {
   const heroRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
+  const splits = useRef<SplitText[]>([]);
+  const shownRole = useRef(0);
+
+  const [role, setRole] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [revealed, setRevealed] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [still, setStill] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setStill(query.matches);
+    const handleChange = () => setStill(query.matches);
+    query.addEventListener("change", handleChange);
+
+    const stopWaiting = whenPageRevealed(() => setRevealed(true));
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.15 });
+    if (heroRef.current) observer.observe(heroRef.current);
+
+    return () => {
+      query.removeEventListener("change", handleChange);
+      stopWaiting();
+      observer.disconnect();
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -30,15 +59,13 @@ export function HomeHero() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const title = titleRef.current;
-        const portrait = portraitRef.current;
-        if (!title || !portrait) return;
-
-        // Each word clips its own letters, which rise as the page is uncovered.
-        const split = SplitText.create(title, { type: "words,chars", wordsClass: "home-title-word" });
-        gsap.set(split.chars, { yPercent: 115 });
+        // Each word clips its own letters, which rise in and leave upwards.
+        splits.current = gsap.utils
+          .toArray<HTMLElement>(".home-title-role", titleRef.current)
+          .map((line) => SplitText.create(line, { type: "words,chars", wordsClass: "home-title-word" }));
+        splits.current.forEach((split) => gsap.set(split.chars, { yPercent: 118 }));
         const stop = whenPageRevealed(() => {
-          gsap.to(split.chars, {
+          gsap.to(splits.current[shownRole.current].chars, {
             yPercent: 0,
             duration: 1.15,
             ease: "expo.out",
@@ -48,20 +75,16 @@ export function HomeHero() {
         });
 
         // The portrait drifts a little slower than the page as the hero scrolls away.
-        gsap.to(portrait, {
-          yPercent: -7,
+        gsap.to(portraitRef.current, {
+          yPercent: -6,
           ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
+          scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: true },
         });
 
         return () => {
           stop();
-          split.revert();
+          splits.current.forEach((split) => split.revert());
+          splits.current = [];
         };
       });
 
@@ -70,8 +93,35 @@ export function HomeHero() {
     { scope: heroRef }
   );
 
+  // Swap the words when the role changes.
+  useGSAP(
+    () => {
+      const previous = shownRole.current;
+      shownRole.current = role;
+      const leaving = splits.current[previous];
+      const entering = splits.current[role];
+      if (previous === role || !leaving || !entering) return;
+      gsap.killTweensOf([...leaving.chars, ...entering.chars]);
+      gsap.to(leaving.chars, { yPercent: -118, duration: 0.5, ease: "power3.in", stagger: 0.012 });
+      gsap.fromTo(
+        entering.chars,
+        { yPercent: 118 },
+        { yPercent: 0, duration: 0.95, ease: "expo.out", stagger: 0.022, delay: 0.42 }
+      );
+    },
+    { dependencies: [role], scope: heroRef }
+  );
+
+  const running = revealed && inView;
+
   return (
-    <section ref={heroRef} aria-labelledby="home-title" className="home-hero paper-grain">
+    <section
+      ref={heroRef}
+      aria-labelledby="home-title"
+      data-story="home-hero"
+      data-role={ROLES[role].id}
+      className="home-hero paper-grain"
+    >
       <header data-reveal data-reveal-order="1" className="home-hero-bar">
         <TransitionLink href="/" trackLocation="home_header" className="home-wordmark">
           {siteConfig.firstName}
@@ -84,12 +134,7 @@ export function HomeHero() {
           <TransitionLink href="/about" trackLocation="home_header" className="home-nav-link">
             About
           </TransitionLink>
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener"
-            className="home-nav-link max-sm:hidden"
-          >
+          <a href="/resume.pdf" target="_blank" rel="noopener" className="home-nav-link max-sm:hidden!">
             Résumé
           </a>
           <span className="ml-1 flex items-center gap-1.5 sm:ml-2">
@@ -104,7 +149,7 @@ export function HomeHero() {
       </header>
 
       <div className="home-hero-body">
-        <div className="min-w-0">
+        <div className="home-hero-copy">
           <ul data-reveal data-reveal-order="2" aria-label="Status" className="flex flex-wrap gap-2">
             <li className="pill">
               <span className="pill-dot" aria-hidden="true" />
@@ -114,8 +159,21 @@ export function HomeHero() {
             <li className="pill">IIT Kharagpur</li>
           </ul>
 
-          <h1 id="home-title" ref={titleRef} className="home-title">
-            Hi, I’m {siteConfig.firstName}.
+          <h1 id="home-title" className="home-title">
+            <span className="sr-only">
+              Hi, I’m {siteConfig.firstName}. I’m a software developer, an artist and a designer.
+            </span>
+            <span ref={titleRef} aria-hidden="true" className="home-title-roles" data-static={still || undefined}>
+              {ROLES.map((item, index) => (
+                <span key={item.id} className="home-title-role" data-active={index === role}>
+                  <span className="block">{item.lines[0]}</span>
+                  <span className="block">
+                    {item.lines[1]}
+                    <span className="home-title-stop">.</span>
+                  </span>
+                </span>
+              ))}
+            </span>
           </h1>
 
           <p data-reveal data-reveal-order="3" className="home-lead">
@@ -158,24 +216,67 @@ export function HomeHero() {
               data-cursor-label="About me"
               className="home-portrait-link"
             >
+              <span className="home-portrait-back" aria-hidden="true" />
               <span className="home-portrait-frame">
                 <Image
-                  src={siteConfig.avatar}
+                  src="/images/moi-original.jpeg"
                   alt={`Portrait of ${siteConfig.name}`}
                   fill
                   priority
-                  sizes="(min-width: 1024px) 34vw, 80vw"
-                  className="object-cover object-[50%_35%]"
+                  sizes="(min-width: 1024px) 32vw, 88vw"
+                  className="object-cover object-[50%_62%]"
                 />
               </span>
             </TransitionLink>
+          </div>
+          <div className="home-stage" aria-hidden="true">
+            {revealed && <RoleScene role={ROLES[role].id} still={still} running={running} />}
           </div>
         </figure>
       </div>
 
       <footer data-reveal data-reveal-order="5" className="home-hero-foot">
-        <span>Kharagpur and New Delhi, India</span>
-        <a href="#work" className="home-link home-link-quiet">
+        <div role="group" aria-label="What I do" className="home-roles">
+          {ROLES.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={index === role}
+              className="home-role-btn"
+              onClick={() => {
+                setRole(index);
+                setPlaying(false);
+              }}
+            >
+              {index === role && !still && (
+                <span
+                  key={playing ? "playing" : "held"}
+                  className="home-role-fill"
+                  data-held={!playing || undefined}
+                  style={{ animationPlayState: running ? "running" : "paused" }}
+                  onAnimationEnd={() => setRole((current) => (current + 1) % ROLES.length)}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative">{item.label}</span>
+            </button>
+          ))}
+          {!still && (
+            <button
+              type="button"
+              className="home-role-btn home-role-pause"
+              aria-label={playing ? "Stop changing the headline" : "Keep changing the headline"}
+              onClick={() => setPlaying((current) => !current)}
+            >
+              {playing ? (
+                <Pause className="h-4 w-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+              ) : (
+                <Play className="h-4 w-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </div>
+        <a href="#work" className="home-link home-link-quiet max-sm:hidden!">
           <span className="home-link-text">Selected work</span>
           <ArrowDown className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         </a>
