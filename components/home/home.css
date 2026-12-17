@@ -1,4 +1,4 @@
-/* Home: a paper hero, the three projects on their own colour fields, then the smaller tiles. */
+/* Home: a paper hero, the three projects on their own colour fields, then where to find me. */
 
 .home-page {
   min-height: 100svh;
@@ -15,6 +15,7 @@
 .home-hero {
   display: flex;
   flex-direction: column;
+  overflow: clip;
   min-height: calc(100svh - 20px);
   border-radius: 28px;
   padding: 14px 16px 22px 20px;
@@ -77,39 +78,94 @@
   flex: 1;
   display: grid;
   align-content: end;
-  gap: 44px;
+  gap: 64px;
   padding-top: 56px;
+}
+
+.home-hero-copy {
+  min-width: 0;
 }
 
 @media (min-width: 1024px) {
   .home-hero-body {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     align-content: center;
-    gap: 56px;
-    padding-top: 24px;
+    gap: 40px;
+    padding-top: 20px;
   }
+}
+
+/* Each role brings its own colour: the card behind the portrait, the full stop and the active pill. */
+.home-hero {
+  --portrait: max(340px, min(32vw, 600px, calc((100svh - 250px) * 0.8)));
+  --role: oklch(0.8 0.155 80);
+  --role-ink: oklch(0.24 0.04 70);
+}
+
+.home-hero[data-role="developer"] {
+  --role: oklch(0.62 0.165 263);
+  --role-ink: oklch(0.99 0.005 263);
+}
+
+.home-hero[data-role="artist"] {
+  --role: oklch(0.69 0.175 34);
+  --role-ink: oklch(0.2 0.05 34);
+}
+
+.home-hero[data-role="designer"] {
+  --role: oklch(0.69 0.135 157);
+  --role-ink: oklch(0.2 0.04 157);
 }
 
 .home-title {
   margin-top: 28px;
   font-family: var(--font-display);
-  font-size: clamp(3.9rem, 10.4vw, 10.5rem);
+  font-size: clamp(2.9rem, 13.9vw, 8rem);
   font-weight: 400;
-  line-height: 0.9;
+  line-height: 0.92;
   letter-spacing: -0.062em;
-  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .home-title {
+    font-size: clamp(6rem, 9.1vw, 11rem);
+  }
+}
+
+/* The roles share one cell, so nothing below moves when the words change. */
+.home-title-roles {
+  display: grid;
+}
+
+.home-title-role {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.home-title-role:not([data-active="true"]) {
+  pointer-events: none;
+}
+
+/* Until the letters are split, and under reduced motion, only the current role is drawn. */
+.home-title-role:not([data-active="true"]):not(:has(.home-title-word)) {
+  visibility: hidden;
+}
+
+.home-title-stop {
+  color: var(--role);
+  transition: color 600ms var(--m-ease-out);
 }
 
 /* Each word clips its letters while they rise (SplitText adds the class). */
 .home-title .home-title-word {
   overflow: clip;
-  padding: 0.04em 0.02em 0.12em;
-  margin: -0.04em -0.02em -0.12em;
+  padding: 0.04em 0.03em 0.16em;
+  margin: -0.04em -0.03em -0.16em;
 }
 
 .home-lead {
-  margin-top: 30px;
+  margin-top: 38px;
   max-width: 30ch;
   font-size: clamp(1.3rem, 1.75vw, 1.75rem);
   line-height: 1.3;
@@ -176,24 +232,39 @@ html .home-cta {
   transform: translateY(3px);
 }
 
-/* Portrait: a print set down slightly askew, which straightens under the pointer. */
+/* Portrait: a print on a coloured card, with the role's 3D prop standing at its corner. */
 .home-portrait {
+  position: relative;
   justify-self: center;
-  width: min(100%, 440px);
+  width: min(100%, 460px);
   margin: 0;
 }
 
 @media (min-width: 1024px) {
   .home-portrait {
+    position: static;
     justify-self: end;
-    width: min(100%, 400px);
-    margin-right: 4%;
+    width: var(--portrait);
+    margin-right: 22px;
   }
 }
 
 .home-portrait-link {
+  position: relative;
   display: block;
-  border-radius: 30px;
+  border-radius: 34px;
+}
+
+.home-portrait-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  background-color: var(--role);
+  rotate: -5deg;
+  translate: -1.5% 1%;
+  transition:
+    background-color 700ms var(--m-ease-out),
+    rotate var(--fb-spring-release);
 }
 
 .home-portrait-frame {
@@ -201,9 +272,9 @@ html .home-cta {
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 30px;
+  border-radius: 34px;
   background-color: var(--paper-deep);
-  rotate: 2.4deg;
+  rotate: 2deg;
   transition:
     rotate var(--fb-spring-release),
     scale var(--fb-spring-release);
@@ -211,7 +282,35 @@ html .home-cta {
 
 .home-portrait-link:hover .home-portrait-frame {
   rotate: 0deg;
-  scale: 1.015;
+  scale: 1.01;
+}
+
+.home-portrait-link:hover .home-portrait-back {
+  rotate: -8deg;
+}
+
+/* The stage ends at the bottom of the hero, so Vipin stands behind its edge.
+   On narrow screens it sits inside the portrait instead. */
+.home-stage {
+  position: absolute;
+  inset: auto auto 0 -2%;
+  width: 66%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0 0 0 34px;
+  rotate: 2deg;
+  transform-origin: 75% 0;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .home-stage {
+    /* Halfway between the copy and the portrait. */
+    inset: auto calc(var(--portrait) * 0.58) 0 auto;
+    width: calc(var(--portrait) * 1.62);
+    border-radius: 0;
+    rotate: none;
+  }
 }
 
 .home-hero-foot {
@@ -219,9 +318,75 @@ html .home-cta {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 36px;
+  padding-top: 40px;
+}
+
+/* The roles, as buttons: pick one, or let them turn. The fill is also the timer. */
+.home-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-role-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  overflow: hidden;
+  border-radius: 9999px;
   font-size: 15px;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--text-primary) 7.5%, transparent);
+  transition:
+    background-color var(--m-t-ui) var(--m-ease-out),
+    color var(--m-t-ui) var(--m-ease-out);
+}
+
+.home-role-btn:hover {
+  background-color: color-mix(in oklch, var(--text-primary) 13%, transparent);
+}
+
+.home-role-btn[aria-pressed="true"] {
+  color: var(--role-ink);
+  background-color: color-mix(in oklch, var(--role) 62%, var(--paper));
+}
+
+.home-role-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--role);
+  transform-origin: 0 50%;
+  animation: home-role-fill 5600ms linear both;
+}
+
+.home-role-fill[data-held] {
+  animation: none;
+}
+
+.home-role-pause {
+  width: 44px;
+  padding: 0;
+}
+
+@keyframes home-role-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width: 479px) {
+  .home-role-btn {
+    padding: 0 0.875rem;
+    font-size: 14px;
+  }
 }
 
 /* ━━━ Sections below the hero ━━━ */
@@ -357,68 +522,321 @@ html .home-cta {
   scale: 1.06;
 }
 
-/* ━━━ Smaller tiles ━━━ */
+/* ━━━ Beyond the work: résumé, GitHub, LinkedIn, stack ━━━ */
 .more-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
-.more-grid > div {
-  min-height: 260px;
+.more-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: 34px;
+  padding: 24px;
+  background-color: var(--surface-tile);
 }
 
-@media (min-width: 700px) {
-  .more-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .more-about,
-  .more-stack,
-  .more-contact {
-    grid-column: 1 / -1;
+@media (min-width: 640px) {
+  .more-card {
+    padding: 30px;
   }
 }
 
 @media (min-width: 1100px) {
   .more-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto minmax(300px, auto);
   }
 
-  .more-about {
-    grid-column: span 5;
-  }
-
-  .more-byte {
-    grid-column: span 3;
-  }
-
-  .more-links {
+  .more-resume {
     grid-column: span 4;
+    grid-row: span 2;
   }
 
+  .more-github {
+    grid-column: span 8;
+  }
+
+  .more-linkedin,
   .more-stack {
-    grid-column: span 7;
-  }
-
-  .more-contact {
-    grid-column: span 5;
+    grid-column: span 4;
   }
 }
 
-.home-footer {
+.more-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.more-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.more-card-title svg {
+  width: 0.86em;
+  height: 0.86em;
+  flex: none;
+}
+
+/* The title's link covers the whole card; other links sit above it. */
+.more-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+}
+
+.more-cover:focus-visible {
+  outline: none;
+}
+
+.more-card:has(.more-cover:focus-visible) {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+}
+
+.more-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  color: var(--bg-canvas);
+  background-color: var(--text-primary);
+  transition:
+    rotate var(--fb-spring-release),
+    scale var(--fb-spring-release);
+}
+
+.more-card:hover .more-go {
+  rotate: 45deg;
+  scale: 1.06;
+}
+
+.more-card-text {
+  margin-top: 18px;
+  max-width: 34ch;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* Résumé: the real first page, half out of its sleeve. */
+.more-resume {
+  overflow: hidden;
+  background-color: var(--surface-tile-elevated);
+}
+
+.more-download {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 20px;
+  transition: background-color var(--m-t-hover) var(--m-ease-out);
+}
+
+.more-download:hover {
+  background-color: color-mix(in oklch, var(--text-primary) 14%, transparent);
+}
+
+.more-sheet {
+  flex: 1;
+  min-height: 320px;
+  margin: 34px 6px -44px;
+}
+
+.more-sheet img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px 6px 0 0;
+  rotate: -2.5deg;
+  translate: 0 18px;
+  box-shadow: 0 18px 44px oklch(0.3 0.04 70 / 0.22);
+  transition:
+    rotate var(--fb-spring-release),
+    translate var(--fb-spring-release);
+}
+
+.more-resume:hover .more-sheet img {
+  rotate: 0deg;
+  translate: 0 0;
+}
+
+@media (max-width: 1099px) {
+  .more-sheet {
+    flex: none;
+    height: 440px;
+  }
+}
+
+/* GitHub: ink in both themes, with the year in green. */
+.more-github {
+  --border-focus: currentColor;
+  color: oklch(0.96 0.012 84);
+  background-color: oklch(0.225 0.016 70);
+}
+
+.more-github .more-go,
+.more-linkedin .more-go {
+  color: oklch(0.2 0.016 70);
+  background-color: oklch(0.97 0.012 84);
+}
+
+.gh-total {
+  margin-top: 30px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.gh-total span {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 6.4vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 14px;
+}
+
+/* On narrow screens the graph keeps its size and shows the latest weeks. */
+.gh-graph {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 28px;
+  overflow: hidden;
+}
+
+.gh-graph svg {
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  flex: none;
+}
+
+.gh-graph rect {
+  fill: oklch(1 0 0 / 0.075);
+}
+
+.gh-graph rect[data-level="1"] {
+  fill: oklch(0.42 0.085 157);
+}
+
+.gh-graph rect[data-level="2"] {
+  fill: oklch(0.55 0.12 157);
+}
+
+.gh-graph rect[data-level="3"] {
+  fill: oklch(0.69 0.15 157);
+}
+
+.gh-graph rect[data-level="4"] {
+  fill: oklch(0.85 0.17 157);
+}
+
+.gh-repos {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.gh-repos a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  height: 100%;
+  border-radius: 20px;
+  padding: 14px 18px;
+  font-size: 14.5px;
+  background-color: oklch(1 0 0 / 0.075);
+  transition: background-color var(--m-t-hover) var(--m-ease-out);
+}
+
+.gh-repos a:hover {
+  background-color: oklch(1 0 0 / 0.14);
+}
+
+.gh-repo-name {
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 760px) {
+  .gh-repos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .gh-repos a {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+}
+
+/* LinkedIn: its own blue, with the two internships. */
+.more-linkedin {
+  --border-focus: oklch(0.45 0.14 254);
+  color: oklch(0.99 0.005 254);
+  background-color: #0a66c2;
+}
+
+.li-roles {
+  display: grid;
+  gap: 22px;
+  margin-top: auto;
+  padding-top: 40px;
+}
+
+.li-roles li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.li-company {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.stack-pills {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding: 72px 6px 28px;
-  font-size: 14px;
-  color: var(--text-tertiary);
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.stack-pills .pill {
+  background-color: var(--bg-canvas);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-portrait-frame,
+  .home-portrait-back,
+  .home-title-stop,
   .work-card-go,
+  .more-go,
+  .more-sheet img,
   .work-card-media video,
   .work-card-media img,
   .home-link svg {

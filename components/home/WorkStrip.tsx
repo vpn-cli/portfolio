@@ -107,7 +107,7 @@ export function WorkStrip() {
   const cards = siteConfig.projects.map(toCard);
 
   return (
-    <section id="work" aria-labelledby="work-title" className="home-section">
+    <section id="work" aria-labelledby="work-title" data-story="home-work" className="home-section">
       <div className="home-section-head">
         <h2 id="work-title" data-sr="rise" className="home-h2">
           <span>Selected work</span>
