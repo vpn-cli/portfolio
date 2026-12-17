@@ -11,6 +11,7 @@
     "start": "next start",
     "start:check": "set NEXT_DIST_DIR=.next-verify&& next start -p 3100",
     "lint": "next lint",
+    "spotify:connect": "node scripts/spotify-connect.mjs",
     "postinstall": "node scripts/add-si-linkedin.js"
   },
   "dependencies": {

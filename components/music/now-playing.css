@@ -1,0 +1,152 @@
+/* What is playing on Spotify. The card takes its colour from the album artwork. */
+.np-card {
+  --np-art: oklch(0.45 0.03 70);
+  --np-field: oklch(0.3 0.03 70);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  min-width: 0;
+  border-radius: 30px;
+  padding: 24px;
+  color: oklch(0.975 0.01 85);
+  background-color: var(--np-field);
+  transition: background-color 700ms var(--m-ease-out);
+}
+
+/* Keep the artwork's hue but fix the lightness, so the text always reads. */
+@supports (color: oklch(from red l c h)) {
+  .np-card {
+    --np-field: oklch(from var(--np-art) 0.33 min(c, 0.11) h);
+  }
+}
+
+.np-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.np-head svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.np-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  min-width: 0;
+}
+
+.np-art {
+  width: clamp(88px, 34%, 132px);
+  height: auto;
+  flex: none;
+  border-radius: 8px;
+}
+
+.np-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.np-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.np-artist {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.np-track {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: oklch(1 0 0 / 0.22);
+}
+
+.np-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: currentColor;
+  transform-origin: 0 50%;
+  transition: transform 1s linear;
+}
+
+.np-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.np-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+  margin-left: auto;
+}
+
+.np-bars span {
+  width: 3px;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: currentColor;
+  transform-origin: 50% 100%;
+  animation: np-bar 900ms var(--m-ease-in-out) infinite alternate;
+}
+
+.np-bars span:nth-child(2) {
+  animation-duration: 650ms;
+}
+
+.np-bars span:nth-child(3) {
+  animation-duration: 1100ms;
+}
+
+.np-setup {
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+@keyframes np-bar {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np-card,
+  .np-fill {
+    transition: none;
+  }
+
+  .np-bars span {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+}
