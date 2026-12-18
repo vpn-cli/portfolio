@@ -27,7 +27,8 @@ export function useAge(active: boolean) {
   const still = useContext(StillContext);
   const age = useRef(still ? FINISHED : 0);
   useEffect(() => {
-    if (active && !still) age.current = 0;
+    if (still) age.current = FINISHED;
+    else if (active) age.current = 0;
   }, [active, still]);
   useFrame((_, delta) => {
     if (!still) age.current += Math.min(delta, 0.05);
