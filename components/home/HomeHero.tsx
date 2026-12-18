@@ -15,7 +15,7 @@ import { ThemeToggle } from "@/components/feedback/ThemeToggle";
 import { registerGSAPPlugins } from "@/lib/motion";
 import { whenPageRevealed } from "@/lib/page-reveal";
 import { trackEvent } from "@/lib/analytics";
-import { ROLES } from "./roles/roles";
+import { ROLES, type RoleId } from "./roles/roles";
 import { RoleMark } from "./roles/RoleMark";
 
 gsap.registerPlugin(useGSAP, SplitText);
@@ -28,6 +28,7 @@ export function HomeHero() {
   const heroRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLSpanElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const splits = useRef<SplitText[]>([]);
   const shownRole = useRef(0);
 
@@ -36,6 +37,7 @@ export function HomeHero() {
   const [revealed, setRevealed] = useState(false);
   const [inView, setInView] = useState(true);
   const [still, setStill] = useState(false);
+  const [wordEnds, setWordEnds] = useState<Partial<Record<RoleId, number>>>({});
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -52,6 +54,26 @@ export function HomeHero() {
       stopWaiting();
       observer.disconnect();
     };
+  }, []);
+
+  // Where each role's word ends across the 3D stage beside it, so a prop can stand clear of it.
+  useEffect(() => {
+    const measure = () => {
+      const stage = stageRef.current?.getBoundingClientRect();
+      if (!stage?.width) return;
+      const next: Partial<Record<RoleId, number>> = {};
+      titleRef.current?.querySelectorAll(".home-title-key").forEach((key, index) => {
+        const word = key.getBoundingClientRect();
+        if (word.bottom > stage.top && word.top < stage.bottom) {
+          next[ROLES[index].id] = Math.round(((word.right - stage.left) / stage.width) * 1000) / 1000;
+        }
+      });
+      setWordEnds((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+    };
+    const observer = new ResizeObserver(measure);
+    if (heroRef.current) observer.observe(heroRef.current);
+    document.fonts.ready.then(measure);
+    return () => observer.disconnect();
   }, []);
 
   useGSAP(
@@ -240,8 +262,8 @@ export function HomeHero() {
               </span>
             </TransitionLink>
           </div>
-          <div className="home-stage" aria-hidden="true">
-            {revealed && <RoleScene role={ROLES[role].id} still={still} running={running} />}
+          <div ref={stageRef} className="home-stage" aria-hidden="true">
+            {revealed && <RoleScene role={ROLES[role].id} still={still} running={running} wordEnds={wordEnds} />}
           </div>
         </figure>
       </div>

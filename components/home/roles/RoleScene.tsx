@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import type { RoleId } from "./roles";
@@ -12,17 +12,56 @@ import { Easel } from "./Easel";
 import { DesignKit } from "./DesignKit";
 
 // Each prop's place on the stage. The computer sits lower and further right, under its long headline.
+// The design blocks stand level with their word, so they give way to it: `reach` is how far they
+// extend to the left of their place.
 const PROPS: {
   id: RoleId;
   Prop: (props: { active: boolean }) => React.ReactNode;
   position: [number, number, number];
   scale: number;
+  reach?: number;
 }[] = [
   { id: "vipin", Prop: MiniVipin, position: [-0.72, 0, 0], scale: 1 },
   { id: "developer", Prop: Computer, position: [-0.04, -0.7, 0], scale: 0.97 },
   { id: "artist", Prop: Easel, position: [-0.42, -0.12, 0], scale: 1 },
-  { id: "designer", Prop: DesignKit, position: [-0.72, -0.05, 0], scale: 1.1 },
+  { id: "designer", Prop: DesignKit, position: [-0.72, -0.05, 0], scale: 1.1, reach: 1.46 },
 ];
+
+// The air left between a word and its prop, the furthest right a prop may move before the stage's
+// edge would cut it, and how far it may shrink once it is there.
+const AIR = 0.28;
+const FURTHEST = 0.24;
+const SMALLEST = 0.75;
+
+// Puts a prop in its place. A prop with a reach moves right, then shrinks, to stay clear of its word,
+// which ends at `wordEnd` (0 to 1 across the stage).
+function Place({
+  position,
+  scale,
+  reach,
+  wordEnd,
+  children,
+}: {
+  position: [number, number, number];
+  scale: number;
+  reach?: number;
+  wordEnd?: number;
+  children: React.ReactNode;
+}) {
+  const width = useThree((state) => state.viewport.width);
+  let x = position[0];
+  let fit = 1;
+  if (reach && wordEnd !== undefined) {
+    const edge = (wordEnd - 0.5) * width + AIR;
+    x = Math.min(FURTHEST, Math.max(x, edge + reach));
+    fit = THREE.MathUtils.clamp((x - edge) / reach, SMALLEST, 1);
+  }
+  return (
+    <group position={[x, position[1], position[2]]} scale={scale * fit}>
+      {children}
+    </group>
+  );
+}
 
 // The whole stage leans a little toward the pointer.
 function Lean({ still, children }: { still: boolean; children: React.ReactNode }) {
@@ -55,10 +94,12 @@ export default function RoleScene({
   role,
   still,
   running,
+  wordEnds,
 }: {
   role: RoleId;
   still: boolean;
   running: boolean;
+  wordEnds: Partial<Record<RoleId, number>>;
 }) {
   const [visible, setVisible] = useState(true);
 
@@ -106,12 +147,12 @@ export default function RoleScene({
 
       <StillContext.Provider value={still}>
         <Lean still={still}>
-          {PROPS.map(({ id, Prop, position, scale }) => (
-            <group key={id} position={position} scale={scale}>
+          {PROPS.map(({ id, Prop, position, scale, reach }) => (
+            <Place key={id} position={position} scale={scale} reach={reach} wordEnd={wordEnds[id]}>
               <Pop active={id === role}>
                 <Prop active={id === role} />
               </Pop>
-            </group>
+            </Place>
           ))}
         </Lean>
       </StillContext.Provider>
