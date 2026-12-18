@@ -55,7 +55,6 @@ export function getRouteLabel(path: string): string {
   if (clean === "/about") return "About";
   if (clean === "/projects") return "Projects";
   if (clean === "/work") return "Work";
-  if (clean === "/resources") return "Resources";
 
   if (clean.startsWith("/work/")) {
     const slug = clean.slice("/work/".length);

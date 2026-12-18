@@ -118,7 +118,6 @@ portfolio/
 │   ├── about/                  # About page: IIT KGP, experience, interactive workbench
 │   ├── api/                    # API routes (Arcjet defense, telemetry, pats-regions)
 │   ├── projects/               # Project listing & filter views
-│   ├── resources/              # Curated developer templates & kits
 │   ├── work/[slug]/            # Deep-dive case studies (StreamMart, Sportz, AppForge)
 │   ├── globals.css             # Tailwind CSS v4 design tokens & locked film-grain
 │   └── layout.tsx              # Root layout with providers, fonts, and metadata

@@ -17,7 +17,6 @@ export type PageType =
   | "projects"
   | "work"
   | "case_study"
-  | "resources"
   | "not_found";
 
 export interface AnalyticsEvents {

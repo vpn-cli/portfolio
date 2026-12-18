@@ -11,7 +11,6 @@ function getPageType(pathname: string): PageType {
   if (pathname === "/projects") return "projects";
   if (pathname === "/work") return "work";
   if (pathname.startsWith("/work/")) return "case_study";
-  if (pathname === "/resources") return "resources";
   return "not_found";
 }
 
