@@ -19,7 +19,7 @@ export const PROJECT_WORK_META: Record<
     lead: "A store backend that keeps taking orders while Kafka is down, and fulfils them all once it is back.",
     builtWith: "Kafka KRaft · PostgreSQL · SKIP LOCKED",
     description:
-      "Event-driven backend with SKIP LOCKED outbox relays and idempotent eachBatch consumers delivering 375.75 checkouts/s (+7.76×) at zero lag.",
+      "Event-driven backend with SKIP LOCKED outbox relays and idempotent eachBatch consumers delivering 320 checkouts/s (6.6×) at zero lag.",
     diagramCaption:
       "Diagram of the transactional outbox in payment-service, drawn from the repo. StreamMart is a backend with no UI of its own.",
   },

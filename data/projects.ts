@@ -253,10 +253,10 @@ export const projects: CaseStudy[] = [
           "EVALS.md: 141 of 152 evaluated AST component nodes passed per-component Zod schema validation via validateComponentNode().",
       },
       {
-        value: "91",
-        label: "Lighthouse perf median",
+        value: "46 → 86",
+        label: "Mobile Lighthouse performance",
         howMeasured:
-          "context/progress-tracker.md: 3-run production Lighthouse benchmark (runs: 94, 91, 90; LCP 1.2s, CLS 0) vs 88 baseline on origin/master.",
+          "Mobile Lighthouse performance on the landing page, before and after rebuilding it around a real demo: 46 → 86, with LCP down from 7.3s to 1.2s.",
       },
     ],
     situation: {
@@ -397,11 +397,11 @@ export const projects: CaseStudy[] = [
         caption:
           "Measured client runtime numbers after consolidating onto motion/react, removing framer-motion, and replacing @paper-design/shaders-react with NativeMeshShader.",
         source: "context/progress-tracker.md · Gate (b) & Lighthouse runs",
-        totalLabel: "Production Lighthouse Median (vs 88 baseline)",
+        totalLabel: "Production Desktop Lighthouse Median (vs 88 baseline)",
         totalValue: "91 / 100",
         segments: [
           {
-            label: "Lighthouse Performance (3-run median: 94, 91, 90)",
+            label: "Desktop Lighthouse Performance (3-run median: 94, 91, 90)",
             valueDisplay: "91 score",
             sharePct: 91,
             detail: "LCP 1.2s · CLS 0 · TBT 290ms (down from 340ms)",
@@ -442,7 +442,7 @@ export const projects: CaseStudy[] = [
       },
     ],
     result: {
-      heading: "Verified 81.4% layout reliability, 192 passing tests, and 91 Lighthouse performance",
+      heading: "Verified 81.4% layout reliability, 192 passing tests, and mobile Lighthouse up from 46 to 86",
       summary:
         "AppForge ships a hardened generative pipeline with measurable eval benchmarks, zero-dependency WebGL shaders, strict tenant database isolation, and verified UI polish across light and dark modes.",
       outcomes: [
@@ -460,8 +460,8 @@ export const projects: CaseStudy[] = [
         },
         {
           metric: "Frontend Performance",
-          before: "88 Lighthouse median + 340ms TBT + PolyForm shader dep",
-          after: "91 Lighthouse median + 290ms TBT + 1.00ms NativeMeshShader",
+          before: "88 desktop Lighthouse median + 340ms TBT + PolyForm shader dep",
+          after: "91 desktop Lighthouse median + 290ms TBT + 1.00ms NativeMeshShader",
           source: "context/progress-tracker.md",
         },
       ],
@@ -741,9 +741,9 @@ const normalizedKey = \`copilot_cache:\${normalizePromptForCache(prompt)}\`;`,
     tagline:
       "A horizontally scaled WebSocket sports broadcasting engine verified across 625,000 deliveries with Redis 7 Pub/Sub and stampede-coalesced replay.",
     category: "Distributed Systems & Real-Time",
-    year: "2026",
+    year: "2025",
     role: "Backend & Systems Engineer",
-    timeline: "Mar 2025 to Nov 2026",
+    timeline: "Mar 2025 to Apr 2025",
     stack: [
       "Node.js 24",
       "Express 5",
@@ -1255,13 +1255,13 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
     slug: "stream-mart",
     title: "StreamMart",
     hookPitch:
-      "I refactored an event-driven e-commerce backend with SKIP LOCKED outbox relays and idempotent eachBatch consumers, boosting throughput 7.76× to 375.75 checkouts/s at zero lag.",
+      "I refactored an event-driven e-commerce backend with SKIP LOCKED outbox relays and idempotent eachBatch consumers, raising completed checkouts 6.6× (48 → 320/s, local) at zero lag.",
     tagline:
       "An event-driven microservices backend using SKIP LOCKED transactional outbox relays, idempotent eachBatch consumers, and DLQ poison-pill isolation.",
     category: "Distributed Systems & Microservices",
     year: "2026",
     role: "Backend Systems Engineer",
-    timeline: "Aug 2026 to Nov 2026",
+    timeline: "Jan 2026 to Nov 2026",
     stack: [
       "Node.js",
       "Express 5",
@@ -1289,10 +1289,10 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
     },
     metrics: [
       {
-        value: "375.75/s",
-        label: "Completed checkouts (100 VUs)",
+        value: "320/s",
+        label: "Completed checkouts (100 VUs, local)",
         howMeasured:
-          "PHASE1-BENCHMARKS.md (fix_b, 3-run mean at 100 VUs, full drain to lag=0): up 7.76× from 48.42/s baseline_consumer.",
+          "README.md, final pipeline (eachBatch in the order, email and analytic services, batched relays): 3-run mean of 319.53/s at 100 VUs with all three services drained to lag 0, up 6.6× from 48.42/s baseline_consumer.",
       },
       {
         value: "0 msgs",
@@ -1401,8 +1401,8 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
         figureNumber: "Figure 2",
         title: "Full-Drain Consumer Optimization: Completed Checkouts/s & Lag @ 30s",
         caption:
-          "3-run mean across 20, 50, and 100 k6 VUs (1,000 distinct JWTs) drained completely to consumer lag = 0 on Ryzen 7 6800H / Docker WSL2.",
-        source: "PHASE1-BENCHMARKS.md · summary-experiment-{baseline_consumer,fix_a,fix_b}.json",
+          "3-run mean across 20, 50, and 100 k6 VUs (1,000 distinct JWTs) drained completely to consumer lag = 0 on Ryzen 7 6800H / Docker WSL2. The first three rows drain the order service alone; the final row drains order, email and analytic together (no 20-VU run).",
+        source: "PHASE1-BENCHMARKS.md · summary-experiment-{baseline_consumer,fix_a,fix_b}.json · README.md (final pipeline)",
         unit: "checkouts/s",
         seriesLabels: ["True Completed Checkouts/s (Mean across 3 full-drain runs)"],
         groups: [
@@ -1425,10 +1425,16 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
                     note: "7,912 lag @ 30s · 97.92s catch-up · p50 205.64ms",
                   },
                   {
-                    label: "fix_b (1 part, eachBatch 1-tx/batch)",
+                    label: "fix_b (1 part, eachBatch 1-tx/batch, order service alone)",
                     value: 375.75,
                     displayValue: "375.75 /s (+7.76×)",
-                    note: "0 lag @ 30s · 0.31s catch-up · p50 178.47ms",
+                    note: "0 order lag @ 30s · 0.31s catch-up · p50 178.47ms",
+                  },
+                  {
+                    label: "Final (eachBatch in all 3 services, batched relays)",
+                    value: 319.53,
+                    displayValue: "319.53 /s (+6.6×)",
+                    note: "0 lag @ 30s in order, email and analytic · 0.00s catch-up",
                     highlight: true,
                   },
                 ],
@@ -1449,10 +1455,16 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
                     note: "5,858 lag @ 30s · 63.70s catch-up · p50 111.33ms",
                   },
                   {
-                    label: "fix_b (1 part, eachBatch 1-tx/batch)",
+                    label: "fix_b (1 part, eachBatch 1-tx/batch, order service alone)",
                     value: 368.92,
                     displayValue: "368.92 /s (+6.56×)",
-                    note: "0 lag @ 30s · 0.27s catch-up · p50 74.00ms",
+                    note: "0 order lag @ 30s · 0.27s catch-up · p50 74.00ms",
+                  },
+                  {
+                    label: "Final (eachBatch in all 3 services, batched relays)",
+                    value: 264.53,
+                    displayValue: "264.53 /s (+4.7×)",
+                    note: "0 lag @ 30s in order, email and analytic · 0.00s catch-up",
                     highlight: true,
                   },
                 ],
@@ -1473,10 +1485,10 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
                     note: "2,142 lag @ 30s · 14.06s catch-up · p50 33.44ms",
                   },
                   {
-                    label: "fix_b (1 part, eachBatch 1-tx/batch)",
+                    label: "fix_b (1 part, eachBatch 1-tx/batch, order service alone)",
                     value: 251.17,
                     displayValue: "251.17 /s (+3.52×)",
-                    note: "0 lag @ 30s · 0.24s catch-up · p50 21.77ms",
+                    note: "0 order lag @ 30s · 0.24s catch-up · p50 21.77ms",
                     highlight: true,
                   },
                 ],
@@ -1504,7 +1516,7 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
             stage: "2. Batch Commit",
             component: "db.transaction() (1 per batch)",
             mechanism: "Bulk INSERT orders + processed_events + outbox_events",
-            guarantee: "375.75 checkouts/s on 1 partition (FIFO preserved)",
+            guarantee: "48 → 320 completed checkouts/s, per-user FIFO preserved",
             highlight: true,
           },
           {
@@ -1529,15 +1541,15 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
       },
     ],
     result: {
-      heading: "7.76× higher completed throughput, zero consumer lag, and 4/4 CI fault tests passing",
+      heading: "6.6× more completed checkouts, zero consumer lag, and 4/4 CI fault tests passing",
       summary:
         "Batching PostgreSQL writes inside idempotent Kafka consumers eliminated downstream lag across Order, Email, and Analytic services while surviving broker outages, mid-batch crashes, and poison payloads.",
       outcomes: [
         {
           metric: "100-VU Completed Checkouts",
           before: "48.42 /s · 7,420 lag @ 30s · 154.33s catch-up",
-          after: "375.75 /s (+7.76×) · 0 lag @ 30s · 0.31s catch-up",
-          source: "fix_b (PHASE1-BENCHMARKS.md)",
+          after: "319.53 /s (+6.6×) · 0 lag @ 30s in all 3 services",
+          source: "Final full-pipeline benchmark (README.md)",
         },
         {
           metric: "Email & Analytic Lag (100 VUs)",
@@ -1569,7 +1581,7 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
       after: {
         title: "SKIP LOCKED Relays, eachBatch & DLQ Isolation",
         points: [
-          "Single SQL tx per Kafka batch hits 375.75/s with 0 lag across 3 services",
+          "Single SQL tx per Kafka batch hits 320/s with 0 lag across 3 services",
           "Gateway HTTP keep-alive & 32+ char JWT_SECRET validation at boot",
           "Topic-scoped partial indexes + pruners keep outbox scans O(unpublished)",
           "1-by-1 fallback routes poison pills to .DLQ; /health stays 200 during outages",
@@ -1666,7 +1678,7 @@ if (batchFailed) {
   }
 }`,
           explanation:
-            "Preserves per-user FIFO order on 1 partition while reaching 375.75 completed checkouts/s and isolating poison messages.",
+            "Preserves per-user FIFO order on 1 partition while raising completed checkouts 6.6× (48 → 320/s) and isolating poison messages.",
         },
       },
       {
@@ -1686,14 +1698,14 @@ if (batchFailed) {
         },
       },
     ],
-    decisionsClaim: "Four architectural choices that delivered 7.76× throughput",
+    decisionsClaim: "Four architectural choices that delivered 6.6× throughput",
     decisionsText:
       "Every optimization was guided by empirical profiling and verified by full-drain k6 benchmarks.",
     decisions: [
       {
         chosenOver: "Chose 1-partition eachBatch (1 tx/batch) over 6-partition concurrent eachMessage",
         tradeoffSummary:
-          "375.75/s vs 87.88/s at 100 VUs while preserving strict per-user FIFO order, with batch fallback complexity.",
+          "375.75/s vs 87.88/s at 100 VUs (order service alone) while preserving strict per-user FIFO order, with batch fallback complexity.",
         optionsConsidered: [
           "1-partition sequential eachMessage (48.42/s)",
           "6 partitions + partitionsConsumedConcurrently=6 (87.88/s)",
@@ -1702,7 +1714,7 @@ if (batchFailed) {
         problemFaced:
           "Even with 6 concurrent partitions, per-message Postgres commits (22.10ms tx + WAL fsync) created write contention that capped throughput below 100/s.",
         fullReasoning:
-          "Collapsing dozens of per-message transactions into one SQL transaction per Kafka batch eliminated Postgres write contention, raising both consumer fulfillment (+7.76×) and accepted ingress (+32.9%).",
+          "Collapsing dozens of per-message transactions into one SQL transaction per Kafka batch eliminated Postgres write contention, raising both consumer fulfillment (+7.76× for the order service alone, 6.6× for the whole pipeline) and accepted ingress (+32.9%).",
       },
       {
         chosenOver: "Chose 1-by-1 offset fallback + DLQ over halting partition or dropping failed batches",
@@ -1787,7 +1799,7 @@ if (batchFailed) {
     nextStepsText:
       "Split `outbox_events` into isolated per-service database schemas for independent horizontal DB scaling and run isolated causal measurements on `RELAY_BUSY_PAUSE_MS`.",
     learningStatement:
-      "Empirical profiling before scaling partitions turned a 48/s database commit bottleneck into a 375.75/s zero-lag pipeline on a single partition.",
+      "Empirical profiling before scaling partitions turned a 48/s database commit bottleneck into a 320/s zero-lag pipeline.",
     tryItSteps: [
       "Clone the repository: git clone https://github.com/vpn-cli/streammart.git",
       "Boot the full KRaft Kafka + Postgres 16 + 5-service stack: npm run stack:up",

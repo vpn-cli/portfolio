@@ -133,7 +133,7 @@ export function ProblemSplitVisual({ before, after, slug, caption }: ProblemSpli
               {slug === "sockets"
                 ? "0 / 625k Lost"
                 : slug === "stream-mart"
-                ? "375.75 /s (+7.76×)"
+                ? "320 /s (+6.6×)"
                 : "81.4% Eval Pass"}
             </span>
           </div>
@@ -178,8 +178,8 @@ export function ProblemSplitVisual({ before, after, slug, caption }: ProblemSpli
               {slug === "sockets"
                 ? "0.0ms server event-loop lag"
                 : slug === "stream-mart"
-                ? "0.31s catch-up · 4/4 CI tests"
-                : "Zero eval() · Lighthouse 91"}
+                ? "0 lag in all 3 services · 4/4 CI tests"
+                : "Zero eval() · mobile Lighthouse 46 → 86"}
             </span>
           </p>
         </div>

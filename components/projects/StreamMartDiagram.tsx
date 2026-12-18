@@ -49,7 +49,7 @@ const FLOW_STEPS = [
     code: "1 SQL tx per batch",
     tech: "processed_events primary key, .DLQ",
     description:
-      "Order, Email and Analytic consume at 375.75/s with 0 lag, isolating poison pills to .DLQ.",
+      "Order, Email and Analytic consume at 320/s with 0 lag, isolating poison pills to .DLQ.",
   },
 ];
 
