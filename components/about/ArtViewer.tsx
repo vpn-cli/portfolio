@@ -3,15 +3,12 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Caveat } from "next/font/google";
 import { gsap } from "gsap";
 import type { Artwork } from "@/content/artworks";
 import { useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import { trackEvent } from "@/lib/analytics";
 import { MOTION, registerGSAPPlugins } from "@/lib/motion";
-
-// The note beside a picture is written by hand.
-const hand = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swap" });
+import { hand } from "@/components/surfaces/hand";
 
 export interface ViewerPiece {
   key: string;
