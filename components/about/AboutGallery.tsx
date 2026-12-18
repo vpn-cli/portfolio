@@ -29,7 +29,7 @@ const leadershipRoles: LeadershipRole[] = [
   },
   {
     role: "Web & Design Team",
-    org: "Chemical Engineering Association, IIT Kharagpur",
+    org: "Department association, IIT Kharagpur",
     period: "Aug 2023 to Apr 2024",
     scope: "Kept the department's media, symposium material and print assets up to date.",
   },

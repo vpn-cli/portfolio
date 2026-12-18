@@ -19,8 +19,7 @@ export function AboutIntro() {
           data-sr
           className="max-w-[46ch]! text-[clamp(1.3125rem,2.3vw,2.125rem)] leading-[1.2]! tracking-[-0.02em] text-[var(--text-primary)] lg:col-span-8"
         >
-          My degree is in chemical engineering. Most of what I build runs on Kafka, WebSockets and
-          Postgres.
+          Most of what I build runs on Kafka, WebSockets and Postgres.
         </p>
         <p data-sr className="max-w-[48ch]! text-[18px] leading-[1.6]! text-[var(--text-primary)] lg:col-span-4">
           I also do design work on the side. Recent projects include StreamMart, an e-commerce
