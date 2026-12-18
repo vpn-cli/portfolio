@@ -1,5 +1,5 @@
-// The mascot's name: Pin from Vipin, the K from Kaushik, and a Y she says she added herself.
-export const MASCOT = "Pinky";
+// The mascot's name. She never explains it.
+export const MASCOT = "Mochi";
 
 // What she says, page by page and section by section. She is fond of Vipin and a little sarcastic about it.
 // Every fact in here comes from the résumé, the project READMEs or the page itself; the jokes are hers.
@@ -66,9 +66,9 @@ const HOME: StoryChapter[] = [
     id: "hello",
     target: section("home-hero"),
     lines: [
-      { text: `Hi, I’m ${MASCOT}. Pin from Vipin, the K from Kaushik, and a Y because I wanted one.` },
+      { text: `Hi, I’m ${MASCOT}. I live in this corner and I tell the story. You’re welcome.` },
       {
-        text: "I narrate from this corner. Vipin studies chemical engineering, builds backends and once drew a frog wizard. Yes, really.",
+        text: "It’s about Vipin, who studies chemical engineering, builds backends and once drew a frog wizard. Yes, really.",
       },
     ],
   },
