@@ -197,6 +197,19 @@ html.dark .home-title-role[data-role="designer"] {
   margin: -0.04em -0.03em -0.16em;
 }
 
+/* The caret that types the developer's word. HomeHero shows it and moves it along. */
+.home-title-caret {
+  position: absolute;
+  top: 0.06em;
+  left: 0.075em;
+  width: 0.042em;
+  height: 0.79em;
+  border-radius: 0.014em;
+  background-color: var(--role-word);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* ━━━ Marks: drawn once the word has landed, gone as it leaves (RoleMark.tsx) ━━━ */
 .home-mark {
   --mark-at: 960ms;

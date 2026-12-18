@@ -1,34 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useContext, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import { Clay, COBALT, CORAL, CREAM, INK, MARIGOLD, progress, useAge } from "./kit";
+import { Clay, COBALT, CORAL, CREAM, INK, MARIGOLD, progress, TypedContext, useAge } from "./kit";
+import type { Typed } from "./roles";
 
 const WIDTH = 640;
 const HEIGHT = 460;
 const PINK = "#ff8f7a";
-const BLUE = "#8fb4ff";
-const YELLOW = "#ffd27a";
-const GREY = "#7d86a3";
 const WHITE = "#e9edf8";
 
-// The screen's story, in seconds: look up, write code, smile at the result.
-const CODE_FROM = 0.95;
-const CODE_TO = 3.5;
+// The screen's story, in seconds: look up, follow the headline as it is typed, smile at the result.
+const CODE_FROM = 0.8;
+const CODE_TO = 3.4;
 
-// Lines of code as coloured strokes: indent, then [width, colour] runs.
-const CODE: [number, [number, string][]][] = [
-  [0, [[74, PINK], [118, WHITE], [34, GREY], [92, BLUE]]],
-  [1, [[96, BLUE], [58, WHITE], [128, YELLOW]]],
-  [1, [[66, PINK], [146, WHITE]]],
-  [2, [[112, BLUE], [86, YELLOW], [40, GREY]]],
-  [2, [[152, WHITE], [62, PINK]]],
-  [1, [[48, GREY], [104, YELLOW]]],
-  [0, [[40, GREY]]],
-];
-const CODE_LENGTH = CODE.reduce((sum, [, runs]) => sum + runs.reduce((s, [w]) => s + w, 0), 0);
+// The headline says which letter was typed and when (TypedContext). Its key goes down for a moment,
+// and the keys count as still going for a little longer than that.
+const KEY_DOWN = 0.11;
+const STILL_TYPING = 0.3;
+const sinceKey = (typed: Typed) => (performance.now() - typed.at) / 1000;
+
+// The keyboard's three rows, so a letter can find its key.
+const LETTERS = "qwertyuiop" + "asdfghjkl;" + "zxcvbnm,./";
+
+// The typed line: a prompt, then one cell per letter, so it is set the same in any monospace font.
+const FONT = '700 80px ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace';
+const LINE = HEIGHT / 2;
+const TEXT_FROM = 96;
+const CELL = 48;
 
 function drawFace(ctx: CanvasRenderingContext2D, time: number) {
   const happy = time >= CODE_TO;
@@ -52,35 +53,35 @@ function drawFace(ctx: CanvasRenderingContext2D, time: number) {
   ctx.stroke();
 }
 
-function drawCode(ctx: CanvasRenderingContext2D, time: number) {
-  let remaining = progress(time, CODE_FROM + 0.1, CODE_TO - 0.3) * CODE_LENGTH;
-  let caret: [number, number] = [52, 62];
-  ctx.lineWidth = 22;
-  CODE.forEach(([indent, runs], row) => {
-    const y = 62 + row * 56;
-    let x = 52 + indent * 54;
-    for (const [width, color] of runs) {
-      if (remaining <= 0) return;
-      const drawn = Math.min(width, remaining);
-      remaining -= width;
-      ctx.strokeStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + Math.max(1, drawn - 22), y);
-      ctx.stroke();
-      caret = [x + drawn + 6, y];
-      x += width + 20;
-    }
-  });
+function drawTyped(ctx: CanvasRenderingContext2D, time: number, typed: Typed) {
+  ctx.strokeStyle = PINK;
+  ctx.lineWidth = 16;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(40, LINE - 28);
+  ctx.lineTo(68, LINE);
+  ctx.lineTo(40, LINE + 28);
+  ctx.stroke();
+
   ctx.fillStyle = WHITE;
-  ctx.fillRect(caret[0], caret[1] - 18, 13, 36);
+  ctx.font = FONT;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  [...typed.text].forEach((letter, index) => {
+    ctx.fillText(letter, TEXT_FROM + (index + 0.5) * CELL, LINE + 22);
+  });
+
+  // The caret holds still while the keys are going, and blinks while it waits.
+  if (sinceKey(typed) < STILL_TYPING || Math.floor((time - CODE_FROM) / 0.25) % 2 === 0) {
+    ctx.fillRect(TEXT_FROM + typed.text.length * CELL + 6, LINE - 40, 22, 72);
+  }
 }
 
-function drawScreen(ctx: CanvasRenderingContext2D, time: number) {
+function drawScreen(ctx: CanvasRenderingContext2D, time: number, typed: Typed) {
   ctx.fillStyle = "#151b2e";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.lineCap = "round";
-  if (time > CODE_FROM && time < CODE_TO) drawCode(ctx, time);
+  if (time > CODE_FROM && time < CODE_TO) drawTyped(ctx, time, typed);
   else drawFace(ctx, time);
 }
 
@@ -97,16 +98,16 @@ const KEYS = (() => {
   return keys;
 })();
 
-function Keyboard({ age }: { age: React.RefObject<number> }) {
+function Keyboard() {
+  const typed = useContext(TypedContext);
   const keys = useRef<(THREE.Mesh | null)[]>([]);
 
   useFrame(() => {
-    const t = age.current;
-    const typing = t > CODE_FROM && t < CODE_TO;
-    const pressed = (Math.floor(t * 13) * 17) % KEYS.length;
+    const { text } = typed.current;
+    const pressed = text && sinceKey(typed.current) < KEY_DOWN ? LETTERS.indexOf(text[text.length - 1]) : -1;
     keys.current.forEach((key, index) => {
       if (!key) return;
-      const height = typing && pressed === index ? 0.075 : 0.125;
+      const height = pressed === index ? 0.065 : 0.125;
       key.position.y += (height - key.position.y) * 0.5;
     });
   });
@@ -135,6 +136,7 @@ function Keyboard({ age }: { age: React.RefObject<number> }) {
 
 export function Computer({ active }: { active: boolean }) {
   const age = useAge(active);
+  const typed = useContext(TypedContext);
   const body = useRef<THREE.Group>(null);
 
   const screen = useMemo(() => {
@@ -151,11 +153,11 @@ export function Computer({ active }: { active: boolean }) {
   useFrame(() => {
     if (!active) return;
     const t = age.current;
-    drawScreen(screen.ctx, t);
+    drawScreen(screen.ctx, t, typed.current);
     screen.texture.needsUpdate = true;
     if (body.current) {
-      // A small rock while typing, and one hop when the code is done.
-      const typing = t > CODE_FROM && t < CODE_TO;
+      // A small rock while typing, and one hop when the word is done.
+      const typing = sinceKey(typed.current) < STILL_TYPING;
       body.current.position.y = 0.2 + Math.sin(progress(t, CODE_TO, CODE_TO + 0.5) * Math.PI) * 0.22;
       body.current.rotation.z = typing ? Math.sin(t * 26) * 0.008 : 0;
     }
@@ -190,7 +192,7 @@ export function Computer({ active }: { active: boolean }) {
           <Clay color="#ecd9b8" />
         </RoundedBox>
       </group>
-      <Keyboard age={age} />
+      <Keyboard />
     </group>
   );
 }

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { RoleId } from "./roles";
+import { TYPED_BY, type RoleId } from "./roles";
 
 // Each headline word is finished with a mark from its own craft: a pen under the name, a typed line
 // of code, a brush stroke, a selection box. One unit is a hundredth of an em and the word's baseline
@@ -7,13 +7,29 @@ import type { RoleId } from "./roles";
 const at = (delay: number, duration?: number) =>
   ({ "--d": `${delay}ms`, ...(duration ? { "--t": `${duration}ms` } : null) }) as CSSProperties;
 
-function Mark({ role, width, children }: { role: RoleId; width: number; children: ReactNode }) {
+// `startsAt` (seconds) is for a word that takes longer to land than the rest.
+function Mark({
+  role,
+  width,
+  startsAt,
+  children,
+}: {
+  role: RoleId;
+  width: number;
+  startsAt?: number;
+  children: ReactNode;
+}) {
   return (
     <svg
       className="home-mark"
       data-mark={role}
       viewBox={`0 0 ${width} 92`}
-      style={{ width: `${width / 100}em` }}
+      style={
+        {
+          width: `${width / 100}em`,
+          ...(startsAt ? { "--mark-at": `${Math.round(startsAt * 1000)}ms` } : null),
+        } as CSSProperties
+      }
       aria-hidden="true"
       focusable="false"
     >
@@ -39,7 +55,8 @@ function PenMark() {
   );
 }
 
-// The line of code on the computer's screen, typed out again under the word. It leaves a gap for the p.
+// A line of code typed out under the word, a token at a time. It leaves a gap for the p, and it
+// waits for the word above, which is typed a key at a time (HomeHero).
 const TOKENS = [
   { x: 2, width: 40, tone: "coral" },
   { x: 52, width: 90, tone: "role" },
@@ -50,7 +67,7 @@ const TOKENS = [
 
 function CodeMark() {
   return (
-    <Mark role="developer" width={442}>
+    <Mark role="developer" width={442} startsAt={TYPED_BY}>
       {TOKENS.map((token, index) => (
         <rect
           key={token.x}

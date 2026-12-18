@@ -15,7 +15,7 @@ import { ThemeToggle } from "@/components/feedback/ThemeToggle";
 import { registerGSAPPlugins } from "@/lib/motion";
 import { whenPageRevealed } from "@/lib/page-reveal";
 import { trackEvent } from "@/lib/analytics";
-import { ROLES, type RoleId } from "./roles/roles";
+import { KEYSTROKES, ROLES, TYPED_BY, type RoleId, type Typed } from "./roles/roles";
 import { RoleMark } from "./roles/RoleMark";
 
 gsap.registerPlugin(useGSAP, SplitText);
@@ -24,6 +24,36 @@ const RoleScene = dynamic(() => import("./roles/RoleScene"), { ssr: false });
 
 const MAIL_URL = `mailto:${siteConfig.email}?subject=Opportunity%20Inquiry`;
 
+// Types a word into the headline: each letter appears as its key goes down, and the caret moves on
+// past it. `typed` tells the 3D computer what has been typed, so its keys and screen keep up.
+function typeWord(letters: Element[], caret: HTMLElement, typed: Typed) {
+  const word = caret.parentElement!;
+  const moveCaret = (after?: Element) =>
+    gsap.set(caret, {
+      x: after ? after.getBoundingClientRect().right - word.getBoundingClientRect().left : 0,
+      autoAlpha: 1,
+    });
+
+  gsap.set(letters, { yPercent: 0, autoAlpha: 0 });
+  typed.text = "";
+  const timeline = gsap.timeline();
+  timeline.call(moveCaret, [], KEYSTROKES[0] - 0.4);
+  letters.forEach((letter, index) => {
+    timeline.call(
+      () => {
+        gsap.set(letter, { autoAlpha: 1 });
+        typed.text += letter.textContent;
+        typed.at = performance.now();
+        moveCaret(letter);
+      },
+      [],
+      KEYSTROKES[Math.min(index, KEYSTROKES.length - 1)]
+    );
+  });
+  timeline.set(caret, { autoAlpha: 0 }, TYPED_BY);
+  return timeline;
+}
+
 export function HomeHero() {
   const heroRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLSpanElement>(null);
@@ -31,6 +61,8 @@ export function HomeHero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const splits = useRef<SplitText[]>([]);
   const shownRole = useRef(0);
+  const typing = useRef<gsap.core.Timeline | null>(null);
+  const typed = useRef<Typed>({ text: "", at: 0 });
 
   const [role, setRole] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -76,6 +108,15 @@ export function HomeHero() {
     return () => observer.disconnect();
   }, []);
 
+  // Ends the typing where it is and puts the caret away. The caret is looked up each time, because
+  // undoing a split replaces the nodes inside the headline.
+  const stopTyping = () => {
+    typing.current?.kill();
+    typing.current = null;
+    const caret = titleRef.current?.querySelector(".home-title-caret");
+    if (caret) gsap.set(caret, { clearProps: "all" });
+  };
+
   useGSAP(
     () => {
       registerGSAPPlugins();
@@ -83,11 +124,13 @@ export function HomeHero() {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         // Each word clips its own letters, which rise in and leave upwards.
-        splits.current = gsap.utils
-          .toArray<HTMLElement>(".home-title-role", titleRef.current)
-          .map((line) =>
-            SplitText.create(line, { type: "words,chars", wordsClass: "home-title-word", ignore: ".home-mark" })
-          );
+        splits.current = gsap.utils.toArray<HTMLElement>(".home-title-role", titleRef.current).map((line) =>
+          SplitText.create(line, {
+            type: "words,chars",
+            wordsClass: "home-title-word",
+            ignore: ".home-mark, .home-title-caret",
+          })
+        );
         splits.current.forEach((split) => gsap.set(split.chars, { yPercent: 118 }));
         const stop = whenPageRevealed(() => {
           gsap.to(splits.current[shownRole.current].chars, {
@@ -108,6 +151,7 @@ export function HomeHero() {
 
         return () => {
           stop();
+          stopTyping();
           splits.current.forEach((split) => split.revert());
           splits.current = [];
         };
@@ -126,13 +170,19 @@ export function HomeHero() {
       const leaving = splits.current[previous];
       const entering = splits.current[role];
       if (previous === role || !leaving || !entering) return;
+      stopTyping();
       gsap.killTweensOf([...leaving.chars, ...entering.chars]);
       gsap.to(leaving.chars, { yPercent: -118, duration: 0.5, ease: "power3.in", stagger: 0.012 });
+
+      // A word with a caret is typed in a key at a time. Every other letter rises.
+      const caret = entering.elements[0]?.querySelector<HTMLElement>(".home-title-caret");
+      const typedIn = caret ? entering.chars.filter((char) => caret.parentElement!.contains(char)) : [];
       gsap.fromTo(
-        entering.chars,
+        entering.chars.filter((char) => !typedIn.includes(char)),
         { yPercent: 118 },
         { yPercent: 0, duration: 0.95, ease: "expo.out", stagger: 0.022, delay: 0.42 }
       );
+      if (caret && typedIn.length) typing.current = typeWord(typedIn, caret, typed.current);
     },
     { dependencies: [role], scope: heroRef }
   );
@@ -203,6 +253,7 @@ export function HomeHero() {
                       {/* In its own element: SplitText moves a mark that follows bare text into the
                           word that clips the letters, which would clip the mark as well. */}
                       <span>{`${item.lines[1]}.`}</span>
+                      {item.id === "developer" && <span className="home-title-caret" />}
                       <RoleMark role={item.id} />
                     </span>
                   </span>
@@ -265,7 +316,9 @@ export function HomeHero() {
             </TransitionLink>
           </div>
           <div ref={stageRef} className="home-stage" aria-hidden="true">
-            {revealed && <RoleScene role={ROLES[role].id} still={still} running={running} wordEnds={wordEnds} />}
+            {revealed && (
+              <RoleScene role={ROLES[role].id} still={still} running={running} wordEnds={wordEnds} typed={typed} />
+            )}
           </div>
         </figure>
       </div>

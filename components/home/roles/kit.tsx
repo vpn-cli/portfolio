@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import type { Typed } from "./roles";
 
 export const INK = "#23211f";
 export const CREAM = "#f8ead0";
@@ -12,6 +13,9 @@ export const COBALT = "#3f6fe0";
 
 // Reduced motion shows every prop in its finished pose.
 export const StillContext = createContext(false);
+
+// What the headline is typing, for the computer to follow.
+export const TypedContext = createContext<{ current: Typed }>({ current: { text: "", at: 0 } });
 
 // An age far past every timeline: the prop's finished pose.
 const FINISHED = 60;

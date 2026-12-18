@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
-import type { RoleId } from "./roles";
-import { Pop, StillContext } from "./kit";
+import type { RoleId, Typed } from "./roles";
+import { Pop, StillContext, TypedContext } from "./kit";
 import { MiniVipin } from "./MiniVipin";
 import { Computer } from "./Computer";
 import { Easel } from "./Easel";
@@ -95,11 +95,13 @@ export default function RoleScene({
   still,
   running,
   wordEnds,
+  typed,
 }: {
   role: RoleId;
   still: boolean;
   running: boolean;
   wordEnds: Partial<Record<RoleId, number>>;
+  typed: { current: Typed };
 }) {
   const [visible, setVisible] = useState(true);
 
@@ -146,15 +148,17 @@ export default function RoleScene({
       </directionalLight>
 
       <StillContext.Provider value={still}>
-        <Lean still={still}>
-          {PROPS.map(({ id, Prop, position, scale, reach }) => (
-            <Place key={id} position={position} scale={scale} reach={reach} wordEnd={wordEnds[id]}>
-              <Pop active={id === role}>
-                <Prop active={id === role} />
-              </Pop>
-            </Place>
-          ))}
-        </Lean>
+        <TypedContext.Provider value={typed}>
+          <Lean still={still}>
+            {PROPS.map(({ id, Prop, position, scale, reach }) => (
+              <Place key={id} position={position} scale={scale} reach={reach} wordEnd={wordEnds[id]}>
+                <Pop active={id === role}>
+                  <Prop active={id === role} />
+                </Pop>
+              </Place>
+            ))}
+          </Lean>
+        </TypedContext.Provider>
       </StillContext.Provider>
     </Canvas>
   );
