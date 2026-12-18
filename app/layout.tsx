@@ -21,7 +21,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: `${siteConfig.name} | ${siteConfig.role}`,
   description: siteConfig.summary,
-  metadataBase: new URL("https://vipin-kaushik.vercel.app"),
+  metadataBase: new URL(siteConfig.url),
   openGraph: {
     title: `${siteConfig.name} | ${siteConfig.role}`,
     description: siteConfig.summary,

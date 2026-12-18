@@ -18,9 +18,24 @@ export async function generateMetadata({
   const project = siteConfig.projects.find((p) => p.slug === slug);
   if (!project) return { title: "Project Not Found" };
 
+  const title = `${project.title} · ${siteConfig.name}`;
+  // The preview picture comes from opengraph-image.tsx beside this file.
   return {
-    title: `${project.title} · ${siteConfig.name}`,
+    title,
     description: project.tagline,
+    openGraph: {
+      title,
+      description: project.tagline,
+      url: `/work/${project.slug}`,
+      siteName: siteConfig.name,
+      locale: "en_US",
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: project.tagline,
+    },
   };
 }
 

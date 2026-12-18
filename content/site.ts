@@ -39,6 +39,8 @@ export const siteConfig = {
   // === PERSONAL IDENTITY ===
   name: "Vipin Kaushik",
   firstName: "Vipin",
+  // Where the site is deployed: metadataBase, the sitemap and links people share use it.
+  url: "https://vipin-kaushik.vercel.app",
   role: "Full-Stack Developer & Backend Systems Engineer",
   city: "New Delhi",
   country: "India",
