@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
 import arcjet, { shield } from "@arcjet/next";
 import { getDb, patsDailyRegion } from "@/lib/db";
 import { desc } from "drizzle-orm";
+import { isValidAdminKey } from "@/lib/request-guard";
 import { getFallbackDailyRegions } from "@/lib/db/fallback-pats";
 
 export const dynamic = "force-dynamic";
@@ -13,27 +13,6 @@ const aj = process.env.ARCJET_KEY
       rules: [shield({ mode: "LIVE" })],
     })
   : null;
-
-/**
- * Validates the x-admin-key header in constant time using crypto.timingSafeEqual.
- */
-function isValidAdminKey(providedKey: string | null): boolean {
-  const adminKey = process.env.ADMIN_KEY;
-  if (!adminKey || !providedKey) {
-    return false;
-  }
-
-  const providedBuffer = Buffer.from(providedKey);
-  const adminBuffer = Buffer.from(adminKey);
-
-  if (providedBuffer.length !== adminBuffer.length) {
-    // Constant-time dummy comparison to prevent timing leak on length
-    crypto.timingSafeEqual(adminBuffer, adminBuffer);
-    return false;
-  }
-
-  return crypto.timingSafeEqual(providedBuffer, adminBuffer);
-}
 
 export async function GET(req: NextRequest) {
   // Apply Arcjet shield rule

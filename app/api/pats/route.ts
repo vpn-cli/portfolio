@@ -3,6 +3,7 @@ import arcjet, { shield, detectBot, tokenBucket } from "@arcjet/next";
 import { getDb, patsTotal, patsDailyRegion } from "@/lib/db";
 import { sql, eq } from "drizzle-orm";
 import { z } from "zod";
+import { isAllowedOrigin, isKnownBotUserAgent } from "@/lib/request-guard";
 import {
   getFallbackTotal,
   incrementFallbackTotal,
@@ -101,104 +102,6 @@ function checkLocalRateLimit(ip: string, count: number): { allowed: boolean; ret
   state.tokens -= count;
   state.dailyPats += count;
   return { allowed: true };
-}
-
-function isKnownBotUserAgent(ua: string | null): boolean {
-  if (!ua) return false;
-  const lower = ua.toLowerCase();
-  return (
-    lower.includes("curl") ||
-    lower.includes("wget") ||
-    lower.includes("python-requests") ||
-    lower.includes("bot") ||
-    lower.includes("spider") ||
-    lower.includes("crawler")
-  );
-}
-
-function isAllowedOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) {
-    // Browsers send Origin on POST/keepalive fetch; reject missing or non-origin requests
-    return false;
-  }
-
-  try {
-    const parsed = new URL(origin);
-    const hostname = parsed.hostname.toLowerCase();
-
-    // localhost / 127.0.0.1 / .local only when NODE_ENV !== "production" (or when ALLOW_LOCAL_ORIGIN is explicitly set)
-    const isLocal =
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname.endsWith(".local");
-
-    if (isLocal) {
-      if (process.env.ALLOW_LOCAL_ORIGIN === "true") {
-        return true;
-      }
-      return process.env.NODE_ENV !== "production";
-    }
-
-    // Allow production domains: vipin-kaushik.vercel.app, vipinkaushik.dev, www.vipinkaushik.dev
-    if (
-      hostname === "vipin-kaushik.vercel.app" ||
-      hostname === "vipinkaushik.dev" ||
-      hostname === "www.vipinkaushik.dev"
-    ) {
-      return true;
-    }
-
-    // Same-host match: allow requests where origin hostname matches request Host header
-    // Checked before .vercel.app so the site works when visited on its own production .vercel.app alias
-    const host = req.headers.get("host")?.toLowerCase();
-    if (host) {
-      const cleanHost = host.split(":")[0];
-      if (hostname === cleanHost) {
-        return true;
-      }
-    }
-
-    // For Vercel deployments, allow only this project's own deployments:
-    // the hostname must equal process.env.VERCEL_PROJECT_PRODUCTION_URL,
-    // process.env.VERCEL_URL, or process.env.VERCEL_BRANCH_URL (when set).
-    // Remove the blanket *.vercel.app rule.
-    const cleanEnvUrl = (val?: string) => {
-      if (!val) return null;
-      try {
-        return val.replace(/^https?:\/\//, "").split("/")[0].split(":")[0].toLowerCase();
-      } catch {
-        return null;
-      }
-    };
-
-    const vercelProductionUrl = cleanEnvUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL);
-    if (vercelProductionUrl && hostname === vercelProductionUrl) {
-      return true;
-    }
-
-    const vercelUrl = cleanEnvUrl(process.env.VERCEL_URL);
-    if (vercelUrl && hostname === vercelUrl) {
-      return true;
-    }
-
-    const vercelBranchUrl = cleanEnvUrl(process.env.VERCEL_BRANCH_URL);
-    if (vercelBranchUrl && hostname === vercelBranchUrl) {
-      return true;
-    }
-
-    if (hostname.endsWith(".vercel.app")) {
-      return Boolean(
-        (vercelProductionUrl && hostname === vercelProductionUrl) ||
-        (vercelUrl && hostname === vercelUrl) ||
-        (vercelBranchUrl && hostname === vercelBranchUrl)
-      );
-    }
-  } catch {
-    return false;
-  }
-
-  return false;
 }
 
 export async function GET() {
