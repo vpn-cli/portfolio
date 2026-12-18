@@ -1,4 +1,5 @@
-// Server only: reads what the owner of this site is playing on Spotify.
+// Server only: talks to Spotify as the owner of this site. Reads what they are playing here;
+// lib/spotify-tracks.ts searches tracks with the same token.
 // Needs SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET and SPOTIFY_REFRESH_TOKEN (npm run spotify:connect).
 
 export interface Track {
@@ -16,7 +17,8 @@ export type NowPlaying =
   | { status: "playing"; track: Track; progressMs: number; fetchedAt: number }
   | { status: "recent"; track: Track; playedAt: string };
 
-interface SpotifyTrack {
+export interface SpotifyTrack {
+  id?: string;
   name: string;
   duration_ms: number;
   external_urls?: { spotify?: string };
@@ -29,8 +31,16 @@ const CACHE_MS = 15_000;
 let accessToken: { value: string; expiresAt: number } | null = null;
 let cached: { value: NowPlaying; at: number } | null = null;
 
-async function getAccessToken(): Promise<string> {
-  if (accessToken && Date.now() < accessToken.expiresAt) return accessToken.value;
+export const isSpotifyConfigured = () =>
+  Boolean(
+    process.env.SPOTIFY_CLIENT_ID &&
+      process.env.SPOTIFY_CLIENT_SECRET &&
+      process.env.SPOTIFY_REFRESH_TOKEN
+  );
+
+/** Pass fresh after a 401: Spotify can end a token before the time it gave. */
+export async function getAccessToken(fresh = false): Promise<string> {
+  if (!fresh && accessToken && Date.now() < accessToken.expiresAt) return accessToken.value;
 
   const basic = Buffer.from(
     `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`
@@ -57,7 +67,7 @@ async function getAccessToken(): Promise<string> {
   return accessToken.value;
 }
 
-function toTrack(item: SpotifyTrack): Track {
+export function toTrack(item: SpotifyTrack): Track {
   // Images come largest first; about 300px is enough for the card.
   const images = item.album?.images ?? [];
   const artwork = images.find((image) => (image.width ?? 0) <= 320) ?? images[0];
@@ -111,13 +121,7 @@ async function read(): Promise<NowPlaying> {
 }
 
 export async function getNowPlaying(): Promise<NowPlaying> {
-  if (
-    !process.env.SPOTIFY_CLIENT_ID ||
-    !process.env.SPOTIFY_CLIENT_SECRET ||
-    !process.env.SPOTIFY_REFRESH_TOKEN
-  ) {
-    return { status: "unconfigured" };
-  }
+  if (!isSpotifyConfigured()) return { status: "unconfigured" };
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.value;
 
   let value: NowPlaying;
