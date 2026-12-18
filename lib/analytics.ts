@@ -78,6 +78,12 @@ export interface AnalyticsEvents {
   artwork_view: {
     artwork: string;
   };
+  typing_test_done: {
+    seconds: number;
+    wpm: number;
+    accuracy: number;
+    beat: boolean;
+  };
 }
 
 interface QueuedEvent {
