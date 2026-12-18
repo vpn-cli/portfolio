@@ -101,6 +101,11 @@ const ABOUT: StoryChapter[] = [
     lines: [{ text: "My favourite chapter. No servers, only pencils and pixels." }],
   },
   {
+    id: "songs",
+    target: section("about-songs"),
+    lines: [{ text: "Your turn to add something. Pick a face and leave a song. I’d pick the robot." }],
+  },
+  {
     id: "today",
     target: section("contact"),
     lines: [{ text: "And that brings us to today. The next chapter might have you in it." }],

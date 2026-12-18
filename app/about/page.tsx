@@ -5,6 +5,7 @@ import { AboutWorkbench } from "@/components/about/AboutWorkbench";
 import { AboutExperience } from "@/components/about/AboutExperience";
 import { AboutPrinciples } from "@/components/about/AboutPrinciples";
 import { AboutGallery } from "@/components/about/AboutGallery";
+import { AboutSongs } from "@/components/about/AboutSongs";
 import { ArtViewerProvider } from "@/components/about/ArtViewer";
 import { ContactPanel } from "@/components/contact/ContactPanel";
 import "@/components/surfaces/paper.css";
@@ -23,6 +24,7 @@ export default function AboutPage() {
           <AboutExperience />
           <AboutPrinciples />
           <AboutGallery />
+          <AboutSongs />
         </div>
       </ArtViewerProvider>
 

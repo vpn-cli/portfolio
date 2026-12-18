@@ -313,6 +313,11 @@
   transform: translate(2px, -2px);
 }
 
+/* A link that jumps down the page nudges its arrow down. */
+.about-link[href^="#"]:hover svg {
+  transform: translateY(3px);
+}
+
 /* Large CTA sizing shared by the hero and contact buttons */
 html .about-cta {
   min-height: 54px;

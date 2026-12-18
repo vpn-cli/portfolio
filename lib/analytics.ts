@@ -52,6 +52,10 @@ export interface AnalyticsEvents {
   theme_toggle: {
     to: "light" | "dark";
   };
+  song_rec_posted: {
+    with_song: boolean;
+    with_note: boolean;
+  };
   byte_viewed: Record<string, never>;
   byte_scene_loaded: {
     load_ms: number;

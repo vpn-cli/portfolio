@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Moon, Sun } from "lucide-react";
+import { ArrowDown, BookOpen, Moon, Sun } from "lucide-react";
 import { NowPlaying } from "@/components/music/NowPlaying";
 import { useIndiaTime } from "@/components/contact/useIndiaTime";
 
@@ -53,6 +53,11 @@ export function AboutNow() {
           </div>
         </article>
       </div>
+
+      <a className="about-link mt-6" href="#songs" data-sr>
+        Tell me what to play next
+        <ArrowDown aria-hidden="true" size={17} />
+      </a>
     </section>
   );
 }

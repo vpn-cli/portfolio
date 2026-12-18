@@ -1,0 +1,572 @@
+/* Songs from visitors: a form on a paper tile, and the list beside it. Surfaces are told apart
+   by a step in tone; the only lines are focus rings. */
+.recs {
+  display: grid;
+  gap: 48px;
+  margin-top: 40px;
+}
+
+@media (min-width: 1024px) {
+  .recs {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 64px;
+  }
+}
+
+/* The form stays beside the list while it scrolls, when the screen is tall enough to hold it. */
+@media (min-width: 1024px) and (min-height: 900px) {
+  .rec-form {
+    position: sticky;
+    top: 32px;
+  }
+}
+
+.rec-form {
+  display: grid;
+  gap: 22px;
+  padding: 24px;
+  border-radius: 30px;
+  background-color: var(--surface-tile);
+}
+
+@media (min-width: 640px) {
+  .rec-form {
+    padding: 30px;
+  }
+}
+
+.rec-heading {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.rec-field {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A fieldset's gap doesn't reach its legend, so the legend makes its own room. */
+legend.rec-label {
+  margin-bottom: 12px;
+}
+
+.rec-label {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.rec-optional {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.rec-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+}
+
+.rec-input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+
+textarea.rec-input {
+  display: block;
+  min-height: 104px;
+  resize: vertical;
+}
+
+.rec-fine {
+  max-width: none;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* ━━━ Faces ━━━ */
+.rec-avatar {
+  display: block;
+  border-radius: 9999px;
+}
+
+.rec-face-sm {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.rec-faces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 420px) {
+  .rec-faces {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.rec-face {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.rec-face input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rec-face .rec-avatar {
+  width: 100%;
+  height: 100%;
+  transform: scale(0.88);
+  transition: transform var(--fb-spring-snappy, 300ms var(--m-ease-out));
+}
+
+.rec-face:hover .rec-avatar {
+  transform: scale(0.95);
+}
+
+.rec-face:has(input:checked) {
+  outline: 2.5px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.rec-face:has(input:checked) .rec-avatar {
+  transform: scale(1);
+}
+
+/* The radio itself is invisible, so the ring around its face says where the keyboard is. */
+.rec-face:has(input:focus-visible) {
+  outline: 2.5px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px color-mix(in oklch, var(--text-primary) 16%, transparent);
+}
+
+/* ━━━ Who is posting, once a profile is saved ━━━ */
+.rec-me,
+.rec-picked {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 18px;
+  background-color: var(--bg-canvas);
+}
+
+.rec-me-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  gap: 1px;
+  line-height: 1.3;
+}
+
+html .rec-small-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 14px;
+}
+
+/* ━━━ A song: its cover, title and artist ━━━ */
+.rec-cover {
+  display: block;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+  background-color: var(--surface-tile-elevated);
+}
+
+.rec-track-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  gap: 3px;
+  line-height: 1.25;
+}
+
+.rec-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.rec-artists,
+.rec-option-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-artists {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.rec-option-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* ━━━ Search results ━━━ */
+.rec-results {
+  padding: 6px;
+  border-radius: 18px;
+  background-color: var(--bg-canvas);
+}
+
+.rec-results ul {
+  display: grid;
+  gap: 2px;
+  max-height: 348px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rec-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 7px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.rec-option .rec-cover {
+  border-radius: 4px;
+}
+
+.rec-option[aria-selected="true"] {
+  background-color: var(--surface-tile);
+}
+
+.rec-results-note {
+  max-width: none;
+  padding: 12px 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.rec-by-spotify {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rec-by-spotify svg {
+  width: 15px;
+  height: 15px;
+}
+
+.rec-setup {
+  max-width: none;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.45;
+  background-color: var(--bg-canvas);
+}
+
+/* ━━━ Sending ━━━ */
+.rec-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.rec-send .rec-fine {
+  flex: 1;
+  min-width: 180px;
+}
+
+.rec-send button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.rec-error {
+  max-width: none;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--warm-signal);
+}
+
+.rec-error:empty {
+  display: none;
+}
+
+/* ━━━ The list ━━━ */
+.rec-wall {
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  .rec-wall {
+    padding-top: 30px;
+  }
+}
+
+.rec-list {
+  display: grid;
+  gap: 34px;
+  margin-top: 26px;
+}
+
+.rec {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.rec-body {
+  display: block;
+  min-width: 0;
+}
+
+.rec-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  max-width: none;
+  line-height: 1.35;
+}
+
+.rec-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.rec-tag {
+  font-size: 15px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.rec-track {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 520px;
+  margin-top: 12px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 18px;
+  background-color: var(--surface-tile);
+  transition: background-color var(--m-t-ui) var(--m-ease-out);
+}
+
+.rec-track:hover {
+  background-color: var(--surface-tile-hover);
+}
+
+/* The record slides out of its sleeve when the song is pointed at. */
+.rec-sleeve {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+.rec-sleeve .rec-cover {
+  position: relative;
+}
+
+.rec-disc {
+  position: absolute;
+  inset: 2px;
+  width: 52px;
+  height: 52px;
+  transition: transform 420ms var(--m-ease-out);
+}
+
+.rec-disc circle {
+  fill: oklch(0.2 0.012 70);
+}
+
+.rec-disc circle:nth-child(2) {
+  fill: var(--warm-signal);
+}
+
+.rec-disc circle:nth-child(3) {
+  fill: var(--paper);
+}
+
+.rec-track:hover .rec-disc,
+.rec-track:focus-visible .rec-disc {
+  transform: translateX(15px) rotate(90deg);
+}
+
+.rec-spotify {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.rec-note {
+  max-width: 58ch;
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.rec-when {
+  max-width: none;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.rec[data-new] {
+  animation: rec-in 560ms var(--m-ease-out) backwards;
+}
+
+@keyframes rec-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+html .rec-more {
+  margin-top: 34px;
+}
+
+/* ━━━ Empty, loading and failed ━━━ */
+.rec-empty {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  margin-top: 26px;
+  padding: 34px 30px;
+  border-radius: 30px;
+  background-color: var(--surface-tile);
+}
+
+.rec-empty-art {
+  width: 120px;
+  height: 84px;
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  rotate: -4deg;
+}
+
+.rec-empty-art path:first-child {
+  fill: var(--paper-deep);
+}
+
+.rec-empty-art circle {
+  fill: var(--surface-tile);
+}
+
+.rec-empty-hand {
+  font-family: var(--font-hand), "Segoe Print", "Bradley Hand", cursive;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.rec-empty-text {
+  font-size: 17px;
+}
+
+.rec-skel {
+  display: block;
+  border-radius: 12px;
+  background-color: var(--surface-tile);
+  animation: rec-wait 1.4s var(--m-ease-in-out) infinite alternate;
+}
+
+.rec-skel-face {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+}
+
+.rec-skel-line {
+  width: min(180px, 60%);
+  height: 18px;
+  margin-top: 4px;
+}
+
+.rec-skel-block {
+  width: min(520px, 100%);
+  height: 76px;
+  margin-top: 12px;
+  border-radius: 18px;
+}
+
+@keyframes rec-wait {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* The jump from the "Right now" section lands with room above the heading. */
+#songs {
+  scroll-margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-face .rec-avatar,
+  .rec-track,
+  .rec-disc {
+    transition: none;
+  }
+
+  .rec[data-new],
+  .rec-skel {
+    animation: none;
+  }
+
+  .rec-track:hover .rec-disc,
+  .rec-track:focus-visible .rec-disc {
+    transform: translateX(15px);
+  }
+}
