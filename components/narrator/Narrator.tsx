@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
 import { ArrowDown, ArrowRight, Volume2, VolumeX, X } from "lucide-react";
-import { ASKS, MASCOT, PAT_REPLIES, REPLIES, storyFor } from "@/content/story";
+import { ASKS, MASCOT, PAT_REPLIES, REPLIES, TYPING_REACTIONS, storyFor } from "@/content/story";
+import { TYPING_RESULT_EVENT, tierOf, type ResultTier, type TypingResultDetail } from "@/components/typing/best";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { LENIS_EXPO_EASING, useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import type { MascotReaction } from "@/components/three/MascotScene";
@@ -60,6 +61,7 @@ export function Narrator() {
   const patTurn = useRef(0);
   const askTurn = useRef(0);
   const asksHere = useRef(0);
+  const reactionTurns = useRef<Partial<Record<ResultTier, number>>>({});
 
   const keyOf = useCallback((index: number) => `${pathname}#${chapters[index].id}`, [pathname, chapters]);
 
@@ -202,6 +204,24 @@ export function Narrator() {
     wait(asksHere.current === 0 ? FIRST_ASK_MS : NEXT_ASK_MS);
     return () => clearTimeout(timer);
   }, [present, quiet, said, chapters.length, touch]);
+
+  // When a typing test on the page ends, she has a word about the result. It takes the place of
+  // whatever she was saying, and the story line it replaced doesn't come back after it.
+  useEffect(() => {
+    if (!present || !chapters.length) return;
+    const onResult = (event: Event) => {
+      if (quietRef.current) return;
+      const tier = tierOf((event as CustomEvent<TypingResultDetail>).detail.wpm);
+      const turn = reactionTurns.current[tier] ?? 0;
+      reactionTurns.current[tier] = turn + 1;
+      const reaction = TYPING_REACTIONS[tier][turn % TYPING_REACTIONS[tier].length];
+      const text = (touch ? reaction.touch : undefined) ?? reaction.text;
+      setAside({ text, voice: text, blush: reaction.blush, linger: 2600, resume: false });
+      setOpen(true);
+    };
+    window.addEventListener(TYPING_RESULT_EVENT, onResult);
+    return () => window.removeEventListener(TYPING_RESULT_EVENT, onResult);
+  }, [present, chapters.length, touch]);
 
   const nextTarget = () => {
     if (!at) return null;

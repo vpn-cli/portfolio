@@ -13,7 +13,7 @@ import {
   type Duration,
   type TypingRun,
 } from "@/lib/typing-shared";
-import { VIPIN_BEST_WPM } from "./best";
+import { TYPING_RESULT_EVENT, VIPIN_BEST_WPM, tierOf, type ResultTier, type TypingResultDetail } from "./best";
 import { Board } from "./Board";
 import { copyText, shareText } from "./share";
 import { WORDS } from "./words";
@@ -102,14 +102,13 @@ const Word = memo(function Word({
   );
 });
 
-function verdict(wpm: number) {
-  if (wpm > VIPIN_BEST_WPM) return "You beat me. I’m fine. Really.";
-  if (wpm === VIPIN_BEST_WPM) return "A tie. Awkward.";
-  const gap = VIPIN_BEST_WPM - wpm;
-  if (gap <= 20) return "So close. Go again.";
-  if (gap <= 60) return "Not bad at all. Again?";
-  return "Warm up your fingers. Again?";
-}
+const VERDICTS: Record<ResultTier, string> = {
+  beat: "You beat me. I’m fine. Really.",
+  tie: "A tie. Awkward.",
+  close: "So close. Go again.",
+  near: "Not bad at all. Again?",
+  far: "Warm up your fingers. Again?",
+};
 
 // A 15 or 30 second typing test against Vipin's best speed. The whole card is drawn here, on a
 // field of its own colour, so it looks the same in the light and the dark theme. `startWith` picks
@@ -178,6 +177,7 @@ export function TypingTest({ titleId, startWith }: { titleId: string; startWith?
     setResult({ wpm, accuracy, duration: length, best: Math.max(before, wpm), newBest: before > 0 && wpm > before, run });
     setPhase("done");
     trackEvent("typing_test_done", { seconds: length, wpm, accuracy, beat: wpm > VIPIN_BEST_WPM });
+    window.dispatchEvent(new CustomEvent<TypingResultDetail>(TYPING_RESULT_EVENT, { detail: { wpm } }));
   }, []);
 
   const start = useCallback(() => {
@@ -483,7 +483,7 @@ function Results({
           Share
         </button>
         <p className="tt-verdict" aria-hidden="true">
-          {verdict(result.wpm)}
+          {VERDICTS[tierOf(result.wpm)]}
           {result.newBest && <span> A new best for you.</span>}
         </p>
       </div>

@@ -49,6 +49,31 @@ export const ASKS: StoryLine[] = [
   { text: "A pat would be nice. No reason.", blush: true },
 ];
 
+// What she says when a typing test on the page ends, by how the result stands against Vipin's best
+// (tierOf in components/typing/best.ts), in turn. No numbers, so one clip fits every score.
+export const TYPING_REACTIONS: Record<"beat" | "tie" | "close" | "near" | "far", StoryLine[]> = {
+  beat: [
+    { text: "Look at you, faster than Vipin. I’m impressed, and a tiny bit offended on Vipin’s behalf." },
+    { text: "You beat Vipin. Get your name on the board before a rematch is demanded." },
+  ],
+  tie: [
+    { text: "Dead even with Vipin. I refuse to pick a side. Out loud." },
+    { text: "Exactly Vipin’s best. Go again and settle it." },
+  ],
+  close: [
+    { text: "Ooh, close. If I were Vipin, I’d start stretching." },
+    { text: "Nearly. One more go and Vipin starts sweating." },
+  ],
+  near: [
+    { text: "Respectable. Vipin isn’t worried yet. Yet." },
+    { text: "Getting there. A few more goes and Vipin should start worrying." },
+  ],
+  far: [
+    { text: "A warm-up. Everyone gets one. I won’t tell Vipin." },
+    { text: "Shake out your hands and go again. I didn’t see that one." },
+  ],
+};
+
 // The file name of a line's voice clip under public/voice. The site and scripts/story-voice/generate.mjs
 // both use it, so a line whose words change simply has no clip until the voice is made again.
 export function clipId(text: string): string {
@@ -278,6 +303,7 @@ export function everyLine(): string[] {
     for (const chapter of storyFor(page)) chapter.lines.forEach(add);
   }
   ASKS.forEach(add);
+  for (const reactions of Object.values(TYPING_REACTIONS)) reactions.forEach(add);
   for (const reply of [...Object.values(REPLIES), ...PAT_REPLIES]) lines.add(reply);
   return [...lines];
 }

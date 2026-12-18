@@ -6,12 +6,18 @@ sarcastic about it, blushes when patted or when she admits she is biased, and no
 ## Where things are
 
 - `content/story.ts` holds everything she can say: the chapters of each page, the replies to being
-  waved at, spun or having her name typed (`REPLIES`), what she says after a pat (`PAT_REPLIES`) and
-  her requests for a pat (`ASKS`). A line with `blush: true` makes her blush while she says it.
+  waved at, spun or having her name typed (`REPLIES`), what she says after a pat (`PAT_REPLIES`),
+  her requests for a pat (`ASKS`) and her word on a finished typing test (`TYPING_REACTIONS`). A line
+  with `blush: true` makes her blush while she says it.
   The facts in the lines come from the résumé and the project READMEs; only the jokes are hers.
 - `components/narrator/Narrator.tsx` decides what she says and when. With the bubble closed she asks
   for a pat after 40 seconds, then every 90, at most three times a page, never in a hidden tab and
   never after the visitor has stopped the story.
+- When the typing test ends, `TypingTest` sends a `typing:result` event on `window`. She answers with
+  a line for how the result stands against Vipin's best (`tierOf` in `components/typing/best.ts`,
+  the same bands as the result card's verdict), taking turns within each band. The lines have no
+  numbers, so one clip fits every score. She stays silent on pages without a story and once the
+  visitor has stopped it.
 - `components/three/MascotScene.tsx` draws the blush: the cheeks grow and deepen for a few seconds.
 
 ## Voice
