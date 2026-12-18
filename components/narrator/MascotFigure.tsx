@@ -39,7 +39,7 @@ function hasWebGL() {
 }
 
 // The mascot in 3D, or as a drawing where WebGL is missing or the scene fails.
-export function MascotFigure(props: Pick<MascotSceneProps, "talking" | "wave" | "onReact">) {
+export function MascotFigure(props: Pick<MascotSceneProps, "talking" | "wave" | "blush" | "onReact">) {
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const startedAt = useRef(0);
 

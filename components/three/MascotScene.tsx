@@ -86,6 +86,7 @@ function MascotCharacter({
   isYawning,
   isStretching,
   isTalking,
+  isBlushing,
   hearts,
   sleepZs,
   patSpinTrigger,
@@ -109,6 +110,7 @@ function MascotCharacter({
   isYawning: boolean;
   isStretching: boolean;
   isTalking: boolean;
+  isBlushing: boolean;
   hearts: HeartParticle[];
   sleepZs: SleepZParticle[];
   patSpinTrigger: number;
@@ -147,6 +149,7 @@ function MascotCharacter({
     armAngleR: 0,
     dancePhase: 0,
     spinRotY: 0,
+    blush: 0,
   });
 
   const lastDragPos = useRef({ dx: 0, dy: 0 });
@@ -170,7 +173,8 @@ function MascotCharacter({
       gaze: { x: number; y: number },
       blinkScale: number,
       time: number,
-      speaking = false
+      speaking = false,
+      blush = 0
     ) => {
       const canvas = faceCanvasRef.current;
       if (!canvas) return;
@@ -199,14 +203,33 @@ function MascotCharacter({
 
       // Draw Cheek Blush (soft warm glowing ellipses)
       if (expression !== "dizzy") {
-        ctx.fillStyle = blushColor;
-        ctx.beginPath();
-        ctx.ellipse(126 + gx * 0.4, 148 + gy * 0.4, 22, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // Blushing: the cheeks grow and deepen, and three small strokes appear on each
+        for (const cheekX of [126 + gx * 0.4, 386 + gx * 0.4]) {
+          const cheekY = 148 + gy * 0.4;
+          ctx.fillStyle = blushColor;
+          ctx.beginPath();
+          ctx.ellipse(cheekX, cheekY, 22 + 10 * blush, 11 + 6 * blush, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-        ctx.beginPath();
-        ctx.ellipse(386 + gx * 0.4, 148 + gy * 0.4, 22, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
+          if (blush > 0.02) {
+            ctx.globalAlpha = blush;
+            ctx.fillStyle = "rgba(251, 113, 133, 0.6)";
+            ctx.beginPath();
+            ctx.ellipse(cheekX, cheekY, 26 + 4 * blush, 13 + 3 * blush, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(255, 228, 233, 0.92)";
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = "round";
+            for (const offset of [-12, 0, 12]) {
+              ctx.beginPath();
+              ctx.moveTo(cheekX + offset - 3, cheekY + 6);
+              ctx.lineTo(cheekX + offset + 3, cheekY - 6);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+          }
+        }
       }
 
       // Draw Eyes according to expression
@@ -411,6 +434,15 @@ function MascotCharacter({
       }
     } else {
       p.blinkScale = 1;
+    }
+
+    // Blush: comes on quickly, fades slowly
+    const blushTarget = isBlushing ? 1 : 0;
+    if (Math.abs(blushTarget - p.blush) > 0.004) {
+      p.blush += (blushTarget - p.blush) * Math.min(1, dt * (isBlushing ? 9 : 3.2));
+      isMoving = true;
+    } else {
+      p.blush = blushTarget;
     }
 
     // 3. Movement Physics (Squash & Stretch, Floating Bob, Rotations)
@@ -631,7 +663,7 @@ function MascotCharacter({
     else if (glanceTarget || isHovered) expression = "curious";
 
     // Redraw face canvas
-    drawFace(expression, { x: p.gazeX, y: p.gazeY }, p.blinkScale, time, isTalking && !reducedMotion);
+    drawFace(expression, { x: p.gazeX, y: p.gazeY }, p.blinkScale, time, isTalking && !reducedMotion, p.blush);
 
     if (
       isMoving ||
@@ -644,12 +676,18 @@ function MascotCharacter({
       isWaving ||
       isDancing ||
       isSleeping ||
+      isBlushing ||
       hearts.length > 0 ||
       sleepZs.length > 0
     ) {
       invalidate();
     }
   });
+
+  // The scene only draws when asked to, so ask when a blush starts
+  useEffect(() => {
+    if (isBlushing) invalidate();
+  }, [isBlushing, invalidate]);
 
   const isDark = theme === "dark";
 
@@ -863,13 +901,15 @@ export interface MascotSceneProps {
   talking: boolean;
   // The mascot waves each time this goes up.
   wave: number;
+  // She blushes each time this goes up.
+  blush: number;
   // Told about every poke, with the running pat total when it is known.
   onReact: (reaction: MascotReaction, pats: number | null) => void;
   loadStartTime?: number;
   onLoadError?: () => void;
 }
 
-export default function MascotScene({ talking, wave, onReact, loadStartTime, onLoadError }: MascotSceneProps) {
+export default function MascotScene({ talking, wave, blush, onReact, loadStartTime, onLoadError }: MascotSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
 
@@ -939,6 +979,7 @@ export default function MascotScene({ talking, wave, onReact, loadStartTime, onL
   const [isDancing, setIsDancing] = useState(false);
   const [isYawning, setIsYawning] = useState(false);
   const [isStretching, setIsStretching] = useState(false);
+  const [isBlushing, setIsBlushing] = useState(false);
 
   // Floating particles
   const [hearts, setHearts] = useState<HeartParticle[]>([]);
@@ -955,6 +996,7 @@ export default function MascotScene({ talking, wave, onReact, loadStartTime, onL
   const happyTimeout = useRef<NodeJS.Timeout | null>(null);
   const waveTimeout = useRef<NodeJS.Timeout | null>(null);
   const danceTimeout = useRef<NodeJS.Timeout | null>(null);
+  const blushTimeout = useRef<NodeJS.Timeout | null>(null);
   const moodReactionTimeout = useRef<NodeJS.Timeout | null>(null);
 
   // Check prefers-reduced-motion
@@ -1107,9 +1149,19 @@ export default function MascotScene({ talking, wave, onReact, loadStartTime, onL
     };
   }, [flushPendingPats]);
 
+  // Blush for a few seconds (a pat, or a line the narrator marks)
+  const triggerBlush = useCallback(() => {
+    setIsBlushing(true);
+    if (blushTimeout.current) clearTimeout(blushTimeout.current);
+    blushTimeout.current = setTimeout(() => {
+      setIsBlushing(false);
+    }, 2600);
+  }, []);
+
   // Trigger pat (single click/tap or keyboard Enter/Space)
   const triggerPat = useCallback(() => {
     wakeUp();
+    triggerBlush();
     setIsHappy(true);
     if (happyTimeout.current) clearTimeout(happyTimeout.current);
     happyTimeout.current = setTimeout(() => {
@@ -1184,7 +1236,7 @@ export default function MascotScene({ talking, wave, onReact, loadStartTime, onL
     );
 
     scheduleFlush();
-  }, [wakeUp, scheduleFlush]);
+  }, [wakeUp, triggerBlush, scheduleFlush]);
 
   // Trigger dizzy (rapid pokes 4+ or fast fling)
   const triggerDizzy = useCallback(() => {
@@ -1231,6 +1283,10 @@ export default function MascotScene({ talking, wave, onReact, loadStartTime, onL
   useEffect(() => {
     if (talking) wakeUp();
   }, [talking, wakeUp]);
+
+  useEffect(() => {
+    if (blush > 0) triggerBlush();
+  }, [blush, triggerBlush]);
 
   // Theme toggle reactions: Yawn (dark) and Stretch (light)
   const prevTheme = useRef(theme);
@@ -1634,6 +1690,7 @@ export default function MascotScene({ talking, wave, onReact, loadStartTime, onL
             isYawning={isYawning}
             isStretching={isStretching}
             isTalking={talking}
+            isBlushing={isBlushing}
             hearts={hearts}
             sleepZs={sleepZs}
             patSpinTrigger={patSpinTrigger}

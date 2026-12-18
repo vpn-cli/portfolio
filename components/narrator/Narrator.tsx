@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
 import { ArrowDown, ArrowRight, Volume2, VolumeX, X } from "lucide-react";
-import { MASCOT, REPLIES, storyFor } from "@/content/story";
+import { ASKS, MASCOT, PAT_REPLIES, REPLIES, storyFor } from "@/content/story";
+import { isSoundEnabled } from "@/components/feedback/sound";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { LENIS_EXPO_EASING, useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import type { MascotReaction } from "@/components/three/MascotScene";
@@ -12,11 +13,29 @@ import { trackEvent } from "@/lib/analytics";
 import { whenPageRevealed } from "@/lib/page-reveal";
 import { GlassBubble } from "./GlassBubble";
 import { MascotFigure } from "./MascotFigure";
-import { speak, unlockVoice, warmVoice } from "./voice";
+import { GIGGLE, playSound, speak, unlockVoice, warmSound, warmVoice } from "./voice";
 import "./narrator.css";
 
 const QUIET_KEY = "portfolio-story";
 const WORD_MS = 95;
+// Left alone with nothing to say, she asks for a pat: after a while, then less often, a few times a page.
+const FIRST_ASK_MS = 40_000;
+const NEXT_ASK_MS = 90_000;
+const ASKS_PER_PAGE = 3;
+
+// Something said outside the story: a reply to a poke, or a request for a pat.
+interface Aside {
+  text: string;
+  // What the voice says. A pat reply shows "Hehe" and the pat count, which the voice leaves to the giggle.
+  voice: string;
+  // A sound played before the words.
+  lead?: string;
+  blush?: boolean;
+  // How long it stays after it has been said.
+  linger: number;
+  // Whether the story line it interrupted comes back afterwards.
+  resume: boolean;
+}
 
 // The mascot stands in the corner of every page that has a story and tells it as its sections scroll by.
 export function Narrator() {
@@ -27,9 +46,9 @@ export function Narrator() {
   const [present, setPresent] = useState(false);
   const [at, setAt] = useState<{ chapter: number; line: number } | null>(null);
   const [open, setOpen] = useState(false);
-  // A short reply to being patted, said before the story goes on. The pat count changes with every pat,
-  // so it has no recording: the words show the count and the voice says the plain thank-you.
-  const [aside, setAside] = useState<{ text: string; voice: string } | null>(null);
+  const [aside, setAside] = useState<Aside | null>(null);
+  // She blushes each time this goes up.
+  const [blush, setBlush] = useState(0);
   const [talking, setTalking] = useState(false);
   const [held, setHeld] = useState(false);
   const [aloud, setAloud] = useState(false);
@@ -39,6 +58,9 @@ export function Narrator() {
   const heard = useRef(new Set<string>());
   const current = useRef<number | null>(null);
   const quietRef = useRef(false);
+  const patTurn = useRef(0);
+  const askTurn = useRef(0);
+  const asksHere = useRef(0);
 
   const keyOf = useCallback((index: number) => `${pathname}#${chapters[index].id}`, [pathname, chapters]);
 
@@ -57,6 +79,7 @@ export function Narrator() {
     setOpen(false);
     setAside(null);
     current.current = null;
+    asksHere.current = 0;
     if (!chapters.length) return;
 
     let observer: IntersectionObserver | undefined;
@@ -112,6 +135,8 @@ export function Narrator() {
   const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
   const said = open && !quiet ? aside?.text ?? (touch ? line?.touch : undefined) ?? line?.text ?? null : null;
   const voiced = said && aside ? aside.voice : said;
+  const lead = said && aside ? aside.lead : undefined;
+  const blushing = Boolean(said && (aside ? aside.blush : line?.blush));
   const words = useMemo(() => said?.split(" ") ?? [], [said]);
   const hasMoreLines = Boolean(at && chapter && at.line < chapter.lines.length - 1);
 
@@ -123,10 +148,20 @@ export function Narrator() {
       return;
     }
     setTalking(true);
-    if (aloud) return speak(voiced ?? said, () => setTalking(false));
+    if (aloud) return speak(voiced ?? said, () => setTalking(false), lead);
+    // With the voice off she still giggles, if the visitor has turned the site's sounds on.
+    if (lead && isSoundEnabled()) playSound(lead);
     const done = setTimeout(() => setTalking(false), said.split(" ").length * WORD_MS + 200);
     return () => clearTimeout(done);
-  }, [said, voiced, aloud]);
+  }, [said, voiced, lead, aloud]);
+
+  useEffect(() => {
+    if (blushing) setBlush((count) => count + 1);
+  }, [blushing, said]);
+
+  useEffect(() => {
+    if (present && chapters.length > 0) warmSound(GIGGLE);
+  }, [present, chapters.length]);
 
   // With the voice on, fetch the lines that come next so each starts without a gap.
   useEffect(() => {
@@ -140,14 +175,34 @@ export function Narrator() {
   // Leave time to read, then go on to the next line or step back. Pointing at the bubble holds it.
   useEffect(() => {
     if (!said || talking || held) return;
-    const pause = (aside ? 900 : hasMoreLines ? 700 : 4200) + (aloud ? 0 : said.length * 34);
+    const pause = (aside ? aside.linger : hasMoreLines ? 700 : 4200) + (aloud ? 0 : said.length * 34);
     const timer = setTimeout(() => {
-      if (aside) setAside(null);
-      else if (hasMoreLines) setAt((now) => now && { ...now, line: now.line + 1 });
+      if (aside) {
+        setAside(null);
+        if (!aside.resume) setOpen(false);
+      } else if (hasMoreLines) setAt((now) => now && { ...now, line: now.line + 1 });
       else setOpen(false);
     }, pause);
     return () => clearTimeout(timer);
   }, [said, talking, held, aside, hasMoreLines, aloud]);
+
+  // While the bubble is closed, wait a while and then ask for a pat. Not in a tab nobody is looking at.
+  useEffect(() => {
+    if (!present || quiet || said || !chapters.length || asksHere.current >= ASKS_PER_PAGE) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const wait = (ms: number) => {
+      timer = setTimeout(() => {
+        if (document.visibilityState !== "visible") return wait(15_000);
+        const ask = ASKS[askTurn.current++ % ASKS.length];
+        const text = (touch ? ask.touch : undefined) ?? ask.text;
+        asksHere.current++;
+        setAside({ text, voice: text, blush: ask.blush, linger: 2600, resume: false });
+        setOpen(true);
+      }, ms);
+    };
+    wait(asksHere.current === 0 ? FIRST_ASK_MS : NEXT_ASK_MS);
+    return () => clearTimeout(timer);
+  }, [present, quiet, said, chapters.length, touch]);
 
   const nextTarget = () => {
     if (!at) return null;
@@ -191,11 +246,14 @@ export function Narrator() {
       setOpen(true);
       return;
     }
+    // A reply to a reply doesn't bring back a line the first one had already replaced.
+    const resume = aside ? aside.resume : Boolean(said);
     if (reaction === "pat") {
-      const text = pats ? `That’s pat number ${pats.toLocaleString("en-US")}. Thank you.` : REPLIES.pat;
-      setAside({ text, voice: REPLIES.pat });
+      const reply = PAT_REPLIES[patTurn.current++ % PAT_REPLIES.length];
+      const count = pats ? `Pat number ${pats.toLocaleString("en-US")}. ` : "";
+      setAside({ text: `Hehe. ${count}${reply}`, voice: reply, lead: GIGGLE, blush: true, linger: 900, resume });
     } else {
-      setAside({ text: REPLIES[reaction], voice: REPLIES[reaction] });
+      setAside({ text: REPLIES[reaction], voice: REPLIES[reaction], linger: 900, resume });
     }
     setOpen(true);
   };
@@ -283,7 +341,7 @@ export function Narrator() {
           </AnimatePresence>
 
           <div className="mascot">
-            <MascotFigure talking={talking} wave={wave} onReact={react} />
+            <MascotFigure talking={talking} wave={wave} blush={blush} onReact={react} />
           </div>
         </m.aside>
       )}

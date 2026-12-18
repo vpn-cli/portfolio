@@ -1,13 +1,15 @@
-// The mascot's name: the last three letters of Vipin, and it stays pinned to the corner.
-export const MASCOT = "Pin";
+// The mascot's name: Pin from Vipin, the K from Kaushik, and a Y she says she added herself.
+export const MASCOT = "Pinky";
 
-// What it says, page by page and section by section.
-// Every fact in here comes from the résumé, the project READMEs or the page itself.
+// What she says, page by page and section by section. She is fond of Vipin and a little sarcastic about it.
+// Every fact in here comes from the résumé, the project READMEs or the page itself; the jokes are hers.
 
 export interface StoryLine {
   text: string;
   // Said instead of `text` on touch screens.
   touch?: string;
+  // She blushes while saying it.
+  blush?: boolean;
 }
 
 export interface StoryChapter {
@@ -19,13 +21,33 @@ export interface StoryChapter {
   link?: { href: string; label: string };
 }
 
-// Short replies to being waved at, spun or patted. The pat count is added in front when it is known.
+// Short replies to being waved at, to her name being typed, and to being spun.
 export const REPLIES = {
-  wave: "Hi!",
-  dance: "Yay!",
-  dizzy: "Whoa. Everything is spinning.",
-  pat: "Hehe. Thank you.",
+  wave: "Oh, hi. Yes, I saw you.",
+  dance: "You said my name. Dance break.",
+  dizzy: "Whoa. Rude. Everything is spinning.",
 } as const;
+
+// What she says after giggling at a pat, in turn.
+export const PAT_REPLIES = [
+  "Okay, that was nice.",
+  "I’ll allow it.",
+  "Fine. One more.",
+  "I wasn’t blushing. That’s screen glare.",
+  "Don’t stop on my account.",
+];
+
+// Now and then, when she has been quiet for a while, she asks for a pat.
+export const ASKS: StoryLine[] = [
+  { text: "Hey. I accept pats. Just saying." },
+  {
+    text: "I’m not asking for a pat. I’m just standing very close to your cursor.",
+    touch: "I’m not asking for a pat. I’m just standing very close to your thumb.",
+    blush: true,
+  },
+  { text: "Hello? Small robot down here. Pats are welcome." },
+  { text: "A pat would be nice. No reason.", blush: true },
+];
 
 // The file name of a line's voice clip under public/voice. The site and scripts/story-voice/generate.mjs
 // both use it, so a line whose words change simply has no clip until the voice is made again.
@@ -44,17 +66,19 @@ const HOME: StoryChapter[] = [
     id: "hello",
     target: section("home-hero"),
     lines: [
-      { text: `Hi, I’m ${MASCOT}. That’s the last three letters of Vipin, and I’m pinned to this corner.` },
-      { text: "I’ll tell you about Vipin, who studies chemical engineering, builds backends and once drew a frog wizard." },
+      { text: `Hi, I’m ${MASCOT}. Pin from Vipin, the K from Kaushik, and a Y because I wanted one.` },
+      {
+        text: "I narrate from this corner. Vipin studies chemical engineering, builds backends and once drew a frog wizard. Yes, really.",
+      },
     ],
   },
   {
     id: "trouble",
     target: section("home-work"),
     lines: [
-      { text: "Every story needs some trouble. Vipin’s came in threes." },
+      { text: "Every story needs some trouble. Vipin went and found three." },
       {
-        text: "An AI that made things up, scores that couldn’t go missing, and a checkout that had to work with Kafka switched off.",
+        text: "An AI that made things up, scores that couldn’t go missing, and a checkout that had to work with Kafka switched off. Relaxing.",
       },
     ],
   },
@@ -62,13 +86,16 @@ const HOME: StoryChapter[] = [
     id: "proof",
     target: section("home-more"),
     lines: [
-      { text: "You don’t have to take my word for it. The résumé is one page, and the green squares come straight from GitHub." },
+      {
+        text: "Don’t take my word for it. I’m biased. The résumé is one page, and the green squares come straight from GitHub.",
+        blush: true,
+      },
     ],
   },
   {
     id: "door",
     target: section("contact"),
-    lines: [{ text: "That was the short version. The long one starts at Vipin’s desk." }],
+    lines: [{ text: "That was the short version. The long one starts at Vipin’s desk. I’m coming too." }],
     link: { href: "/about", label: "Go to the desk" },
   },
 ];
@@ -79,54 +106,56 @@ const ABOUT: StoryChapter[] = [
     target: section("about-desk"),
     lines: [
       {
-        text: "You found the desk. Go on, move something, or click it for a closer look. I’ll wait.",
-        touch: "You found the desk. Swipe through it, and tap anything for a closer look. I’ll wait.",
+        text: "You found the desk. Go on, move something, or click it for a closer look. I won’t tell.",
+        touch: "You found the desk. Swipe through it, and tap anything for a closer look. I won’t tell.",
       },
-      { text: "The photo is from a beach. Vipin drew everything else." },
+      { text: "The photo is from a beach. Vipin drew everything else. I supervised." },
     ],
   },
   {
     id: "now",
     target: section("about-now"),
-    lines: [{ text: "This part changes while you’re away. The clock is real, so check it before you expect a quick reply." }],
+    lines: [
+      { text: "This part updates itself, unlike me. The clock is real, so check it before you expect a quick reply." },
+    ],
   },
   {
     id: "twist",
     target: section("about-background"),
-    lines: [{ text: "Plot twist: the degree is in chemical engineering." }],
+    lines: [{ text: "Plot twist: the degree is in chemical engineering. I didn’t see it coming either." }],
   },
   {
     id: "workshop",
     target: section("about-workbench"),
-    lines: [{ text: "These are small simulations of how the real projects behave. Press everything." }],
+    lines: [{ text: "These are small simulations of how the real projects behave. Press everything. I always do." }],
   },
   {
     id: "internships",
     target: section("about-experience"),
     lines: [
       { text: "Then came two internships." },
-      { text: "At Clairvyn AI, a pile of database queries became two, and the wait was cut by about half." },
+      { text: "At Clairvyn AI, a pile of database queries became two, and the wait was cut by about half. Not bad." },
     ],
   },
   {
     id: "rules",
     target: section("about-principles"),
-    lines: [{ text: "Every hero has a few rules. These are the ones Vipin builds by." }],
+    lines: [{ text: "Every hero has a few rules. These are the ones Vipin builds by. I follow most of them." }],
   },
   {
     id: "gallery",
     target: section("about-gallery"),
-    lines: [{ text: "My favourite chapter. No servers, only pencils and pixels." }],
+    lines: [{ text: "My favourite chapter. No servers, only pencils and pixels. I’d hang these in my corner.", blush: true }],
   },
   {
     id: "songs",
     target: section("about-songs"),
-    lines: [{ text: "Your turn to add something. Pick a face and leave a song. I’d pick the robot." }],
+    lines: [{ text: "Your turn. Pick a face and leave a song. I’d pick the robot, but I’m biased.", blush: true }],
   },
   {
     id: "today",
     target: section("contact"),
-    lines: [{ text: "And that brings us to today. The next chapter might have you in it." }],
+    lines: [{ text: "And that brings us to today. The next chapter might have you in it. No pressure." }],
     link: { href: "/projects", label: "Read the projects" },
   },
 ];
@@ -135,13 +164,13 @@ const PROJECTS: StoryChapter[] = [
   {
     id: "three",
     target: "[aria-labelledby='work-title']",
-    lines: [{ text: "Three projects, three kinds of trouble. Scroll, and I’ll tell you each one." }],
+    lines: [{ text: "Three projects, three kinds of trouble. Scroll, and I’ll tell you each one. Try to keep up." }],
   },
   {
     id: "appforge",
     target: "#appforge",
     lines: [
-      { text: "AppForge turns a sentence into a working screen. The catch is that AI makes things up." },
+      { text: "AppForge turns a sentence into a working screen. The catch is that AI makes things up. I would never." },
       { text: "So every piece is checked against strict rules before it gets drawn." },
     ],
   },
@@ -150,36 +179,36 @@ const PROJECTS: StoryChapter[] = [
     target: "#sockets",
     lines: [
       { text: "Sportz is a live score feed. For the big test, two servers sent 625,000 updates to 5,000 connections." },
-      { text: "Not one went missing." },
+      { text: "Not one went missing. I counted. Fine, the test counted." },
     ],
   },
   {
     id: "streammart",
     target: "#stream-mart",
     lines: [
-      { text: "For StreamMart, Vipin switched Kafka off and sent 500 checkouts anyway." },
-      { text: "When Kafka came back, all 500 orders were there. No duplicates." },
+      { text: "For StreamMart, Vipin switched Kafka off and sent 500 checkouts anyway. On purpose." },
+      { text: "When Kafka came back, all 500 orders were there. No duplicates. Show-off." },
     ],
   },
   {
     id: "person",
     target: "[aria-labelledby='work-contact']",
-    lines: [{ text: "Three troubles, three endings. Now meet the person behind them." }],
+    lines: [{ text: "Three troubles, three endings. Now meet the person behind them. I’ll introduce you." }],
     link: { href: "/about", label: "Meet Vipin" },
   },
 ];
 
 const CASE_STUDY_OPENINGS: Record<string, { opening: string; next: { href: string; label: string } }> = {
   appforge: {
-    opening: "This is the long version of AppForge: how an AI that makes things up learned to follow rules.",
+    opening: "Get comfortable. This is the long version of AppForge: how an AI that makes things up learned to follow rules.",
     next: { href: "/work/sockets", label: "Next story: Sportz" },
   },
   sockets: {
-    opening: "This is the long version of Sportz: how two servers learned to act like one.",
+    opening: "This is the long version of Sportz: how two servers learned to act like one. It took some convincing.",
     next: { href: "/work/stream-mart", label: "Next story: StreamMart" },
   },
   "stream-mart": {
-    opening: "This is the long version of StreamMart: how a checkout keeps working when Kafka doesn’t.",
+    opening: "This is the long version of StreamMart: how a checkout keeps working when Kafka doesn’t. Yes, that’s allowed.",
     next: { href: "/about", label: "Meet Vipin" },
   },
 };
@@ -189,29 +218,33 @@ function caseStudy(slug: string): StoryChapter[] {
   if (!study) return [];
   return [
     { id: "opening", target: "#hook", lines: [{ text: study.opening }] },
-    { id: "trouble", target: "#situation", lines: [{ text: "First, the trouble. This is what was going wrong." }] },
+    { id: "trouble", target: "#situation", lines: [{ text: "First, the trouble. This is what was going wrong. It gets better." }] },
     { id: "plan", target: "#task", lines: [{ text: "And this is what Vipin set out to do about it." }] },
     {
       id: "machine",
       target: "#action",
-      lines: [{ text: "Here’s the machine that came out of it. Pick a part to see what it does." }],
+      lines: [{ text: "Here’s the machine that came out of it. Pick a part to see what it does. Any part. I’m not picky." }],
     },
     {
       id: "choices",
       target: "#decisions",
-      lines: [{ text: "Every choice gives something up. These are the trade-offs." }],
+      lines: [{ text: "Every choice gives something up. These are the trade-offs. Nobody gets everything, not even me." }],
     },
-    { id: "bugs", target: "#bugs", lines: [{ text: "The scary chapter: four real bugs, and how each one was fixed." }] },
+    {
+      id: "bugs",
+      target: "#bugs",
+      lines: [{ text: "The scary chapter: four real bugs, and how each one was fixed. I hid behind my bubble." }],
+    },
     {
       id: "ending",
       target: "#result",
-      lines: [{ text: "And this is how it ended. Every result says where it was measured." }],
+      lines: [{ text: "And this is how it ended. Every result says where it was measured. I insisted." }],
       link: study.next,
     },
   ];
 }
 
-// Every page with a story. scripts/story-voice/generate.mjs reads this to voice each line.
+// Every page with a story.
 export const STORY_PAGES = [
   "/",
   "/about",
@@ -225,4 +258,19 @@ export function storyFor(pathname: string): StoryChapter[] {
   if (pathname === "/projects") return PROJECTS;
   if (pathname.startsWith("/work/")) return caseStudy(pathname.slice("/work/".length));
   return [];
+}
+
+// Everything she can say aloud. scripts/story-voice/generate.mjs records a clip for each.
+export function everyLine(): string[] {
+  const lines = new Set<string>();
+  const add = (line: StoryLine) => {
+    lines.add(line.text);
+    if (line.touch) lines.add(line.touch);
+  };
+  for (const page of STORY_PAGES) {
+    for (const chapter of storyFor(page)) chapter.lines.forEach(add);
+  }
+  ASKS.forEach(add);
+  for (const reply of [...Object.values(REPLIES), ...PAT_REPLIES]) lines.add(reply);
+  return [...lines];
 }

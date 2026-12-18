@@ -1,8 +1,11 @@
 import { clipId } from "@/content/story";
 import voiced from "@/content/story-voice.json";
 
-// The mascot's voice. Every line it can say has a recorded clip in public/voice, made ahead of time by
+// The mascot's voice. Every line she can say has a recorded clip in public/voice, made ahead of time by
 // scripts/story-voice/generate.mjs. A line without a clip is read by the browser's own voice instead.
+
+// Her giggle is a recording of a real one, not the speech model. docs/mascot-voice.md says where it is from.
+export const GIGGLE = "/sounds/giggle.mp3";
 
 const CLIPS = new Set(voiced.clips);
 // A hundredth of a second of silence.
@@ -10,7 +13,7 @@ const SILENCE =
   "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 
 let player: HTMLAudioElement | undefined;
-// Clips fetched ahead of time, by address.
+// Sounds fetched ahead of time, by address.
 const fetched = new Map<string, string>();
 
 function clipFor(text: string) {
@@ -30,15 +33,26 @@ export function unlockVoice() {
   player.play().catch(() => {});
 }
 
-// Fetches a line's clip before it is needed, so it starts without a gap.
-export function warmVoice(text: string) {
-  const url = clipFor(text);
-  if (!url || fetched.has(url)) return;
+// Fetches a sound before it is needed, so it starts without a gap.
+export function warmSound(url: string) {
+  if (fetched.has(url)) return;
   fetched.set(url, url);
   fetch(url)
     .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
-    .then((clip) => fetched.set(url, URL.createObjectURL(clip)))
+    .then((sound) => fetched.set(url, URL.createObjectURL(sound)))
     .catch(() => fetched.delete(url));
+}
+
+export function warmVoice(text: string) {
+  const url = clipFor(text);
+  if (url) warmSound(url);
+}
+
+// Plays one sound by itself, for when the voice is off but the site's sounds are on.
+export function playSound(url: string) {
+  const sound = new Audio(fetched.get(url) ?? url);
+  sound.play().catch(() => {});
+  warmSound(url);
 }
 
 function browserVoice(text: string, onEnd: () => void) {
@@ -63,8 +77,9 @@ function browserVoice(text: string, onEnd: () => void) {
   };
 }
 
-// Says a line and calls onEnd when it has finished. Returns a function that cuts it short.
-export function speak(text: string, onEnd: () => void) {
+// Says a line and calls onEnd when it has finished. `lead` is a sound played just before the line,
+// such as the giggle. Returns a function that cuts it all short.
+export function speak(text: string, onEnd: () => void, lead?: string) {
   let over = false;
   let stopBrowserVoice: (() => void) | undefined;
   const end = () => {
@@ -76,24 +91,43 @@ export function speak(text: string, onEnd: () => void) {
     if (!over && !stopBrowserVoice) stopBrowserVoice = browserVoice(text, end);
   };
 
-  const url = clipFor(text);
-  if (!url) {
-    fallBack();
-    return () => {
-      over = true;
-      stopBrowserVoice?.();
-    };
-  }
+  const clip = clipFor(text);
+  const steps: { url: string; isLine: boolean }[] = [];
+  if (lead) steps.push({ url: lead, isLine: false });
+  if (clip) steps.push({ url: clip, isLine: true });
 
   const audio = (player ??= new Audio());
-  audio.onended = end;
-  audio.onerror = fallBack;
-  audio.src = fetched.get(url) ?? url;
-  audio.play().catch((error: unknown) => {
-    // Cut short by the next line before it began, which is not a failure.
-    if (error instanceof DOMException && error.name === "AbortError") return;
-    fallBack();
-  });
+  let step = -1;
+  let failedStep = -1;
+
+  const next = () => {
+    if (over) return;
+    step++;
+    const now = steps[step];
+    if (!now) {
+      if (clip) end();
+      else fallBack();
+      return;
+    }
+    audio.src = fetched.get(now.url) ?? now.url;
+    audio.play().catch((error: unknown) => {
+      // Cut short by the next line before it began, which is not a failure.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      failed();
+    });
+  };
+  // A sound that won't load is skipped; a line that won't load is read by the browser's voice.
+  // The player reports one failure twice, as an event and as a rejected play().
+  const failed = () => {
+    if (over || failedStep === step) return;
+    failedStep = step;
+    if (steps[step]?.isLine) fallBack();
+    else next();
+  };
+
+  audio.onended = next;
+  audio.onerror = failed;
+  next();
 
   return () => {
     over = true;
