@@ -1,6 +1,6 @@
-# Pinky: the mascot's lines, voice and giggle
+# Mochi: the mascot's lines, voice and giggle
 
-Pinky is the small robot in the corner that tells each page's story. She is fond of Vipin and a little
+Mochi is the small robot in the corner that tells each page's story. She is fond of Vipin and a little
 sarcastic about it, blushes when patted or when she admits she is biased, and now and then asks for a pat.
 
 ## Where things are
