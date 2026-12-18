@@ -200,7 +200,9 @@ export function HomeHero() {
                   <span className="block">{item.lines[0]}</span>
                   <span className="block">
                     <span className="home-title-key">
-                      {`${item.lines[1]}.`}
+                      {/* In its own element: SplitText moves a mark that follows bare text into the
+                          word that clips the letters, which would clip the mark as well. */}
+                      <span>{`${item.lines[1]}.`}</span>
                       <RoleMark role={item.id} />
                     </span>
                   </span>
