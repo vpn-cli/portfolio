@@ -16,6 +16,7 @@ import { registerGSAPPlugins } from "@/lib/motion";
 import { whenPageRevealed } from "@/lib/page-reveal";
 import { trackEvent } from "@/lib/analytics";
 import { ROLES } from "./roles/roles";
+import { RoleMark } from "./roles/RoleMark";
 
 gsap.registerPlugin(useGSAP, SplitText);
 
@@ -62,7 +63,9 @@ export function HomeHero() {
         // Each word clips its own letters, which rise in and leave upwards.
         splits.current = gsap.utils
           .toArray<HTMLElement>(".home-title-role", titleRef.current)
-          .map((line) => SplitText.create(line, { type: "words,chars", wordsClass: "home-title-word" }));
+          .map((line) =>
+            SplitText.create(line, { type: "words,chars", wordsClass: "home-title-word", ignore: ".home-mark" })
+          );
         splits.current.forEach((split) => gsap.set(split.chars, { yPercent: 118 }));
         const stop = whenPageRevealed(() => {
           gsap.to(splits.current[shownRole.current].chars, {
@@ -163,13 +166,21 @@ export function HomeHero() {
             <span className="sr-only">
               Hi, I’m {siteConfig.firstName}. I’m a software developer, an artist and a designer.
             </span>
-            <span ref={titleRef} aria-hidden="true" className="home-title-roles" data-static={still || undefined}>
+            <span
+              ref={titleRef}
+              aria-hidden="true"
+              className="home-title-roles"
+              data-static={still || undefined}
+              data-live={revealed || undefined}
+            >
               {ROLES.map((item, index) => (
-                <span key={item.id} className="home-title-role" data-active={index === role}>
+                <span key={item.id} className="home-title-role" data-role={item.id} data-active={index === role}>
                   <span className="block">{item.lines[0]}</span>
                   <span className="block">
-                    {item.lines[1]}
-                    <span className="home-title-stop">.</span>
+                    <span className="home-title-key">
+                      {`${item.lines[1]}.`}
+                      <RoleMark role={item.id} />
+                    </span>
                   </span>
                 </span>
               ))}

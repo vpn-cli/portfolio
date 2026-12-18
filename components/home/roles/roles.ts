@@ -1,4 +1,5 @@
-// The words the hero turns through. Each one has its own colour (home.css) and 3D prop (RoleScene).
+// The words the hero turns through. Each one has its own colour (home.css), a mark drawn on its word
+// (RoleMark) and a 3D prop (RoleScene).
 export const ROLES = [
   { id: "vipin", label: "Vipin", lines: ["Hi, I’m", "Vipin"] },
   { id: "developer", label: "Developer", lines: ["I’m a software", "developer"] },
