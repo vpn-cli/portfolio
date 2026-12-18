@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SiSpotify } from "react-icons/si";
 import { notify } from "@/components/feedback/notify";
 import { trackEvent } from "@/lib/analytics";
@@ -22,6 +22,9 @@ const MINE_KEY = "recs:mine";
 // A visitor keeps seeing what they just posted while the shared list is still cached.
 const MINE_TTL_MS = 60 * 60 * 1000;
 const SEARCH_WAIT_MS = 280;
+// The form appears once on a page, so its ids are fixed. Ids from useId came out different on
+// the server and in the browser on the About page, which React reports as a hydration error.
+const ids = "song-pick";
 
 interface Profile {
   name: string;
@@ -244,7 +247,6 @@ export function SongRecs() {
   const [error, setError] = useState<string | null>(null);
 
   const { results, searching, problem } = useSongSearch(query);
-  const ids = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
