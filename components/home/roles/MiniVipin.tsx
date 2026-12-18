@@ -3,174 +3,264 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { TessellateModifier } from "three/examples/jsm/modifiers/TessellateModifier.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Clay, easeOut, isFinished, progress, useAge } from "./kit";
 import { sculpt, seeded, strand, type Section } from "./sculpt";
 
-const SKIN = "#e8b591";
-const HAIR = "#1d1819";
-const FRAME = "#151417";
-const TEE = "#f6f1e7";
+const SKIN = "#e7b08b";
+const FRAME = "#17161a";
+const TEE = "#f6f2ea";
+const KHAKI = "#cdbd9d";
+const SHOE = "#f6f4ef";
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-// A big round head, crown to chin: full cheeks that run down to a small, soft chin.
+// The head, crown to chin: a tall forehead, full cheeks and a small round chin.
 const HEAD: Section[] = [
-  [1.04, 0.8, 0.8, 0.9, 2.1],
-  [0.84, 0.86, 0.82, 0.92, 2.1],
-  [0.5, 0.907, 0.86, 0.95, 2.2],
-  [0.15, 0.92, 0.88, 0.93, 2.25],
-  [-0.15, 0.924, 0.88, 0.85, 2.3],
-  [-0.4, 0.896, 0.87, 0.7, 2.4],
-  [-0.58, 0.8, 0.86, 0.58, 2.5],
-  [-0.72, 0.69, 0.86, 0.48, 2.5],
-  [-0.82, 0.6, 0.88, 0.42, 2.4],
-  [-0.9, 0.55, 0.9, 0.38, 2.3],
+  [1.3, 0.8, 0.78, 0.88, 2.1],
+  [1.1, 0.8, 0.78, 0.88, 2.1],
+  [0.9, 0.84, 0.775, 0.92, 2.15],
+  [0.6, 0.864, 0.81, 0.95, 2.2],
+  [0.2, 0.88, 0.85, 0.93, 2.25],
+  [-0.2, 0.93, 0.875, 0.82, 2.3],
+  [-0.5, 0.93, 0.885, 0.68, 2.4],
+  [-0.7, 0.84, 0.83, 0.52, 2.5],
+  [-0.8, 0.76, 0.8, 0.45, 2.4],
+  [-0.9, 0.66, 0.8, 0.4, 2.3],
 ];
 
-// A small body under it: the shirt, neck to hem, narrower than the face.
-const SHIRT_BODY: Section[] = [
-  [-0.96, 0.3, 0.25, 0.3, 2],
-  [-1.03, 0.46, 0.29, 0.33, 2.1],
-  [-1.12, 0.6, 0.34, 0.36, 2.2],
-  [-1.26, 0.68, 0.39, 0.39, 2.3],
-  [-1.55, 0.72, 0.44, 0.42, 2.4],
-  [-2, 0.72, 0.46, 0.43, 2.4],
-  [-2.6, 0.74, 0.46, 0.43, 2.4],
-  [-3.6, 0.76, 0.46, 0.43, 2.4],
+// The shirt, collar to hem.
+const SHIRT: Section[] = [
+  [-0.98, 0.3, 0.26, 0.3, 2],
+  [-1.05, 0.46, 0.31, 0.34, 2.1],
+  [-1.14, 0.57, 0.35, 0.37, 2.2],
+  [-1.3, 0.62, 0.39, 0.4, 2.3],
+  [-1.6, 0.63, 0.42, 0.41, 2.4],
+  [-2, 0.63, 0.43, 0.41, 2.4],
+  [-2.5, 0.65, 0.44, 0.42, 2.4],
 ];
 
-// The T-shirt under it: as deep as the shirt, but narrow, since only its middle shows.
-const TEE_BODY = SHIRT_BODY.map(
-  ([y, width, front, back, square]): Section => [
-    y,
-    Math.min(width * 0.8 - 0.02, 0.2 - (y + 0.96) * 0.9),
-    front - 0.035,
-    back - 0.035,
-    square,
-  ]
-);
-
-const EYE_X = 0.345;
-const EYE_Y = -0.1;
-
-const CROWN = v(0.1, 1, -0.2).normalize();
-
-// Rings of locks around the crown: how far down each ring starts, and how many locks it holds.
-const LOCK_RINGS: [start: number, count: number][] = [
-  [0.05, 5],
-  [0.3, 9],
-  [0.55, 13],
-  [0.8, 16],
-  [1.05, 16],
-  [1.28, 14],
+// The seat of the shorts, waist to where the legs part.
+const HIPS: Section[] = [
+  [-2.36, 0.6, 0.4, 0.4, 2.4],
+  [-2.6, 0.66, 0.43, 0.42, 2.4],
+  [-2.8, 0.69, 0.43, 0.42, 2.4],
+  [-2.95, 0.69, 0.42, 0.41, 2.4],
 ];
 
-// A tousled mop: a soft mass for volume, covered in thick locks that fall away from the crown.
-// Each lock sways as it goes and ends in a loose curl.
+// A trainer, from its opening down to the sole: short behind the ankle, long and low over the toes.
+const TRAINER: Section[] = [
+  [0.37, 0.2, 0.2, 0.21, 2.2],
+  [0.3, 0.215, 0.25, 0.225, 2.2],
+  [0.22, 0.24, 0.42, 0.245, 2.3],
+  [0.14, 0.255, 0.52, 0.255, 2.4],
+  [0.05, 0.26, 0.55, 0.26, 2.5],
+];
+const SOLE: Section[] = [
+  [0.08, 0.262, 0.552, 0.262, 2.5],
+  [0.07, 0.274, 0.568, 0.274, 2.6],
+  [0, 0.274, 0.568, 0.274, 2.6],
+];
+
+// Where the soles stand.
+const FLOOR = -3.98;
+
+const EYE_X = 0.44;
+const EYE_Y = 0.08;
+
+// The top of the head, set a little back, and its middle.
+const CROWN = v(0.05, 1, -0.15).normalize();
+const HEAD_CENTRE = v(0, 0.2, -0.04);
+
+// Tables that run around the head, from straight ahead (0) to the back (π).
+type Table = [facing: number, value: number][];
+// How far down the hair comes, as an angle from the crown: a short fringe high on the forehead,
+// down to the top of the ears at the sides, and to the nape behind.
+const REACH: Table = [
+  [0, 1.15],
+  [0.5, 1.18],
+  [0.9, 1.4],
+  [1.25, 1.53],
+  [1.57, 1.47],
+  [2, 1.58],
+  [2.5, 1.83],
+  [Math.PI, 1.83],
+];
+// How far the hair stands off the head at its lower edge.
+const EDGE: Table = [
+  [0, 0.24],
+  [0.6, 0.26],
+  [1, 0.3],
+  [1.57, 0.32],
+  [Math.PI, 0.3],
+];
+// How far it stands off the head on top.
+const TOP = 0.48;
+// Roughly how far the hair's surface is from the middle of the head.
+const RADIUS = 1.3;
+
+function read(table: Table, facing: number) {
+  for (let i = 1; i < table.length; i++) {
+    if (facing <= table[i][0]) {
+      return THREE.MathUtils.mapLinear(facing, table[i - 1][0], table[i][0], table[i - 1][1], table[i][1]);
+    }
+  }
+  return table[table.length - 1][1];
+}
+
+const side = new THREE.Vector3();
+// A direction on the head, by its angle from the crown and its turn around it.
+function aim(polar: number, turn: number) {
+  side.set(Math.cos(turn), 0, Math.sin(turn));
+  side.addScaledVector(CROWN, -side.dot(CROWN)).normalize();
+  return CROWN.clone().multiplyScalar(Math.cos(polar)).addScaledVector(side, Math.sin(polar));
+}
+// The point that far off the scalp in a direction.
+const onScalp = (direction: THREE.Vector3, lift: number) =>
+  v(
+    HEAD_CENTRE.x + direction.x * (0.88 + lift),
+    HEAD_CENTRE.y + direction.y * (1.1 + lift),
+    HEAD_CENTRE.z + direction.z * (0.9 + lift)
+  );
+// A turn around the head, as an angle from straight ahead.
+const facing = (turn: number) => Math.acos(THREE.MathUtils.clamp(Math.sin(turn), -1, 1));
+const reachAt = (turn: number) => read(REACH, facing(turn));
+// How far the hair stands off the head: most on top, easing to its edge.
+const fullness = (polar: number, turn: number) =>
+  THREE.MathUtils.lerp(
+    TOP,
+    read(EDGE, facing(turn)),
+    THREE.MathUtils.smoothstep(polar / reachAt(turn), 0.55, 1)
+  );
+
+const HAIR_LIT = new THREE.Color("#39363b");
+const HAIR_SHADE = new THREE.Color("#0e0d0f");
+
+// One curl: a fat round lock swept along a path, rounded at the root and drawn out to a point.
+// It is painted darker at its root and underneath, the way a figure's hair is shaded.
+function lockOf(points: THREE.Vector3[], half: (t: number) => number, steps = 44, sides = 10) {
+  const curve = new THREE.CatmullRomCurve3(points);
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  const tangent = new THREE.Vector3();
+  const across = new THREE.Vector3();
+  const inward = new THREE.Vector3();
+  const color = new THREE.Color();
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const centre = curve.getPointAt(t);
+    curve.getTangentAt(t, tangent);
+    // The width starts along the scalp and is carried down the lock, so it never flips in a curl.
+    if (i === 0) across.crossVectors(tangent, centre.clone().sub(HEAD_CENTRE)).normalize();
+    else across.addScaledVector(tangent, -across.dot(tangent)).normalize();
+    inward.crossVectors(tangent, across);
+    const width = half(t);
+    const depth = width * 0.86;
+    const rooted = 0.4 + 0.6 * THREE.MathUtils.smoothstep(t, 0, 0.35);
+    for (let j = 0; j < sides; j++) {
+      const angle = (j / sides) * Math.PI * 2;
+      const x = Math.cos(angle) * width;
+      const y = Math.sin(angle) * depth;
+      positions.push(
+        centre.x + across.x * x + inward.x * y,
+        centre.y + across.y * x + inward.y * y,
+        centre.z + across.z * x + inward.z * y
+      );
+      const ridge = 0.45 + 0.55 * THREE.MathUtils.smoothstep(-Math.sin(angle), -0.3, 0.8);
+      color.copy(HAIR_SHADE).lerp(HAIR_LIT, rooted * ridge);
+      colors.push(color.r, color.g, color.b);
+      if (i < steps) {
+        const a = i * sides + j;
+        const b = i * sides + ((j + 1) % sides);
+        indices.push(a, a + sides, b, b, a + sides, b + sides);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+// How sharply a lock turns: straight at first, then round into its curl.
+const BEND = 3.1;
+// How far down the head a lock gets for its length, given how far it turns in all.
+function fall(turned: number) {
+  let lowest = 0;
+  let sum = 0;
+  for (let i = 0; i < 32; i++) {
+    sum += Math.cos(turned * Math.pow((i + 0.5) / 32, BEND)) / 32;
+    lowest = Math.max(lowest, sum);
+  }
+  return lowest;
+}
+
+// Hair sculpted like a figure's: a dark mass for volume, covered in rows of fat curls laid like shingles.
+// Each curl runs down the head, then hooks round to a point that stands a little proud.
 function buildHair() {
-  const random = seeded(23);
+  const random = seeded(47);
   const mass: THREE.BufferGeometry[] = [];
   const locks: THREE.BufferGeometry[] = [];
-  const side = new THREE.Vector3();
 
-  // A direction on the head, by its angle from the crown and its turn around it.
-  const aim = (polar: number, turn: number) => {
-    side.set(Math.cos(turn), 0, Math.sin(turn));
-    side.addScaledVector(CROWN, -side.dot(CROWN)).normalize();
-    return CROWN.clone().multiplyScalar(Math.cos(polar)).addScaledVector(side, Math.sin(polar));
-  };
-  const onScalp = (direction: THREE.Vector3, lift: number) =>
-    v(direction.x * (0.9 + lift), direction.y * (1.04 + lift) + 0.02, direction.z * (0.93 + lift) - 0.03);
-  // How far the hair may reach: a fringe in front, over the ears at the sides, the nape behind.
-  const reachAt = (turn: number) => {
-    const z = Math.sin(turn);
-    return z > 0.35 ? 1.34 : z > -0.6 ? 1.4 : 1.75;
-  };
-  // Fuller on top than at the sides.
-  const fullness = (direction: THREE.Vector3) => 0.13 + 0.13 * THREE.MathUtils.smoothstep(direction.y, 0.1, 0.9);
-
-  for (let polar = 0; polar < 1.7; polar += 0.3) {
-    const count = Math.max(1, Math.round(Math.sin(polar) * 19));
+  // The mass sits a little under the curls, so it reads as the shadow between them.
+  for (let polar = 0; polar < 2; polar += 0.19) {
+    const count = Math.max(1, Math.round(Math.sin(polar) * 26));
     for (let i = 0; i < count; i++) {
       const turn = ((i + random() * 0.5) / count) * Math.PI * 2;
-      if (polar > reachAt(turn) - 0.24) continue;
-      const direction = aim(polar, turn);
-      const radius = 0.2 + random() * 0.04;
-      const ball = new THREE.SphereGeometry(radius, 14, 10);
-      const centre = onScalp(direction, fullness(direction) - radius);
+      if (polar > reachAt(turn) - 0.17) continue;
+      const radius = 0.22;
+      const ball = new THREE.SphereGeometry(radius, 18, 12);
+      const centre = onScalp(aim(polar, turn), fullness(polar, turn) - 0.1 - radius);
       ball.translate(centre.x, centre.y, centre.z);
       mass.push(ball);
     }
   }
 
-  const BODY = 8;
-  const CURL = 10;
-  // One lock: it starts at an angle from the crown, runs downhill for its span, then curls.
-  const lock = (start: number, turn: number, span: number) => {
-    const drift = (random() - 0.5) * 0.45;
-    const sway = 0.04 + random() * 0.05;
-    const waves = 0.7 + random() * 0.6;
-    const phase = random() * Math.PI * 2;
-    const thick = 0.095 + random() * 0.035;
-    const sweep = 3.6 + random() * 1.8;
-    const curl = 0.11 + random() * 0.06;
-    // Most curls lie over to one side; a few stand up off the head.
-    const tilt = (random() < 0.5 ? -1 : 1) * (0.45 + random() * 0.9);
-    const hand = random() < 0.5 ? -1 : 1;
-    if (span < 0.16) return;
-
-    const points: THREE.Vector3[] = [];
-    let outward = CROWN;
-    for (let j = 0; j <= BODY; j++) {
-      const u = j / BODY;
-      const polar = start + span * u;
-      outward = aim(
-        polar,
-        turn + (drift * u + sway * Math.sin(u * waves * Math.PI * 2 + phase)) / Math.max(0.45, Math.sin(polar))
-      );
-      points.push(onScalp(outward, fullness(outward) + thick * 0.45 + 0.05 * u));
-    }
-
-    const end = points[BODY];
-    const along = end.clone().sub(points[BODY - 1]).normalize();
-    const out = outward.clone().addScaledVector(along, -outward.dot(along)).normalize();
-    const across = new THREE.Vector3().crossVectors(along, out);
-    const axis = out.multiplyScalar(Math.cos(tilt)).addScaledVector(across, Math.sin(tilt));
-    const slide = new THREE.Vector3().crossVectors(along, axis).normalize();
-    const centre = end.clone().addScaledVector(axis, curl);
-    for (let k = 1; k <= CURL; k++) {
-      const u = k / CURL;
-      const radius = curl * (1 - 0.4 * u);
-      points.push(
-        centre
-          .clone()
-          .addScaledVector(axis, -Math.cos(sweep * u) * radius)
-          .addScaledVector(along, Math.sin(sweep * u) * radius)
-          .addScaledVector(slide, hand * u * 0.07)
-      );
-    }
-    // Thick through the middle, with a soft blunt tip.
-    locks.push(
-      strand(points, (t) => thick * Math.min(1, 0.5 + t * 2.4) * (1 - 0.7 * THREE.MathUtils.smoothstep(t, 0.5, 1)), {
-        steps: 72,
-        sides: 10,
-      })
-    );
-  };
-
-  for (const [start, count] of LOCK_RINGS) {
+  const STEPS = 22;
+  let row = 0;
+  for (let start = 0.04; start < 1.72; start += 0.21, row++) {
+    const count = Math.round(19 * Math.sin(start + 0.25) + 3);
     const offset = random() * Math.PI * 2;
+    // Each row curls the other way from the one above, with a few strays.
+    const way = row % 2 ? -1 : 1;
     for (let i = 0; i < count; i++) {
-      const turn = offset + ((i + (random() - 0.5) * 0.6) / count) * Math.PI * 2;
-      lock(start, turn, Math.min(0.3 + random() * 0.16, reachAt(turn) + (random() - 0.5) * 0.12 - start));
+      const turn = offset + ((i + (random() - 0.5) * 0.5) / count) * Math.PI * 2;
+      const end = Math.min(start + 0.5, reachAt(turn) + (random() - 0.5) * 0.06);
+      const wide = (0.178 - row * 0.003) * (0.86 + random() * 0.28);
+      const turned = (random() < 0.3 ? -way : way) * (3.4 + random() * 1.4);
+      const lean = (random() - 0.5) * 1.1;
+      // The curls on the crown lie closer, so the top stays round.
+      const flick = (0.1 + random() * 0.17) * Math.min(1, 0.55 + row * 0.15);
+      if (end - start < 0.24) continue;
+
+      const length = ((end - start) * RADIUS) / fall(Math.abs(turned));
+      const points: THREE.Vector3[] = [];
+      let polar = start;
+      let heading = turn;
+      for (let j = 0; j <= STEPS; j++) {
+        const u = j / STEPS;
+        const lift =
+          fullness(polar, heading) - wide * 0.45 + (0.09 - row * 0.011) + flick * THREE.MathUtils.smoothstep(u, 0.35, 1);
+        points.push(onScalp(aim(polar, heading), lift));
+        const angle = lean * Math.cos(u * Math.PI) + turned * Math.pow((j + 0.5) / STEPS, BEND);
+        const step = length / STEPS / RADIUS;
+        polar += Math.cos(angle) * step;
+        heading += (Math.sin(angle) * step) / Math.max(0.4, Math.sin(polar));
+      }
+      locks.push(
+        lockOf(points, (t) => {
+          const root = Math.sqrt(Math.min(1, t / 0.1));
+          const point = Math.pow(1 - t, 0.5);
+          return wide * Math.max(0.03, root * point);
+        })
+      );
     }
   }
-  // A fringe that falls over the forehead.
-  for (let i = 0; i < 7; i++) {
-    const start = 0.9 + (random() - 0.5) * 0.1;
-    lock(start, Math.PI / 2 + (i - 3) * 0.27 + (random() - 0.5) * 0.1, 1.34 + (random() - 0.5) * 0.12 - start);
-  }
+
   return { mass: mergeGeometries(mass), locks: mergeGeometries(locks) };
 }
 
@@ -178,66 +268,94 @@ function buildHair() {
 function paintScalp(geometry: THREE.BufferGeometry) {
   const position = geometry.getAttribute("position");
   const skin = new THREE.Color(SKIN);
-  const hair = new THREE.Color(HAIR);
+  const direction = new THREE.Vector3();
   const colors: number[] = [];
   for (let i = 0; i < position.count; i++) {
-    // The hairline: high over the forehead, lower at the temples, down to the nape behind.
-    const z = position.getZ(i);
-    const hairline = z > -0.2 ? THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(z, 0.05, 0.5), 0.05, 0.5, 0.2, 0.72) : -0.4;
-    const color = position.getY(i) > hairline ? hair : skin;
+    direction
+      .set(
+        (position.getX(i) - HEAD_CENTRE.x) / 0.88,
+        (position.getY(i) - HEAD_CENTRE.y) / 1.1,
+        (position.getZ(i) - HEAD_CENTRE.z) / 0.9
+      )
+      .normalize();
+    const polar = Math.acos(THREE.MathUtils.clamp(direction.dot(CROWN), -1, 1));
+    direction.addScaledVector(CROWN, -direction.dot(CROWN));
+    const haired = polar < reachAt(Math.atan2(direction.z, direction.x)) - 0.13;
+    const color = haired ? HAIR_SHADE : skin;
     colors.push(color.r, color.g, color.b);
   }
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   return geometry;
 }
 
-// The outline of one lens: a soft square, flatter along the brow.
+// The outline of one lens: a soft rectangle, a little narrower along the bottom.
 const LENS: [number, number][] = [
-  [-0.255, 0.06],
-  [-0.2, 0.17],
-  [0, 0.2],
-  [0.2, 0.178],
-  [0.27, 0.07],
-  [0.262, -0.06],
-  [0.19, -0.17],
-  [0.01, -0.2],
-  [-0.165, -0.172],
-  [-0.245, -0.06],
+  [-0.335, 0.09],
+  [-0.3, 0.215],
+  [-0.12, 0.258],
+  [0.12, 0.258],
+  [0.31, 0.215],
+  [0.352, 0.08],
+  [0.338, -0.09],
+  [0.262, -0.222],
+  [0.06, -0.262],
+  [-0.16, -0.248],
+  [-0.298, -0.15],
 ];
 
 function buildFrame() {
   return strand(
     LENS.map(([x, y]) => v(x, y, 0)),
-    () => 0.021,
-    { steps: 90, sides: 14, loop: true }
+    () => 0.03,
+    { steps: 96, sides: 14, loop: true }
   );
 }
 
 function buildLens() {
-  const outline = new THREE.CatmullRomCurve3(
-    LENS.map(([x, y]) => v(x * 0.96, y * 0.96, 0)),
+  const rim = new THREE.CatmullRomCurve3(
+    LENS.map(([x, y]) => v(x * 0.97, y * 0.97, 0)),
     true
-  ).getPoints(60);
-  return new THREE.ShapeGeometry(new THREE.Shape(outline.map((p) => new THREE.Vector2(p.x, p.y))));
+  ).getPoints(64);
+  return new THREE.ShapeGeometry(new THREE.Shape(rim.map((p) => new THREE.Vector2(p.x, p.y))));
 }
 
 const SOFT_EDGE = { bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 4, curveSegments: 40 };
+// For shapes that should read as painted on.
+const FLAT_EDGE = { bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2, curveSegments: 48 };
 
-// An open smile: corners at the top, a shallow upper line and a full lower curve.
+// An open smile: corners at the top, the upper line dipping between them, and a full lower curve.
 function smileShape(width: number, top: number, drop: number, depth: number) {
   const shape = new THREE.Shape();
   shape.moveTo(-width, top);
   shape.quadraticCurveTo(0, top - drop, width, top);
-  shape.bezierCurveTo(width * 0.74, top - depth * 0.95, width * 0.36, top - depth, 0, top - depth);
-  shape.bezierCurveTo(-width * 0.36, top - depth, -width * 0.74, top - depth * 0.95, -width, top);
+  shape.bezierCurveTo(width * 0.8, top - depth * 0.9, width * 0.4, top - depth, 0, top - depth);
+  shape.bezierCurveTo(-width * 0.4, top - depth, -width * 0.8, top - depth * 0.9, -width, top);
+  return shape;
+}
+
+function oval(x: number, y: number, width: number, height: number) {
+  const shape = new THREE.Shape();
+  shape.absellipse(x, y, width, height, 0, Math.PI * 2);
+  return shape;
+}
+
+// A closed outline through a run of points, each edge bowed a little so it has enough points to bend.
+function outline(points: [x: number, y: number, bowX: number, bowY: number][]) {
+  const shape = new THREE.Shape();
+  const last = points[points.length - 1];
+  shape.moveTo(last[0], last[1]);
+  for (const [x, y, bowX, bowY] of points) shape.quadraticCurveTo(bowX, bowY, x, y);
   return shape;
 }
 
 type Surface = (x: number, y: number) => number;
 
+// Cuts a shape's flat faces into small pieces, so that it can bend.
+const fine = new TessellateModifier(0.045, 12);
+
 // Presses a flat shape onto a curved surface, such as the face or the chest.
 function pressed(shape: THREE.Shape, surface: Surface, depth: number, lift: number, edge = SOFT_EDGE) {
-  const geometry = new THREE.ExtrudeGeometry(shape, { ...edge, depth });
+  const geometry = fine.modify(new THREE.ExtrudeGeometry(shape, { ...edge, depth }));
   const position = geometry.getAttribute("position");
   for (let i = 0; i < position.count; i++) {
     position.setZ(i, position.getZ(i) + surface(position.getX(i), position.getY(i)) + lift);
@@ -249,10 +367,72 @@ function pressed(shape: THREE.Shape, surface: Surface, depth: number, lift: numb
   return geometry;
 }
 
+// The right eye: a round white, a big dark iris that lightens toward the bottom, and the line of the lid.
+// The left eye is its mirror.
+function buildEye(surface: Surface) {
+  const iris = pressed(oval(EYE_X, EYE_Y - 0.006, 0.152, 0.152), surface, 0.004, 0.006, FLAT_EDGE);
+  const position = iris.getAttribute("position");
+  const dark = new THREE.Color("#150b08");
+  const light = new THREE.Color("#54311e");
+  const colors: number[] = [];
+  const color = new THREE.Color();
+  for (let i = 0; i < position.count; i++) {
+    color.copy(light).lerp(dark, THREE.MathUtils.smoothstep(position.getY(i), EYE_Y - 0.15, EYE_Y + 0.03));
+    colors.push(color.r, color.g, color.b);
+  }
+  iris.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+
+  const lid = new THREE.Shape();
+  const arc = (width: number, height: number, degrees: number) => {
+    const angle = THREE.MathUtils.degToRad(degrees);
+    return [EYE_X + Math.cos(angle) * width, EYE_Y + Math.sin(angle) * height] as const;
+  };
+  // Over the top of the eye, then back along its underside.
+  lid.moveTo(...arc(0.214, 0.202, 6));
+  for (let degrees = 12; degrees <= 174; degrees += 6) lid.lineTo(...arc(0.214, 0.202, degrees));
+  for (let degrees = 174; degrees >= 6; degrees -= 6) lid.lineTo(...arc(0.202, 0.172, degrees));
+
+  return {
+    white: pressed(oval(EYE_X, EYE_Y, 0.202, 0.186), surface, 0.004, 0, FLAT_EDGE),
+    iris,
+    pupil: pressed(oval(EYE_X, EYE_Y - 0.004, 0.078, 0.078), surface, 0.004, 0.012, FLAT_EDGE),
+    lid: pressed(lid, surface, 0.005, 0.014, FLAT_EDGE),
+  };
+}
+
+// The points of light in an eye. Both eyes catch the light on the same side.
+function buildGlints(surface: Surface, x: number) {
+  return mergeGeometries([
+    pressed(oval(x - 0.052, EYE_Y + 0.058, 0.042, 0.042), surface, 0.003, 0.02, FLAT_EDGE),
+    pressed(oval(x + 0.058, EYE_Y - 0.064, 0.017, 0.017), surface, 0.003, 0.02, FLAT_EDGE),
+  ]);
+}
+
+// A bold brow: blunt toward the nose, arched, and tapering to its outer end. It lies flat against the face.
+function buildBrow(surface: Surface) {
+  const geometry = strand(
+    [
+      [0.215, 0.492],
+      [0.37, 0.566],
+      [0.55, 0.572],
+      [0.73, 0.485],
+    ].map(([x, y]) => v(x, y, surface(x, y))),
+    (t) => 0.056 * Math.sqrt(Math.min(1, t / 0.07)) * (1 - 0.82 * THREE.MathUtils.smoothstep(t, 0.4, 1)),
+    { steps: 40, sides: 14 }
+  );
+  const position = geometry.getAttribute("position");
+  for (let i = 0; i < position.count; i++) {
+    const skin = surface(position.getX(i), position.getY(i));
+    position.setZ(i, skin + 0.004 + Math.max(0, position.getZ(i) - skin) * 0.3);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 // A soft round patch of colour on one cheek.
 function buildBlush(surface: Surface) {
-  const geometry = new THREE.CircleGeometry(0.15, 40);
-  geometry.translate(0.6, -0.37, 0);
+  const geometry = new THREE.CircleGeometry(0.16, 40);
+  geometry.translate(0.55, -0.31, 0);
   const position = geometry.getAttribute("position");
   for (let i = 0; i < position.count; i++) {
     position.setZ(i, surface(position.getX(i), position.getY(i)) + 0.006);
@@ -261,163 +441,177 @@ function buildBlush(surface: Surface) {
   return geometry;
 }
 
-// How far the shirt hangs open at each height: wide at the collar, a narrow gap below.
-const openingAt = (y: number) => 0.115 + 0.145 * THREE.MathUtils.smoothstep(y, -1.6, -1.04);
-
-// Cuts the opening down the front of the shirt. The collar and the plackets cover the cut.
-function openFront(geometry: THREE.BufferGeometry) {
-  const position = geometry.getAttribute("position");
-  const index = geometry.getIndex()!;
-  const kept: number[] = [];
-  for (let i = 0; i < index.count; i += 3) {
-    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
-    const x = corners.reduce((sum, corner) => sum + position.getX(corner), 0) / 3;
-    const y = corners.reduce((sum, corner) => sum + position.getY(corner), 0) / 3;
-    const z = corners.reduce((sum, corner) => sum + position.getZ(corner), 0) / 3;
-    // Above the collar the whole front is open.
-    if (z > 0 && (y > -1.05 || Math.abs(x) < openingAt(y) + 0.035)) continue;
-    kept.push(...corners);
-  }
-  geometry.setIndex(kept);
-  return geometry;
-}
-
-// The right half of the collar, folded down to a point. The left is its mirror.
-// Every edge bows a little, so each has enough points to follow the chest.
-function buildCollar(surface: Surface) {
-  const shape = new THREE.Shape();
-  shape.moveTo(0.19, -1.03);
-  shape.quadraticCurveTo(0.32, -1.02, 0.43, -1.07);
-  shape.quadraticCurveTo(0.475, -1.15, 0.46, -1.22);
-  shape.quadraticCurveTo(0.42, -1.33, 0.345, -1.41);
-  shape.quadraticCurveTo(0.26, -1.3, 0.2, -1.17);
-  shape.quadraticCurveTo(0.185, -1.1, 0.19, -1.03);
-  return pressed(shape, surface, 0.034, 0.004, { ...SOFT_EDGE, bevelSize: 0.016, bevelThickness: 0.016 });
-}
-
-// The placket down the shirt's right front edge.
-function buildPlacket(surface: Surface) {
-  const steps = 26;
-  const at = (i: number) => -1.12 - (1.6 * i) / steps;
-  const bow = (i: number) => 0.005 * Math.sin((Math.PI * i) / steps);
-  const shape = new THREE.Shape();
-  for (let i = 0; i <= steps; i++) {
-    const x = openingAt(at(i)) - 0.012 - bow(i);
-    if (i === 0) shape.moveTo(x, at(i));
-    else shape.lineTo(x, at(i));
-  }
-  for (let i = steps; i >= 0; i--) shape.lineTo(openingAt(at(i)) + 0.072 + bow(i), at(i));
-  return pressed(shape, surface, 0.02, 0);
-}
-
 // A round form turned from its outline, which runs from bottom to top.
 const turned = (points: [number, number][]) =>
   new THREE.LatheGeometry(new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(72), 48);
 
 function buildModel() {
   const head = sculpt(HEAD, { closed: true });
-  const tee = sculpt(TEE_BODY);
-  const shirt = sculpt(SHIRT_BODY);
-  const brow = strand(
-    [
-      [0.2, 0.2],
-      [0.33, 0.243],
-      [0.46, 0.235],
-      [0.56, 0.19],
-    ].map(([x, y]) => v(x, y, head.frontAt(x, y) + 0.01)),
-    (t) => 0.028 * Math.pow(Math.sin(Math.PI * (0.16 + t * 0.78)), 0.55)
-  );
-  const tongue = new THREE.Shape();
-  tongue.absellipse(0, -0.56, 0.065, 0.032, 0, Math.PI * 2);
-  const frameFront = head.frontAt(EYE_X, EYE_Y) + 0.07;
-  // The line of the upper lid.
-  const lid = strand(
-    [
-      [-0.092, 0.046],
-      [-0.045, 0.092],
-      [0.04, 0.094],
-      [0.094, 0.052],
-    ].map(([x, y]) => v(EYE_X + x, EYE_Y + y, head.frontAt(EYE_X + x, EYE_Y + y) + 0.008)),
-    (t) => 0.0125 * Math.pow(Math.sin(Math.PI * (0.15 + t * 0.7)), 0.6)
-  );
+  const shirt = sculpt(SHIRT);
+  const hips = sculpt(HIPS);
+  const face = head.frontAt;
+  const chest = shirt.frontAt;
+  const frameFront = face(EYE_X, EYE_Y) + 0.1;
 
   return {
-    frontAt: head.frontAt,
-    shirtFront: shirt.frontAt,
+    face,
+    chest,
     frameFront,
     head: paintScalp(head.geometry),
-    tee: tee.geometry,
-    shirt: openFront(shirt.geometry),
     hair: buildHair(),
-    brow,
-    lid,
+    // A bold brow: blunt toward the nose, arched, and tapering to its outer end.
+    brow: buildBrow(face),
+    eye: buildEye(face),
+    glints: mergeGeometries([buildGlints(face, EYE_X), buildGlints(face, -EYE_X)]),
     frame: buildFrame(),
     lens: buildLens(),
-    // The arm of the glasses: a short run from the hinge back into the hair.
+    // The arm of the glasses, from the hinge back to the ear.
     temple: strand(
-      [v(0.6, EYE_Y + 0.05, frameFront - 0.075), v(0.68, EYE_Y + 0.05, 0.6), v(0.74, EYE_Y + 0.04, 0.42)],
-      () => 0.019
+      [v(0.86, EYE_Y + 0.12, frameFront - 0.085), v(0.875, EYE_Y + 0.12, 0.5), v(0.885, EYE_Y + 0.1, 0.08)],
+      () => 0.02
     ),
-    blush: buildBlush(head.frontAt),
-    lips: pressed(smileShape(0.158, -0.462, 0.02, 0.137), head.frontAt, 0.008, -0.002),
-    mouth: pressed(smileShape(0.142, -0.47, 0.02, 0.118), head.frontAt, 0.01, 0.002),
-    teeth: pressed(smileShape(0.13, -0.476, 0.02, 0.048), head.frontAt, 0.012, 0.007),
-    tongue: pressed(tongue, head.frontAt, 0.008, 0.005),
-    collar: buildCollar(shirt.frontAt),
-    placket: buildPlacket(shirt.frontAt),
+    blush: buildBlush(face),
+    mouth: pressed(smileShape(0.3, -0.43, 0.075, 0.27), face, 0.006, 0, FLAT_EDGE),
+    teeth: pressed(smileShape(0.268, -0.447, 0.07, 0.115), face, 0.006, 0.006, FLAT_EDGE),
+    tongue: pressed(oval(0, -0.632, 0.13, 0.048), face, 0.006, 0.005, FLAT_EDGE),
+
+    shirt: shirt.geometry,
+    hips: hips.geometry,
+    trainer: sculpt(TRAINER).geometry,
+    sole: sculpt(SOLE).geometry,
+    // The T-shirt shows in the open neck of the shirt.
+    teeFront: pressed(
+      outline([
+        [0.2, -0.972, 0, -0.964],
+        [0, -1.215, 0.11, -1.1],
+        [-0.2, -0.972, -0.11, -1.1],
+      ]),
+      chest,
+      0.008,
+      0.003,
+      FLAT_EDGE
+    ),
+    // The right half of the collar, folded down to a point. The left is its mirror.
+    collar: pressed(
+      outline([
+        [0.27, -1, 0.17, -0.975],
+        [0.37, -1.16, 0.35, -1.07],
+        [0.3, -1.36, 0.35, -1.27],
+        [0.07, -0.985, 0.16, -1.2],
+      ]),
+      chest,
+      0.028,
+      0.01,
+      { ...SOFT_EDGE, bevelSize: 0.012, bevelThickness: 0.012 }
+    ),
+    placket: pressed(
+      outline([
+        [0.056, -1.2, 0, -1.195],
+        [0.056, -2.5, 0.06, -1.85],
+        [-0.056, -2.5, 0, -2.505],
+        [-0.056, -1.2, -0.06, -1.85],
+      ]),
+      chest,
+      0.012,
+      0
+    ),
+    pocket: pressed(
+      outline([
+        [0.48, -1.46, 0.34, -1.455],
+        [0.48, -1.7, 0.486, -1.58],
+        [0.34, -1.78, 0.41, -1.75],
+        [0.2, -1.7, 0.27, -1.75],
+        [0.2, -1.46, 0.194, -1.58],
+      ]),
+      chest,
+      0.012,
+      0.002
+    ),
     neck: turned([
-      [0.27, -0.4],
-      [0.25, -0.2],
-      [0.25, 0.1],
+      [0.25, -0.4],
+      [0.235, -0.2],
+      [0.235, 0.05],
     ]),
     // Limbs hang from their own joint, at y = 0.
-    upperSleeve: turned([
-      [0, -0.67],
-      [0.08, -0.655],
-      [0.145, -0.61],
-      [0.165, -0.54],
-      [0.172, -0.4],
-      [0.185, -0.2],
-      [0.2, -0.03],
+    sleeve: turned([
+      [0.238, -0.44],
+      [0.236, -0.4],
+      [0.225, -0.2],
+      [0.215, -0.02],
       [0.2, 0.04],
-      [0.17, 0.13],
-      [0.1, 0.185],
-      [0, 0.2],
+      [0.16, 0.1],
+      [0.09, 0.135],
+      [0, 0.145],
     ]),
-    foreSleeve: turned([
-      [0.125, -0.48],
-      [0.142, -0.46],
-      [0.15, -0.36],
-      [0.162, -0.15],
-      [0.168, 0],
-      [0.15, 0.09],
-      [0.09, 0.15],
-      [0, 0.17],
+    upperArm: turned([
+      [0, -0.72],
+      [0.09, -0.7],
+      [0.14, -0.64],
+      [0.152, -0.5],
+      [0.156, -0.2],
+      [0.16, 0],
     ]),
-    cuff: turned([
-      [0, -0.56],
-      [0.08, -0.558],
-      [0.115, -0.535],
-      [0.12, -0.46],
-      [0.115, -0.42],
+    foreArm: turned([
+      [0.105, -0.56],
+      [0.115, -0.45],
+      [0.13, -0.2],
+      [0.14, -0.02],
+      [0.13, 0.07],
+      [0.08, 0.12],
+      [0, 0.13],
+    ]),
+    // The arm at rest runs on down into the pocket.
+    pocketArm: turned([
+      [0, -0.82],
+      [0.09, -0.8],
+      [0.118, -0.72],
+      [0.122, -0.45],
+      [0.13, -0.2],
+      [0.14, -0.02],
+      [0.13, 0.07],
+      [0.08, 0.12],
+      [0, 0.13],
+    ]),
+    // One leg of the shorts, with a turned-up cuff.
+    shortsLeg: turned([
+      [0.3, -0.45],
+      [0.362, -0.45],
+      [0.366, -0.34],
+      [0.35, -0.33],
+      [0.35, -0.1],
+      [0.34, 0.02],
+    ]),
+    leg: turned([
+      [0.165, -0.62],
+      [0.175, -0.4],
+      [0.2, -0.1],
+      [0.21, 0.05],
+    ]),
+    // The round base the figure stands on.
+    base: turned([
+      [0, -0.3],
+      [1.5, -0.3],
+      [1.56, -0.275],
+      [1.58, -0.2],
+      [1.58, -0.07],
+      [1.555, -0.015],
+      [1.5, 0],
+      [0, 0],
     ]),
   };
 }
 
-// A woven check: two crossing sets of navy bands on cream, with a fine marigold line between them.
-function buildCheck(repeatX: number, repeatY: number) {
+// Gingham: two crossing sets of navy bands on off-white, darkest where they cross.
+function buildGingham(repeatX: number, repeatY: number) {
   const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#ece3d0";
+  ctx.fillStyle = "#efece4";
   ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = "rgba(38, 50, 94, 0.56)";
-  ctx.fillRect(0, 0, size * 0.42, size);
-  ctx.fillRect(0, 0, size, size * 0.42);
-  ctx.fillStyle = "rgba(226, 156, 36, 0.9)";
-  ctx.fillRect(size * 0.69, 0, size * 0.045, size);
-  ctx.fillRect(0, size * 0.69, size, size * 0.045);
+  ctx.fillStyle = "rgba(45, 62, 112, 0.52)";
+  ctx.fillRect(0, 0, size / 2, size);
+  ctx.fillRect(0, 0, size, size / 2);
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(repeatX, repeatY);
@@ -451,41 +645,54 @@ const FINGERS = [
 ];
 
 const SIDES = [-1, 1];
+const BUTTONS = [-1.34, -1.6, -1.86, -2.12, -2.36];
 
 function Skin() {
-  return <Clay color={SKIN} roughness={0.55} clearcoat={0.12} />;
+  return (
+    <meshPhysicalMaterial
+      color={SKIN}
+      roughness={0.56}
+      clearcoat={0.1}
+      clearcoatRoughness={0.5}
+      sheen={0.35}
+      sheenColor="#ff9c78"
+      sheenRoughness={0.5}
+    />
+  );
 }
 
-// The shirt's cloth, with the check laid on it.
-function Check({ map }: { map: THREE.Texture }) {
-  return <meshStandardMaterial map={map} roughness={0.88} side={THREE.DoubleSide} />;
+// The shirt's cloth, with the gingham laid on it.
+function Gingham({ map }: { map: THREE.Texture }) {
+  return <meshStandardMaterial map={map} roughness={0.9} side={THREE.DoubleSide} />;
+}
+
+function Khaki() {
+  return <meshStandardMaterial color={KHAKI} roughness={0.88} side={THREE.DoubleSide} />;
 }
 
 export function MiniVipin({ active }: { active: boolean }) {
   const age = useAge(active);
   const model = useMemo(buildModel, []);
   const fade = useMemo(buildFade, []);
-  // The same check at the right size for each piece of the shirt.
-  const checks = useMemo(
+  // The same gingham at the right size for each piece of the shirt.
+  const cloth = useMemo(
     () => ({
-      body: buildCheck(17, 12),
-      upper: buildCheck(5, 4),
-      fore: buildCheck(4, 3),
-      flat: buildCheck(4.6, 4.6),
-      band: buildCheck(7, 2),
+      body: buildGingham(12, 5),
+      sleeve: buildGingham(5, 2),
+      flat: buildGingham(3.45, 3.45),
+      band: buildGingham(8, 1.6),
     }),
     []
   );
   useEffect(
     () => () => {
       fade.dispose();
-      Object.values(checks).forEach((texture) => texture.dispose());
+      Object.values(cloth).forEach((texture) => texture.dispose());
     },
-    [fade, checks]
+    [fade, cloth]
   );
 
   const head = useRef<THREE.Group>(null);
-  const body = useRef<THREE.Group>(null);
   const arm = useRef<THREE.Group>(null);
   const forearm = useRef<THREE.Group>(null);
   const eyes = useRef<THREE.Group>(null);
@@ -496,87 +703,102 @@ export function MiniVipin({ active }: { active: boolean }) {
     const raised = easeOut(progress(t, 0.3, 0.85));
     const waving = moving ? raised * (1 - progress(t, 3.5, 4.1)) : 0;
     if (arm.current && forearm.current) {
-      arm.current.rotation.z = 0.14 + raised * 0.8;
-      forearm.current.rotation.z = raised * 1.95 + Math.sin(t * 9) * 0.26 * waving;
+      arm.current.rotation.z = 0.15 + raised * 0.44;
+      forearm.current.rotation.z = 0.1 + raised * 1.96 + Math.sin(t * 9) * 0.26 * waving;
     }
     if (head.current) {
-      head.current.rotation.z = 0.05 + (moving ? Math.sin(t * 2) * 0.035 : 0);
-      head.current.rotation.y = -0.06 + (moving ? Math.sin(t * 0.9) * 0.08 : 0);
+      head.current.rotation.z = 0.03 + (moving ? Math.sin(t * 2) * 0.025 : 0);
+      head.current.rotation.y = -0.04 + (moving ? Math.sin(t * 0.9) * 0.07 : 0);
     }
-    if (body.current) body.current.scale.y = 1 + (moving ? Math.sin(t * 1.8) * 0.005 : 0);
     if (eyes.current) {
       const blink = moving && t % 2.6 > 2.47 ? 0.08 : 1;
       eyes.current.scale.y += (blink - eyes.current.scale.y) * 0.55;
     }
   });
 
-  const eyeFront = model.frontAt(EYE_X, EYE_Y);
-
   return (
-    // Cropped at the waist by the bottom of the stage.
-    <group scale={0.88} position={[0, -0.72, 0]} rotation={[0, 0.08, 0]}>
+    // Head to toe on a round base, which stands just above the bottom edge of the stage.
+    <group scale={0.54} position={[0, -0.13, 0]} rotation={[0, 0.06, 0]}>
+      {/* The head is big for the body, as a figure's is. It grows from the chin. */}
+      <group position={[0, 0.063, 0]} scale={1.07}>
       <group ref={head}>
         <mesh castShadow receiveShadow geometry={model.head}>
-          <meshPhysicalMaterial vertexColors roughness={0.55} clearcoat={0.12} clearcoatRoughness={0.35} />
+          <meshPhysicalMaterial
+            vertexColors
+            roughness={0.56}
+            clearcoat={0.1}
+            clearcoatRoughness={0.5}
+            sheen={0.35}
+            sheenColor="#ff9c78"
+            sheenRoughness={0.5}
+          />
         </mesh>
         <mesh geometry={model.hair.mass}>
-          <meshStandardMaterial color="#151112" roughness={0.95} />
+          <meshStandardMaterial color="#131113" roughness={0.95} />
         </mesh>
         <mesh castShadow geometry={model.hair.locks}>
-          <Clay color={HAIR} roughness={0.48} clearcoat={0.32} />
+          <meshPhysicalMaterial vertexColors roughness={0.6} sheen={0.55} sheenColor="#a9afbb" sheenRoughness={0.5} />
         </mesh>
+
+        {/* Round ears that stand out from the head */}
         {SIDES.map((side) => (
-          <mesh
-            key={side}
-            castShadow
-            position={[side * 0.93, -0.14, -0.05]}
-            rotation={[0, side * 0.35, side * -0.1]}
-            scale={[0.36, 1, 0.72]}
-          >
-            <sphereGeometry args={[0.17, 28, 28]} />
-            <Skin />
-          </mesh>
+          <group key={side} position={[side * 0.92, 0.02, -0.06]} rotation={[0, side * 0.6, side * -0.06]}>
+            <mesh castShadow scale={[0.5, 1, 0.8]}>
+              <sphereGeometry args={[0.29, 28, 28]} />
+              <Skin />
+            </mesh>
+            <mesh position={[side * 0.05, -0.01, 0.08]} scale={[0.32, 0.62, 0.46]}>
+              <sphereGeometry args={[0.29, 24, 24]} />
+              <meshStandardMaterial color="#d2906c" roughness={0.7} />
+            </mesh>
+          </group>
         ))}
 
-        {/* Small dark eyes under the line of the lid */}
+        {/* Big round eyes. They close around their own middle to blink. */}
         <group ref={eyes} position={[0, EYE_Y, 0]}>
-          {SIDES.map((side) => (
-            <group key={side} position={[side * EYE_X, 0, eyeFront - 0.012]} rotation={[0, side * 0.22, 0]}>
-              <mesh scale={[0.086, 0.104, 0.04]}>
-                <sphereGeometry args={[1, 32, 32]} />
-                <Clay color="#2c1b13" roughness={0.22} clearcoat={0.9} />
-              </mesh>
-              <mesh position={[0.024, 0.034, 0.033]}>
-                <sphereGeometry args={[0.019, 16, 16]} />
-                <meshBasicMaterial color="#ffffff" />
-              </mesh>
-            </group>
-          ))}
+          <group position={[0, -EYE_Y, 0]}>
+            {SIDES.map((side) => (
+              <group key={side} scale={[side, 1, 1]}>
+                <mesh geometry={model.eye.white}>
+                  <Clay color="#fbf8f2" roughness={0.35} clearcoat={0.4} />
+                </mesh>
+                <mesh geometry={model.eye.iris}>
+                  <meshPhysicalMaterial vertexColors roughness={0.25} clearcoat={0.8} clearcoatRoughness={0.15} />
+                </mesh>
+                <mesh geometry={model.eye.pupil}>
+                  <Clay color="#0c0706" roughness={0.25} clearcoat={0.8} />
+                </mesh>
+              </group>
+            ))}
+            <mesh geometry={model.glints}>
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+          </group>
         </group>
         {SIDES.map((side) => (
-          <mesh key={side} geometry={model.lid} scale={[side, 1, 1]}>
-            <meshStandardMaterial color="#2a1a15" roughness={0.6} side={THREE.DoubleSide} />
+          <mesh key={side} geometry={model.eye.lid} scale={[side, 1, 1]}>
+            <meshStandardMaterial color="#231612" roughness={0.6} side={THREE.DoubleSide} />
           </mesh>
         ))}
         {SIDES.map((side) => (
           <mesh key={side} geometry={model.brow} scale={[side, 1, 1]}>
-            <meshStandardMaterial color={HAIR} roughness={0.7} side={THREE.DoubleSide} />
+            <meshStandardMaterial color="#1a1718" roughness={0.75} side={THREE.DoubleSide} />
           </mesh>
         ))}
 
-        {/* A button nose */}
-        <mesh position={[0, -0.3, model.frontAt(0, -0.3) - 0.012]} scale={[1.1, 0.85, 0.9]}>
-          <sphereGeometry args={[0.055, 24, 24]} />
+        {/* A small round nose */}
+        <mesh position={[0, -0.13, model.face(0, -0.13) - 0.035]} scale={[1.15, 0.85, 0.8]}>
+          <sphereGeometry args={[0.1, 28, 28]} />
           <Skin />
         </mesh>
 
         {SIDES.map((side) => (
           <mesh key={side} geometry={model.blush} scale={[side, 1, 1]}>
             <meshStandardMaterial
-              color="#ea7f68"
+              color="#ec7f66"
               alphaMap={fade}
               transparent
-              opacity={0.42}
+              opacity={0.34}
               roughness={0.7}
               depthWrite={false}
               side={THREE.DoubleSide}
@@ -584,29 +806,27 @@ export function MiniVipin({ active }: { active: boolean }) {
           </mesh>
         ))}
 
-        <mesh geometry={model.lips}>
-          <Clay color="#c98469" roughness={0.5} />
-        </mesh>
+        {/* A wide, open smile */}
         <mesh geometry={model.mouth}>
-          <Clay color="#6d2b27" roughness={0.6} clearcoat={0} />
+          <Clay color="#74292a" roughness={0.6} clearcoat={0} />
         </mesh>
         <mesh geometry={model.tongue}>
-          <Clay color="#e2877d" roughness={0.45} />
+          <Clay color="#e58a80" roughness={0.45} />
         </mesh>
         <mesh geometry={model.teeth}>
-          <Clay color="#fffaf2" roughness={0.22} clearcoat={0.8} />
+          <Clay color="#fffaf2" roughness={0.3} clearcoat={0.5} />
         </mesh>
 
         {/* Black glasses */}
         {SIDES.map((side) => (
           <group
             key={side}
-            position={[side * 0.345, EYE_Y, model.frameFront]}
-            rotation={[0, side * 0.28, 0]}
-            scale={[side, 1, 1]}
+            position={[side * (EYE_X + 0.035), EYE_Y, model.frameFront]}
+            rotation={[0, side * 0.2, 0]}
+            scale={[side * 1.08, 1.04, 1]}
           >
             <mesh castShadow geometry={model.frame}>
-              <Clay color={FRAME} roughness={0.18} clearcoat={1} />
+              <Clay color={FRAME} roughness={0.2} clearcoat={1} />
             </mesh>
             <mesh geometry={model.lens}>
               <meshPhysicalMaterial
@@ -621,83 +841,80 @@ export function MiniVipin({ active }: { active: boolean }) {
             </mesh>
           </group>
         ))}
-        <mesh position={[0, EYE_Y + 0.07, model.frameFront + 0.028]} rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[0.019, 0.13, 8, 16]} />
-          <Clay color={FRAME} roughness={0.18} clearcoat={1} />
+        <mesh position={[0, EYE_Y + 0.1, model.frameFront + 0.065]} rotation={[0, 0, Math.PI / 2]}>
+          <capsuleGeometry args={[0.026, 0.17, 8, 16]} />
+          <Clay color={FRAME} roughness={0.2} clearcoat={1} />
         </mesh>
         {SIDES.map((side) => (
           <mesh key={side} geometry={model.temple} scale={[side, 1, 1]}>
-            <Clay color={FRAME} roughness={0.18} clearcoat={1} />
+            <Clay color={FRAME} roughness={0.2} clearcoat={1} />
           </mesh>
         ))}
       </group>
+      </group>
 
-      <group ref={body}>
-        <mesh receiveShadow geometry={model.neck} position={[0, -0.72, -0.08]}>
-          <Skin />
-        </mesh>
+      <mesh receiveShadow geometry={model.neck} position={[0, -0.72, -0.04]}>
+        <Skin />
+      </mesh>
 
-        {/* A white T-shirt */}
-        <mesh receiveShadow geometry={model.tee}>
-          <Clay color={TEE} roughness={0.92} clearcoat={0} />
-        </mesh>
-        <mesh receiveShadow position={[0, -0.99, -0.03]} rotation={[Math.PI / 2 + 0.25, 0, 0]}>
-          <torusGeometry args={[0.285, 0.036, 16, 64]} />
-          <Clay color={TEE} roughness={0.92} clearcoat={0} />
-        </mesh>
+      {/* The neck of a white T-shirt */}
+      <mesh position={[0, -0.985, -0.01]} rotation={[Math.PI / 2 + 0.2, 0, Math.PI / 2 - 1.05]}>
+        <torusGeometry args={[0.258, 0.04, 16, 48, 2.1]} />
+        <Clay color={TEE} roughness={0.92} clearcoat={0} />
+      </mesh>
+      <mesh geometry={model.teeFront}>
+        <Clay color={TEE} roughness={0.92} clearcoat={0} />
+      </mesh>
 
-        {/* A check shirt, worn open over it */}
-        <mesh castShadow receiveShadow geometry={model.shirt}>
-          <Check map={checks.body} />
+      {/* A short-sleeved gingham shirt, buttoned */}
+      <mesh castShadow receiveShadow geometry={model.shirt}>
+        <Gingham map={cloth.body} />
+      </mesh>
+      {/* The collar's band, around the back of the neck */}
+      <group position={[0, -0.99, -0.03]} rotation={[0, -0.63, 0]} scale={[1, 1, 0.95]}>
+        <mesh castShadow rotation={[-Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.3, 0.055, 14, 48, 4.4]} />
+          <Gingham map={cloth.band} />
         </mesh>
-        {/* The collar's band, around the back of the neck */}
-        <group position={[0, -1.01, -0.02]} rotation={[0, -0.7, 0]} scale={[1, 1, 0.92]}>
-          <mesh castShadow rotation={[-Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.335, 0.066, 14, 48, 4.54]} />
-            <Check map={checks.band} />
+      </group>
+      {SIDES.map((side) => (
+        <mesh key={side} castShadow receiveShadow geometry={model.collar} scale={[side, 1, 1]}>
+          <Gingham map={cloth.flat} />
+        </mesh>
+      ))}
+      <mesh receiveShadow geometry={model.placket}>
+        <Gingham map={cloth.flat} />
+      </mesh>
+      <mesh receiveShadow geometry={model.pocket}>
+        <Gingham map={cloth.flat} />
+      </mesh>
+      {BUTTONS.map((y) => (
+        <mesh key={y} position={[0, y, model.chest(0, y) + 0.026]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.03, 0.03, 0.016, 24]} />
+          <Clay color="#f7f4ee" roughness={0.3} clearcoat={0.6} />
+        </mesh>
+      ))}
+
+      {/* One arm waves; the other hand is in a pocket */}
+      {SIDES.map((side) => (
+        <group
+          key={side}
+          ref={side > 0 ? arm : undefined}
+          position={[side * 0.61, -1.35, 0]}
+          rotation={[0, 0, side > 0 ? 0.15 : -0.22]}
+        >
+          <mesh castShadow geometry={model.sleeve}>
+            <Gingham map={cloth.sleeve} />
           </mesh>
-        </group>
-        {SIDES.map((side) => (
-          <group key={side} scale={[side, 1, 1]}>
-            <mesh castShadow receiveShadow geometry={model.collar}>
-              <Check map={checks.flat} />
-            </mesh>
-            <mesh receiveShadow geometry={model.placket}>
-              <Check map={checks.flat} />
-            </mesh>
-          </group>
-        ))}
-        {[-1.42, -1.7, -1.98].map((y) => (
-          <mesh
-            key={y}
-            position={[-openingAt(y) - 0.03, y, model.shirtFront(openingAt(y) + 0.03, y) + 0.032]}
-            rotation={[Math.PI / 2, 0, 0]}
-          >
-            <cylinderGeometry args={[0.027, 0.027, 0.02, 24]} />
-            <Clay color="#2b2a33" roughness={0.35} clearcoat={0.6} />
+          <mesh castShadow geometry={model.upperArm}>
+            <Skin />
           </mesh>
-        ))}
-
-        {/* One arm relaxed, one raised to wave */}
-        {SIDES.map((side) => (
-          <group
-            key={side}
-            ref={side > 0 ? arm : undefined}
-            position={[side * 0.66, -1.25, 0]}
-            rotation={[0, 0, side * 0.14]}
-          >
-            <mesh castShadow geometry={model.upperSleeve}>
-              <Check map={checks.upper} />
-            </mesh>
-            <group ref={side > 0 ? forearm : undefined} position={[0, -0.5, 0]} rotation={[0, 0, side * -0.2]}>
-              <mesh castShadow geometry={model.foreSleeve}>
-                <Check map={checks.fore} />
+          {side > 0 ? (
+            <group ref={forearm} position={[0, -0.6, 0]} rotation={[0, 0, 0.1]}>
+              <mesh castShadow geometry={model.foreArm}>
+                <Skin />
               </mesh>
-              {/* The T-shirt's sleeve shows at the wrist */}
-              <mesh geometry={model.cuff}>
-                <Clay color={TEE} roughness={0.92} clearcoat={0} />
-              </mesh>
-              <group position={[0, -0.64, 0]} rotation={[0, 0, Math.PI]} scale={0.86}>
+              <group position={[0, -0.66, 0]} rotation={[0, 0, Math.PI]} scale={0.98}>
                 <mesh castShadow scale={[1, 1.08, 0.5]}>
                   <sphereGeometry args={[0.205, 32, 32]} />
                   <Skin />
@@ -710,9 +927,55 @@ export function MiniVipin({ active }: { active: boolean }) {
                 ))}
               </group>
             </group>
+          ) : (
+            <group position={[0, -0.6, 0]} rotation={[-0.25, 0, 0.43]}>
+              <mesh castShadow geometry={model.pocketArm}>
+                <Skin />
+              </mesh>
+            </group>
+          )}
+        </group>
+      ))}
+
+      {/* Khaki shorts */}
+      <mesh castShadow geometry={model.hips}>
+        <Khaki />
+      </mesh>
+      {SIDES.map((side) => (
+        <group key={side} position={[side * 0.34, 0, 0]}>
+          <mesh castShadow geometry={model.shortsLeg} position={[0, -2.72, 0]} scale={[1, 1, 1.2]}>
+            <Khaki />
+          </mesh>
+          <mesh castShadow geometry={model.leg} position={[0, -3.1, 0]}>
+            <Skin />
+          </mesh>
+
+          {/* A white trainer */}
+          <group position={[side * 0.02, FLOOR, -0.03]} rotation={[0, side * 0.22, 0]}>
+            <mesh castShadow geometry={model.sole}>
+              <Clay color="#e6e1d8" roughness={0.7} clearcoat={0} />
+            </mesh>
+            <mesh castShadow geometry={model.trainer}>
+              <Clay color={SHOE} roughness={0.5} clearcoat={0.15} />
+            </mesh>
+            {[
+              [0.3, 0.27],
+              [0.268, 0.34],
+              [0.236, 0.41],
+            ].map(([y, z]) => (
+              <mesh key={z} position={[0, y, z]} rotation={[0, 0, Math.PI / 2]}>
+                <capsuleGeometry args={[0.014, 0.2, 6, 12]} />
+                <Clay color="#d9d5cd" roughness={0.6} clearcoat={0} />
+              </mesh>
+            ))}
           </group>
-        ))}
-      </group>
+        </group>
+      ))}
+
+      {/* The base */}
+      <mesh receiveShadow geometry={model.base} position={[0, FLOOR, 0.1]}>
+        <Clay color="#f3f0e9" roughness={0.45} clearcoat={0.2} />
+      </mesh>
     </group>
   );
 }
