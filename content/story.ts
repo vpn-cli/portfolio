@@ -19,6 +19,24 @@ export interface StoryChapter {
   link?: { href: string; label: string };
 }
 
+// Short replies to being waved at, spun or patted. The pat count is added in front when it is known.
+export const REPLIES = {
+  wave: "Hi!",
+  dance: "Yay!",
+  dizzy: "Whoa. Everything is spinning.",
+  pat: "Hehe. Thank you.",
+} as const;
+
+// The file name of a line's voice clip under public/voice. The site and scripts/story-voice/generate.mjs
+// both use it, so a line whose words change simply has no clip until the voice is made again.
+export function clipId(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index++) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
 const section = (id: string) => `[data-story="${id}"]`;
 
 const HOME: StoryChapter[] = [
@@ -192,6 +210,14 @@ function caseStudy(slug: string): StoryChapter[] {
     },
   ];
 }
+
+// Every page with a story. scripts/story-voice/generate.mjs reads this to voice each line.
+export const STORY_PAGES = [
+  "/",
+  "/about",
+  "/projects",
+  ...Object.keys(CASE_STUDY_OPENINGS).map((slug) => `/work/${slug}`),
+];
 
 export function storyFor(pathname: string): StoryChapter[] {
   if (pathname === "/") return HOME;

@@ -12,6 +12,7 @@
     "start:check": "set NEXT_DIST_DIR=.next-verify&& next start -p 3100",
     "lint": "next lint",
     "spotify:connect": "node scripts/spotify-connect.mjs",
+    "story:voice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/story-voice/generate.mjs",
     "postinstall": "node scripts/add-si-linkedin.js"
   },
   "dependencies": {

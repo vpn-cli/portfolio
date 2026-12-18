@@ -1,0 +1,9 @@
+{
+  "name": "story-voice",
+  "private": true,
+  "type": "module",
+  "description": "Makes the mascot's voice clips with Kokoro, a speech model that runs locally. Not part of the site's build.",
+  "dependencies": {
+    "kokoro-js": "1.2.1"
+  }
+}
