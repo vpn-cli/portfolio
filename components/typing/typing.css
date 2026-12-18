@@ -489,6 +489,31 @@
   cursor: progress;
 }
 
+/* Beside the solid button, one tone down from the field. */
+.tt-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 54px;
+  padding: 0 24px;
+  border-radius: 9999px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--tt-ink);
+  background-color: var(--tt-tone);
+  cursor: pointer;
+  transition: background-color var(--m-t-hover) var(--m-ease-out);
+}
+
+.tt-share:hover {
+  background-color: oklch(0.2 0.045 34 / 0.2);
+}
+
+.tt-share svg {
+  width: 17px;
+  height: 17px;
+}
+
 /* In handwriting, so it carries no digits. */
 .tt-verdict {
   max-width: none;
@@ -757,6 +782,7 @@
   .tt-words,
   .tt-restart,
   .tt-lane-fill,
+  .tt-share,
   .tt-board .tt-face .rec-avatar {
     transition: none;
   }

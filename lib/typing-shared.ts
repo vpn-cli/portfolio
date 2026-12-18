@@ -36,6 +36,16 @@ export const wordsPerMinute = (characters: number, seconds: number) =>
 export const scoreOf = (words: string[], typed: string[], current: string, seconds: Duration) =>
   Math.round(wordsPerMinute(correctCharacters(words, typed, current), seconds));
 
+/** The page a shared result links to. Its link preview is a picture of the result. */
+export const resultPath = (seconds: Duration, wpm: number) => `/typing/${seconds}/${wpm}`;
+
+/** A shared result's address read back, or null for one the test can't produce. */
+export function readResultPath(seconds: string, wpm: string): { seconds: Duration; wpm: number } | null {
+  if (seconds !== "15" && seconds !== "30") return null;
+  if (!/^(0|[1-9]\d{0,2})$/.test(wpm) || Number(wpm) > MAX_WPM) return null;
+  return { seconds: Number(seconds) as Duration, wpm: Number(wpm) };
+}
+
 /** What a test sends to be put on the board: the words it showed, up to the one being typed, and what was typed. */
 export interface TypingRun {
   seconds: Duration;

@@ -89,6 +89,11 @@ export interface AnalyticsEvents {
     wpm: number;
     pending: boolean;
   };
+  typing_result_shared: {
+    seconds: number;
+    wpm: number;
+    beat: boolean;
+  };
 }
 
 interface QueuedEvent {

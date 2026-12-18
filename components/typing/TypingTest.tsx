@@ -1,7 +1,8 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Share } from "lucide-react";
+import { notify } from "@/components/feedback/notify";
 import { trackEvent } from "@/lib/analytics";
 import {
   DURATIONS,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/typing-shared";
 import { VIPIN_BEST_WPM } from "./best";
 import { Board } from "./Board";
+import { copyText, shareText } from "./share";
 import { WORDS } from "./words";
 import "./typing.css";
 
@@ -110,9 +112,11 @@ function verdict(wpm: number) {
 }
 
 // A 15 or 30 second typing test against Vipin's best speed. The whole card is drawn here, on a
-// field of its own colour, so it looks the same in the light and the dark theme.
-export function TypingTest({ titleId }: { titleId: string }) {
-  const [duration, setDuration] = useState<Duration>(30);
+// field of its own colour, so it looks the same in the light and the dark theme. `startWith` picks
+// the length to begin with (a shared result's page uses the length that was shared); otherwise it is
+// the visitor's last choice.
+export function TypingTest({ titleId, startWith }: { titleId: string; startWith?: Duration }) {
+  const [duration, setDuration] = useState<Duration>(startWith ?? 30);
   const [words, setWords] = useState<string[] | null>(null);
   const [typed, setTyped] = useState<string[]>([]);
   const [current, setCurrent] = useState("");
@@ -153,9 +157,9 @@ export function TypingTest({ titleId }: { titleId: string }) {
     try {
       if (localStorage.getItem(DURATION_KEY) === "15") saved = 15;
     } catch {}
-    reset(saved);
+    reset(startWith ?? saved);
     return () => clearInterval(timer.current);
-  }, [reset]);
+  }, [reset, startWith]);
 
   const finish = useCallback(() => {
     clearInterval(timer.current);
@@ -413,6 +417,14 @@ function Results({
         ? `You typed ${result.wpm} words a minute, a tie with Vipin.`
         : `You typed ${result.wpm} words a minute, ${VIPIN_BEST_WPM - result.wpm} short of Vipin’s ${VIPIN_BEST_WPM}.`;
 
+  // Copies a line about the result and a link to its own page, whose preview is a picture of it.
+  const share = async () => {
+    const text = shareText(result.duration, result.wpm);
+    trackEvent("typing_result_shared", { seconds: result.duration, wpm: result.wpm, beat: result.wpm > VIPIN_BEST_WPM });
+    if (await copyText(text)) notify("Copied", "Your result and its link, ready to paste.");
+    else notify("Couldn’t copy it, so here it is", text);
+  };
+
   return (
     <div
       ref={rootRef}
@@ -466,6 +478,10 @@ function Results({
           Try again
         </button>
         <span className="tt-keys">or press Enter</span>
+        <button type="button" className="tt-share" onClick={share} data-press>
+          <Share aria-hidden="true" />
+          Share
+        </button>
         <p className="tt-verdict" aria-hidden="true">
           {verdict(result.wpm)}
           {result.newBest && <span> A new best for you.</span>}

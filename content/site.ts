@@ -1,4 +1,5 @@
 import { projects, CaseStudy } from "@/data/projects";
+import { SITE_URL } from "./site-url";
 
 export type Project = CaseStudy;
 export type { CaseStudy };
@@ -40,7 +41,7 @@ export const siteConfig = {
   name: "Vipin Kaushik",
   firstName: "Vipin",
   // Where the site is deployed: metadataBase, the sitemap and links people share use it.
-  url: "https://vipin-kaushik.vercel.app",
+  url: SITE_URL,
   role: "Full-Stack Developer & Backend Systems Engineer",
   city: "New Delhi",
   country: "India",

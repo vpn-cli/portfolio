@@ -52,3 +52,12 @@ export const PROJECT_THEMES: Record<string, { field: string; ink: string; inkSof
   sockets: { field: "#fade5c", ink: "#1a150b", inkSoft: "#473c24", title: "#ce110d", chip: "#e5c750", dot: "#db2d27" },
   "stream-mart": { field: "#051c30", ink: "#eef4fa", inkSoft: "#b2c3d4", title: "#4be3eb", chip: "#112f49", dot: "#43d5dc" },
 };
+
+// components/typing/typing.css
+export const TYPING = {
+  field: "#f67656", // --tt-field
+  beat: "#50c587", // .tt[data-beat] --tt-field
+  ink: "#270d08", // --tt-ink
+  paper: "#fbf7ef", // --tt-paper
+  tone: "rgba(39, 13, 8, 0.14)", // --tt-tone
+};
