@@ -48,7 +48,7 @@ export function warmVoice(text: string) {
   if (url) warmSound(url);
 }
 
-// Plays one sound by itself, for when the voice is off but the site's sounds are on.
+// Plays one sound by itself, such as the giggle when the voice is off.
 export function playSound(url: string) {
   const sound = new Audio(fetched.get(url) ?? url);
   sound.play().catch(() => {});

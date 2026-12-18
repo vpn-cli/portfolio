@@ -43,8 +43,8 @@ count; the voice leaves those to the giggle. The giggle is a recording of a pers
   Both are Creative Commons 0 (public domain), so no credit is required. The file here is Freesound's
   MP3 preview, converted to mono, trimmed and levelled.
 
-She giggles when the voice is on, or when the visitor has turned the site's sounds on in the header.
-With both off the site stays silent.
+Every pat gets the giggle, also with the voice off and the site's sounds off: a pat is a click on her,
+so the visitor asked for it. Nothing else she does makes a sound unless the voice is on.
 
 ## After changing a line
 

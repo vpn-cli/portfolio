@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
 import { ArrowDown, ArrowRight, Volume2, VolumeX, X } from "lucide-react";
 import { ASKS, MASCOT, PAT_REPLIES, REPLIES, storyFor } from "@/content/story";
-import { isSoundEnabled } from "@/components/feedback/sound";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { LENIS_EXPO_EASING, useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import type { MascotReaction } from "@/components/three/MascotScene";
@@ -149,8 +148,8 @@ export function Narrator() {
     }
     setTalking(true);
     if (aloud) return speak(voiced ?? said, () => setTalking(false), lead);
-    // With the voice off she still giggles, if the visitor has turned the site's sounds on.
-    if (lead && isSoundEnabled()) playSound(lead);
+    // A pat always gets its giggle, with the voice off and the site's sounds off too: the visitor asked for it by patting.
+    if (lead) playSound(lead);
     const done = setTimeout(() => setTalking(false), said.split(" ").length * WORD_MS + 200);
     return () => clearTimeout(done);
   }, [said, voiced, lead, aloud]);
@@ -241,6 +240,7 @@ export function Narrator() {
 
   const react = (reaction: MascotReaction, pats: number | null) => {
     if (quiet) {
+      if (reaction === "pat") playSound(GIGGLE);
       setQuietMode(false);
       setAt((now) => now && { ...now, line: 0 });
       setOpen(true);
