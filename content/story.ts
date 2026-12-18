@@ -88,7 +88,7 @@ const HOME: StoryChapter[] = [
     lines: [
       { text: "First up is Vipin’s music. Suggest the next song and I’ll pretend it was my idea." },
       {
-        text: "Don’t take my word for the rest. I’m biased. The résumé is one page, and the green squares come straight from GitHub.",
+        text: "Don’t take my word for the rest. I’m biased. The résumé is one page, and the contributions come straight from GitHub.",
         blush: true,
       },
     ],
