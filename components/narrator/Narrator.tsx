@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
 import { ArrowDown, ArrowRight, Volume2, VolumeX, X } from "lucide-react";
-import { MASCOT, storyFor } from "@/content/story";
+import { MASCOT, REPLIES, storyFor } from "@/content/story";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { LENIS_EXPO_EASING, useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import type { MascotReaction } from "@/components/three/MascotScene";
@@ -12,16 +12,11 @@ import { trackEvent } from "@/lib/analytics";
 import { whenPageRevealed } from "@/lib/page-reveal";
 import { GlassBubble } from "./GlassBubble";
 import { MascotFigure } from "./MascotFigure";
+import { speak, unlockVoice, warmVoice } from "./voice";
 import "./narrator.css";
 
 const QUIET_KEY = "portfolio-story";
 const WORD_MS = 95;
-
-const REACTIONS: Record<Exclude<MascotReaction, "pat">, string> = {
-  wave: "Hi!",
-  dance: "Yay!",
-  dizzy: "Whoa. Everything is spinning.",
-};
 
 // The mascot stands in the corner of every page that has a story and tells it as its sections scroll by.
 export function Narrator() {
@@ -32,8 +27,9 @@ export function Narrator() {
   const [present, setPresent] = useState(false);
   const [at, setAt] = useState<{ chapter: number; line: number } | null>(null);
   const [open, setOpen] = useState(false);
-  // A short reply to being patted, said before the story goes on.
-  const [aside, setAside] = useState<string | null>(null);
+  // A short reply to being patted, said before the story goes on. The pat count changes with every pat,
+  // so it has no recording: the words show the count and the voice says the plain thank-you.
+  const [aside, setAside] = useState<{ text: string; voice: string } | null>(null);
   const [talking, setTalking] = useState(false);
   const [held, setHeld] = useState(false);
   const [aloud, setAloud] = useState(false);
@@ -114,7 +110,8 @@ export function Narrator() {
   const chapter = at ? chapters[at.chapter] : undefined;
   const line = at && chapter ? chapter.lines[at.line] : undefined;
   const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-  const said = open && !quiet ? aside ?? (touch ? line?.touch : undefined) ?? line?.text ?? null : null;
+  const said = open && !quiet ? aside?.text ?? (touch ? line?.touch : undefined) ?? line?.text ?? null : null;
+  const voiced = said && aside ? aside.voice : said;
   const words = useMemo(() => said?.split(" ") ?? [], [said]);
   const hasMoreLines = Boolean(at && chapter && at.line < chapter.lines.length - 1);
 
@@ -126,23 +123,19 @@ export function Narrator() {
       return;
     }
     setTalking(true);
-    if (aloud && "speechSynthesis" in window) {
-      const speech = new SpeechSynthesisUtterance(said);
-      speech.lang = "en";
-      speech.pitch = 1.35;
-      speech.rate = 1.04;
-      speech.onend = () => setTalking(false);
-      speech.onerror = () => setTalking(false);
-      window.speechSynthesis.speak(speech);
-      return () => {
-        speech.onend = null;
-        speech.onerror = null;
-        window.speechSynthesis.cancel();
-      };
-    }
+    if (aloud) return speak(voiced ?? said, () => setTalking(false));
     const done = setTimeout(() => setTalking(false), said.split(" ").length * WORD_MS + 200);
     return () => clearTimeout(done);
-  }, [said, aloud]);
+  }, [said, voiced, aloud]);
+
+  // With the voice on, fetch the lines that come next so each starts without a gap.
+  useEffect(() => {
+    if (!aloud || !at) return;
+    const upcoming = [chapters[at.chapter]?.lines[at.line + 1], chapters[at.chapter + 1]?.lines[0]];
+    for (const next of upcoming) {
+      if (next) warmVoice((touch ? next.touch : undefined) ?? next.text);
+    }
+  }, [aloud, at, chapters, touch]);
 
   // Leave time to read, then go on to the next line or step back. Pointing at the bubble holds it.
   useEffect(() => {
@@ -199,15 +192,17 @@ export function Narrator() {
       return;
     }
     if (reaction === "pat") {
-      setAside(pats ? `That’s pat number ${pats.toLocaleString("en-US")}. Thank you.` : "Hehe. Thank you.");
+      const text = pats ? `That’s pat number ${pats.toLocaleString("en-US")}. Thank you.` : REPLIES.pat;
+      setAside({ text, voice: REPLIES.pat });
     } else {
-      setAside(REACTIONS[reaction]);
+      setAside({ text: REPLIES[reaction], voice: REPLIES[reaction] });
     }
     setOpen(true);
   };
 
   const toggleAloud = () => {
     if (at) trackEvent("story_step", { action: aloud ? "voice_off" : "voice_on", chapter: keyOf(at.chapter) });
+    if (!aloud) unlockVoice();
     setAloud((value) => !value);
   };
 
