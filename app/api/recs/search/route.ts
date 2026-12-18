@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { guard, refuse } from "@/lib/recs-guard";
 import { REC_LIMITS, normalizeQuery } from "@/lib/recs-shared";
 import { isSpotifyConfigured } from "@/lib/spotify";
-import { SpotifyBusyError, searchTracks } from "@/lib/spotify-tracks";
+import { SpotifyBusyError, recallSearch, searchTracks } from "@/lib/spotify-tracks";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,11 @@ export async function GET(req: NextRequest) {
   if (!isSpotifyConfigured()) return refuse("Song search is switched off right now.", 503);
   // Browsers say where a request comes from. Another site has no reason to use this search.
   if (req.headers.get("sec-fetch-site") === "cross-site") return refuse("That request was blocked.", 403);
+
+  // A search this server has already answered costs nothing, so it skips the rate limit check
+  // (a network call of its own). Only a search that reaches Spotify is counted.
+  const known = recallSearch(query);
+  if (known) return NextResponse.json({ tracks: known }, { headers: { "Cache-Control": RESULTS_CACHE } });
 
   const denied = await guard(req, "search");
   if (denied) return denied;

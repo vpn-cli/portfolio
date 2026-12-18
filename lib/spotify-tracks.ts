@@ -79,6 +79,12 @@ function keep(track: TrackResult) {
   remember(tracks, track.id, pick, MAX_TRACKS);
 }
 
+/** What this server already knows for a search, without asking Spotify. Null when it has to ask. */
+export function recallSearch(query: string): TrackResult[] | null {
+  const cached = searches.get(normalizeQuery(query));
+  return cached && Date.now() - cached.at < SEARCH_TTL_MS ? cached.tracks : null;
+}
+
 export function searchTracks(query: string): Promise<TrackResult[]> {
   const key = normalizeQuery(query);
 
