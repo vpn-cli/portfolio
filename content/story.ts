@@ -86,11 +86,18 @@ const HOME: StoryChapter[] = [
     id: "proof",
     target: section("home-more"),
     lines: [
+      { text: "First up is Vipin’s music. Suggest the next song and I’ll pretend it was my idea." },
       {
-        text: "Don’t take my word for it. I’m biased. The résumé is one page, and the green squares come straight from GitHub.",
+        text: "Don’t take my word for the rest. I’m biased. The résumé is one page, and the green squares come straight from GitHub.",
         blush: true,
       },
     ],
+  },
+  {
+    id: "typing",
+    target: section("home-typing"),
+    // The number is VIPIN_BEST_WPM (components/typing/best.ts); change both together.
+    lines: [{ text: "Think you’re quick? Vipin’s best is 122 words a minute. Go on, try to beat it. I’ll be gentle about it." }],
   },
   {
     id: "door",
