@@ -33,6 +33,10 @@ import { siteConfig } from "@/content/site";
 import { experiences } from "@/content/experience";
 import { trackEvent } from "@/lib/analytics";
 import type { GithubActivity } from "@/lib/github";
+import { NowPlaying } from "@/components/music/NowPlaying";
+import { PlayNext } from "@/components/recs/PlayNext";
+import { hand } from "@/components/surfaces/hand";
+import { TypingTest } from "@/components/typing/TypingTest";
 import { ContributionGraph } from "./ContributionGraph";
 // Imported rather than linked, so a new preview gets a new URL and no cache keeps the old one.
 import resumePreview from "@/public/resume-preview.webp";
@@ -222,18 +226,36 @@ function StackCard() {
 
 export function HomeMore({ activity }: { activity: GithubActivity | null }) {
   return (
-    <section aria-labelledby="more-title" data-story="home-more" className="home-section">
-      <div className="home-section-head">
-        <h2 id="more-title" data-sr="rise" className="home-h2">
-          <span>Beyond the work</span>
-        </h2>
-      </div>
-      <div className="more-grid">
-        <ResumeCard />
-        <GithubCard activity={activity} />
-        <LinkedinCard />
-        <StackCard />
-      </div>
-    </section>
+    <>
+      <section aria-labelledby="more-title" data-story="home-more" className={`home-section ${hand.variable}`}>
+        <div className="home-section-head">
+          <h2 id="more-title" data-sr="rise" className="home-h2">
+            <span>Beyond the work</span>
+          </h2>
+        </div>
+        <div className="more-grid">
+          {/* First, and full width: what is playing, and the songs visitors want played next. */}
+          <NowPlaying variant="feature" className="more-music">
+            <PlayNext />
+          </NowPlaying>
+          <ResumeCard />
+          <GithubCard activity={activity} />
+          <LinkedinCard />
+          <StackCard />
+        </div>
+      </section>
+
+      {/* The typing test closes the grid as one more band. It is a section of its own so that Mochi
+          tells its chapter when it is the thing on screen, not the whole of "Beyond the work". */}
+      <section
+        aria-labelledby="typing-title"
+        data-story="home-typing"
+        className={`home-section home-typing ${hand.variable}`}
+      >
+        <div data-sr>
+          <TypingTest titleId="typing-title" />
+        </div>
+      </section>
+    </>
   );
 }
