@@ -111,12 +111,107 @@ function Progress({ progressMs, fetchedAt, durationMs }: { progressMs: number; f
   );
 }
 
-export function NowPlaying({ className = "" }: { className?: string }) {
+interface NowPlayingProps {
+  className?: string;
+  // "feature" is the band on the home page. It keeps its place while the song loads and when there
+  // is none to show, and its children make a second column beside the song.
+  variant?: "card" | "feature";
+  children?: React.ReactNode;
+}
+
+function Bars() {
+  return (
+    <span className="np-bars" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
+// A record with a label in the artwork's colour. The dot on the label shows that it turns.
+function Disc() {
+  return (
+    <svg className="np-disc" viewBox="0 0 100 100" aria-hidden="true">
+      <circle className="np-disc-vinyl" cx="50" cy="50" r="50" />
+      <circle className="np-disc-groove" cx="50" cy="50" r="41" />
+      <circle className="np-disc-groove" cx="50" cy="50" r="32" />
+      <circle className="np-disc-label" cx="50" cy="50" r="17" />
+      <circle className="np-disc-dot" cx="50" cy="39.5" r="2.4" />
+      <circle className="np-disc-vinyl" cx="50" cy="50" r="2.6" />
+    </svg>
+  );
+}
+
+export function NowPlaying({ className = "", variant = "card", children }: NowPlayingProps) {
   const data = useNowPlaying();
   const track = data?.status === "playing" || data?.status === "recent" ? data.track : null;
   const color = useArtworkColor(track?.artwork ?? null);
+  const setup = data?.status === "unconfigured" && process.env.NODE_ENV === "development";
+  const playing = data?.status === "playing";
+  const heading = data?.status === "recent" ? `Last played ${playedAgo(data.playedAt)}` : "Playing now";
+  const field = color ? ({ "--np-art": color } as React.CSSProperties) : undefined;
 
-  if (data?.status === "unconfigured" && process.env.NODE_ENV === "development") {
+  if (variant === "feature") {
+    return (
+      // The class never changes, so the scroll reveal's own classes on this element survive a new song.
+      <article data-sr data-state={data?.status ?? "loading"} className={`np-card np-feature ${className}`} style={field}>
+        <div className="np-now">
+          <div className="np-top">
+            <h3 className="np-name">
+              <SiSpotify aria-hidden="true" />
+              Spotify
+            </h3>
+            {track && (
+              <p className="np-head">
+                {heading}
+                {playing && <Bars />}
+              </p>
+            )}
+          </div>
+
+          {track && (
+            <div className="np-body">
+              <span className="np-sleeve" aria-hidden="true">
+                <Disc />
+                {track.artwork && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="np-art" src={track.artwork} alt="" width={300} height={300} />
+                )}
+              </span>
+              <p className="np-text">
+                <a
+                  className="np-title np-cover"
+                  href={track.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="Open in Spotify"
+                  aria-label={`${track.title} by ${track.artists}, opens in Spotify`}
+                >
+                  {track.title}
+                </a>
+                <span className="np-artist">{track.artists}</span>
+              </p>
+            </div>
+          )}
+          {data && !track && (
+            <p className="np-quiet">
+              {setup
+                ? "Spotify isn’t connected yet. Add the keys to .env.local, then run npm run spotify:connect. Visitors don’t see this note."
+                : "Nothing is playing right now."}
+            </p>
+          )}
+
+          {data?.status === "playing" && (
+            <Progress progressMs={data.progressMs} fetchedAt={data.fetchedAt} durationMs={data.track.durationMs} />
+          )}
+        </div>
+        {children}
+      </article>
+    );
+  }
+
+  if (setup) {
     return (
       <div className={`np-card ${className}`} data-state="setup">
         <span className="np-head">
@@ -131,9 +226,6 @@ export function NowPlaying({ className = "" }: { className?: string }) {
   }
   if (!data || !track) return null;
 
-  const playing = data.status === "playing";
-  const heading = data.status === "recent" ? `Last played ${playedAgo(data.playedAt)}` : "Playing on my Spotify";
-
   return (
     <a
       href={track.url}
@@ -142,18 +234,12 @@ export function NowPlaying({ className = "" }: { className?: string }) {
       data-cursor-label="Open in Spotify"
       data-state={data.status}
       className={`np-card ${className}`}
-      style={color ? ({ "--np-art": color } as React.CSSProperties) : undefined}
+      style={field}
     >
       <span className="np-head">
         <SiSpotify aria-hidden="true" />
-        {heading}
-        {playing && (
-          <span className="np-bars" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-        )}
+        {data.status === "recent" ? heading : "Playing on my Spotify"}
+        {playing && <Bars />}
       </span>
       <span className="np-body">
         {track.artwork && (

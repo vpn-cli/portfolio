@@ -3,6 +3,10 @@
 The "What should I play next?" section on `/about`. A visitor picks a face, gives a name and an
 optional line about themselves, searches Spotify for a song, and can add a note. No sign-in.
 
+The home page shows the newest three picks that have a song, beside what is playing, in the Spotify
+band that opens "Beyond the work" (`components/recs/PlayNext.tsx`). It reads the same
+`GET /api/recs` as the list, so it adds no query of its own, and its button goes to `/about#songs`.
+
 ## Turning it on
 
 1. **Database.** The tables are `rec_visitors` and `song_recs` (migration `drizzle/0001_song_recs.sql`)
