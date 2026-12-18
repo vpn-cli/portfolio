@@ -1,0 +1,72 @@
+// Server only: rate limits and bot checks for the song picks.
+import { NextRequest, NextResponse } from "next/server";
+import arcjet, { shield, detectBot, tokenBucket } from "@arcjet/next";
+import { clientIp, createLocalLimiter, isKnownBotUserAgent } from "./request-guard";
+
+type Kind = "post" | "search";
+
+const base = process.env.ARCJET_KEY
+  ? arcjet({ key: process.env.ARCJET_KEY, rules: [shield({ mode: "LIVE" })] })
+  : null;
+
+// Posting: 4 in ten minutes and 12 a day from one address. Searching: 40 a minute, which is
+// more than typing can use, since the browser waits for a pause and keeps what it has seen.
+const guards = {
+  post: base
+    ?.withRule(detectBot({ mode: "LIVE", allow: [] }))
+    .withRule(tokenBucket({ mode: "LIVE", capacity: 4, refillRate: 4, interval: "10m" }))
+    .withRule(tokenBucket({ mode: "LIVE", capacity: 12, refillRate: 12, interval: "1d" })),
+  search: base
+    ?.withRule(detectBot({ mode: "LIVE", allow: [] }))
+    .withRule(tokenBucket({ mode: "LIVE", capacity: 40, refillRate: 40, interval: "1m" })),
+};
+
+const fallback = {
+  post: createLocalLimiter(4, 0.4),
+  search: createLocalLimiter(40, 40),
+};
+
+const SLOW: Record<Kind, string> = {
+  post: "That’s a lot of picks at once. Try again in a few minutes.",
+  search: "Too many searches. Give it a few seconds.",
+};
+
+export function refuse(error: string, status: number, retryAfter?: number) {
+  return NextResponse.json(
+    { error },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}),
+      },
+    }
+  );
+}
+
+/** Null when the request may go on; otherwise the reply to send instead. */
+export async function guard(req: NextRequest, kind: Kind): Promise<NextResponse | null> {
+  const aj = guards[kind];
+  if (aj) {
+    try {
+      const decision = await aj.protect(req, { requested: 1 });
+      if (decision.isDenied()) {
+        if (decision.reason.isRateLimit()) {
+          return refuse(SLOW[kind], 429, Math.max(1, Math.ceil(decision.reason.reset || 60)));
+        }
+        return refuse("That request was blocked.", 403);
+      }
+      // Most spam comes from servers, not homes. This also stops visitors on a VPN, so say so.
+      if (kind === "post" && decision.ip.isHosting()) {
+        return refuse("Posting is blocked from VPNs and data centres. Turn the VPN off and try again.", 403);
+      }
+      return null;
+    } catch (error) {
+      console.error("[recs] Arcjet check failed:", error instanceof Error ? error.message : error);
+    }
+  }
+
+  if (isKnownBotUserAgent(req.headers.get("user-agent"))) return refuse("That request was blocked.", 403);
+  const result = fallback[kind](clientIp(req));
+  return result.allowed ? null : refuse(SLOW[kind], 429, result.retryAfter);
+}
