@@ -48,6 +48,9 @@ export const siteConfig = {
   // Availability line per resume
   status: "Graduating April 2027, looking for SDE roles",
   bio: "I build full-stack web applications and the backend systems behind them, mostly with Next.js, Node.js, and PostgreSQL.",
+  // For search results and link previews, where the hero's pills aren't there to say it.
+  summary:
+    "Vipin Kaushik, a student at IIT Kharagpur, builds full-stack web applications and the backend systems behind them, mostly with Next.js, Node.js, and PostgreSQL.",
   story: "I focus on distributed systems, real-time data streaming, and scalable web architectures built with modern web standards.",
   whatIDoNow: "Today I build full-stack applications with Next.js, TypeScript, and Node.js, backed by PostgreSQL and event-driven Kafka message queues.",
   whatIDoBest: {

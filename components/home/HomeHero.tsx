@@ -226,12 +226,12 @@ export function HomeHero() {
       <div className="home-hero-body">
         <div className="home-hero-copy">
           <ul data-reveal data-reveal-order="2" aria-label="Status" className="flex flex-wrap gap-2">
+            <li className="pill pill-strong">IIT Kharagpur</li>
             <li className="pill">
               <span className="pill-dot" aria-hidden="true" />
               Looking for SDE roles
             </li>
             <li className="pill">Graduating April 2027</li>
-            <li className="pill">IIT Kharagpur</li>
           </ul>
 
           <h1 id="home-title" className="home-title">

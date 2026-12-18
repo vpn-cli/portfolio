@@ -90,6 +90,12 @@ html.dark .paper-grain::before {
   background-color: color-mix(in oklch, var(--text-primary) 7.5%, transparent);
 }
 
+/* The one pill in a row that should be read first. */
+.pill.pill-strong {
+  color: var(--bg-canvas);
+  background-color: var(--text-primary);
+}
+
 .pill-dot {
   width: 7px;
   height: 7px;
