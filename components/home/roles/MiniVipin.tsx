@@ -4,14 +4,13 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Clay, MARIGOLD, easeOut, isFinished, progress, useAge } from "./kit";
+import { Clay, easeOut, isFinished, progress, useAge } from "./kit";
 import { sculpt, seeded, strand, type Section } from "./sculpt";
 
 const SKIN = "#e8b591";
 const HAIR = "#1d1819";
 const FRAME = "#151417";
-const JACKET = "#1f2947";
-const KNIT = "#f7f0e3";
+const TEE = "#f6f1e7";
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -29,8 +28,8 @@ const HEAD: Section[] = [
   [-0.9, 0.55, 0.9, 0.38, 2.3],
 ];
 
-// A small body under it: the jacket, neck to hem, narrower than the face.
-const JACKET_BODY: Section[] = [
+// A small body under it: the shirt, neck to hem, narrower than the face.
+const SHIRT_BODY: Section[] = [
   [-0.96, 0.3, 0.25, 0.3, 2],
   [-1.03, 0.46, 0.29, 0.33, 2.1],
   [-1.12, 0.6, 0.34, 0.36, 2.2],
@@ -41,8 +40,8 @@ const JACKET_BODY: Section[] = [
   [-3.6, 0.76, 0.46, 0.43, 2.4],
 ];
 
-// The knit under it: as deep as the jacket, but narrow, since only its middle shows.
-const KNIT_BODY = JACKET_BODY.map(
+// The T-shirt under it: as deep as the shirt, but narrow, since only its middle shows.
+const TEE_BODY = SHIRT_BODY.map(
   ([y, width, front, back, square]): Section => [
     y,
     Math.min(width * 0.8 - 0.02, 0.2 - (y + 0.96) * 0.9),
@@ -52,25 +51,27 @@ const KNIT_BODY = JACKET_BODY.map(
   ]
 );
 
-const EYE_X = 0.36;
+const EYE_X = 0.345;
 const EYE_Y = -0.1;
 
 const CROWN = v(0.1, 1, -0.2).normalize();
 
-// Rings of curls around the crown: how far down each ring sits, and how many curls it holds.
-const CURL_RINGS: [polar: number, count: number][] = [
-  [0, 1],
-  [0.36, 6],
-  [0.72, 11],
-  [1.08, 15],
-  [1.4, 17],
-  [1.72, 17],
+// Rings of locks around the crown: how far down each ring starts, and how many locks it holds.
+const LOCK_RINGS: [start: number, count: number][] = [
+  [0.05, 5],
+  [0.3, 9],
+  [0.55, 13],
+  [0.8, 16],
+  [1.05, 16],
+  [1.28, 14],
 ];
 
-// A full mop of curls. Each curl is one thick lock wound into a coil over a soft ball.
+// A tousled mop: a soft mass for volume, covered in thick locks that fall away from the crown.
+// Each lock sways as it goes and ends in a loose curl.
 function buildHair() {
-  const random = seeded(11);
-  const parts: THREE.BufferGeometry[] = [];
+  const random = seeded(23);
+  const mass: THREE.BufferGeometry[] = [];
+  const locks: THREE.BufferGeometry[] = [];
   const side = new THREE.Vector3();
 
   // A direction on the head, by its angle from the crown and its turn around it.
@@ -81,63 +82,96 @@ function buildHair() {
   };
   const onScalp = (direction: THREE.Vector3, lift: number) =>
     v(direction.x * (0.9 + lift), direction.y * (1.04 + lift) + 0.02, direction.z * (0.93 + lift) - 0.03);
+  // How far the hair may reach: a fringe in front, over the ears at the sides, the nape behind.
+  const reachAt = (turn: number) => {
+    const z = Math.sin(turn);
+    return z > 0.35 ? 1.34 : z > -0.6 ? 1.4 : 1.75;
+  };
+  // Fuller on top than at the sides.
+  const fullness = (direction: THREE.Vector3) => 0.13 + 0.13 * THREE.MathUtils.smoothstep(direction.y, 0.1, 0.9);
 
-  const curl = (polar: number, turn: number, size: number, lift: number) => {
-    const outward = aim(polar, turn);
-    const centre = onScalp(outward, lift);
-    const ball = new THREE.SphereGeometry(size * 0.8, 20, 14);
-    ball.deleteAttribute("uv");
-    ball.translate(centre.x, centre.y, centre.z);
-    parts.push(ball);
+  for (let polar = 0; polar < 1.7; polar += 0.3) {
+    const count = Math.max(1, Math.round(Math.sin(polar) * 19));
+    for (let i = 0; i < count; i++) {
+      const turn = ((i + random() * 0.5) / count) * Math.PI * 2;
+      if (polar > reachAt(turn) - 0.24) continue;
+      const direction = aim(polar, turn);
+      const radius = 0.2 + random() * 0.04;
+      const ball = new THREE.SphereGeometry(radius, 14, 10);
+      const centre = onScalp(direction, fullness(direction) - radius);
+      ball.translate(centre.x, centre.y, centre.z);
+      mass.push(ball);
+    }
+  }
 
-    // The coil faces outward, tipped a little so no two curls sit alike.
-    const normal = outward
-      .clone()
-      .add(v(random() - 0.5, random() - 0.5, random() - 0.5).multiplyScalar(0.7))
-      .normalize();
-    const across = new THREE.Vector3().crossVectors(normal, Math.abs(normal.y) > 0.9 ? v(1, 0, 0) : v(0, 1, 0)).normalize();
-    const up = new THREE.Vector3().crossVectors(normal, across);
-    const coils = 1.5 + random() * 0.45;
+  const BODY = 8;
+  const CURL = 10;
+  // One lock: it starts at an angle from the crown, runs downhill for its span, then curls.
+  const lock = (start: number, turn: number, span: number) => {
+    const drift = (random() - 0.5) * 0.45;
+    const sway = 0.04 + random() * 0.05;
+    const waves = 0.7 + random() * 0.6;
     const phase = random() * Math.PI * 2;
+    const thick = 0.095 + random() * 0.035;
+    const sweep = 3.6 + random() * 1.8;
+    const curl = 0.11 + random() * 0.06;
+    // Most curls lie over to one side; a few stand up off the head.
+    const tilt = (random() < 0.5 ? -1 : 1) * (0.45 + random() * 0.9);
     const hand = random() < 0.5 ? -1 : 1;
-    const dome = size * 0.86;
-    const samples = 34;
-    const points = Array.from({ length: samples + 1 }, (_, k) => {
-      const t = k / samples;
-      const reach = dome * (0.12 + 0.84 * t);
-      const angle = phase + hand * t * coils * Math.PI * 2;
-      return centre
-        .clone()
-        .addScaledVector(normal, Math.sqrt(dome * dome - reach * reach))
-        .addScaledVector(across, Math.cos(angle) * reach)
-        .addScaledVector(up, Math.sin(angle) * reach);
-    });
-    const thick = size * 0.215;
-    parts.push(
-      strand(points, (t) => thick * Math.pow(Math.sin(Math.PI * (0.16 + t * 0.76)), 0.5), { steps: 80, sides: 12 })
+    if (span < 0.16) return;
+
+    const points: THREE.Vector3[] = [];
+    let outward = CROWN;
+    for (let j = 0; j <= BODY; j++) {
+      const u = j / BODY;
+      const polar = start + span * u;
+      outward = aim(
+        polar,
+        turn + (drift * u + sway * Math.sin(u * waves * Math.PI * 2 + phase)) / Math.max(0.45, Math.sin(polar))
+      );
+      points.push(onScalp(outward, fullness(outward) + thick * 0.45 + 0.05 * u));
+    }
+
+    const end = points[BODY];
+    const along = end.clone().sub(points[BODY - 1]).normalize();
+    const out = outward.clone().addScaledVector(along, -outward.dot(along)).normalize();
+    const across = new THREE.Vector3().crossVectors(along, out);
+    const axis = out.multiplyScalar(Math.cos(tilt)).addScaledVector(across, Math.sin(tilt));
+    const slide = new THREE.Vector3().crossVectors(along, axis).normalize();
+    const centre = end.clone().addScaledVector(axis, curl);
+    for (let k = 1; k <= CURL; k++) {
+      const u = k / CURL;
+      const radius = curl * (1 - 0.4 * u);
+      points.push(
+        centre
+          .clone()
+          .addScaledVector(axis, -Math.cos(sweep * u) * radius)
+          .addScaledVector(along, Math.sin(sweep * u) * radius)
+          .addScaledVector(slide, hand * u * 0.07)
+      );
+    }
+    // Thick through the middle, with a soft blunt tip.
+    locks.push(
+      strand(points, (t) => thick * Math.min(1, 0.5 + t * 2.4) * (1 - 0.7 * THREE.MathUtils.smoothstep(t, 0.5, 1)), {
+        steps: 72,
+        sides: 10,
+      })
     );
   };
 
-  for (const [ring, count] of CURL_RINGS) {
+  for (const [start, count] of LOCK_RINGS) {
     const offset = random() * Math.PI * 2;
     for (let i = 0; i < count; i++) {
-      const turn = offset + ((i + (random() - 0.5) * 0.3) / count) * Math.PI * 2;
-      // How far down the curls sit: over the ears at the sides, the nape behind.
-      const z = Math.sin(turn);
-      if (ring > (z > 0.35 ? 1.1 : z > -0.6 ? 1.42 : 1.74)) continue;
-      const top = THREE.MathUtils.smoothstep(aim(ring, turn).y, 0.1, 0.9);
-      // Bigger curls on top.
-      curl(ring + (random() - 0.5) * 0.06, turn, (0.25 + random() * 0.05) * (0.94 + 0.16 * top), 0.03 + 0.09 * top);
+      const turn = offset + ((i + (random() - 0.5) * 0.6) / count) * Math.PI * 2;
+      lock(start, turn, Math.min(0.3 + random() * 0.16, reachAt(turn) + (random() - 0.5) * 0.12 - start));
     }
   }
-  // A small curl in front of each ear.
-  for (const turn of [0.22, Math.PI - 0.22]) curl(1.52, turn, 0.17, 0.01);
-  // A fringe of smaller curls that falls over the forehead.
-  for (let i = 0; i < 5; i++) {
-    const turn = Math.PI / 2 + (i - 2) * 0.33 + (random() - 0.5) * 0.08;
-    curl(1.3 + (random() - 0.5) * 0.08 - Math.abs(i - 2) * 0.03, turn, 0.18 + random() * 0.035, 0.07);
+  // A fringe that falls over the forehead.
+  for (let i = 0; i < 7; i++) {
+    const start = 0.9 + (random() - 0.5) * 0.1;
+    lock(start, Math.PI / 2 + (i - 3) * 0.27 + (random() - 0.5) * 0.1, 1.34 + (random() - 0.5) * 0.12 - start);
   }
-  return mergeGeometries(parts);
+  return { mass: mergeGeometries(mass), locks: mergeGeometries(locks) };
 }
 
 // Paints the scalp in the hair's colour, so no skin shows between the curls.
@@ -157,18 +191,18 @@ function paintScalp(geometry: THREE.BufferGeometry) {
   return geometry;
 }
 
-// The outline of one lens: round, a little flatter along the brow.
+// The outline of one lens: a soft square, flatter along the brow.
 const LENS: [number, number][] = [
-  [-0.25, 0.05],
-  [-0.19, 0.18],
-  [0, 0.222],
-  [0.19, 0.19],
-  [0.262, 0.06],
-  [0.25, -0.08],
-  [0.17, -0.19],
-  [0, -0.225],
-  [-0.16, -0.19],
-  [-0.24, -0.08],
+  [-0.255, 0.06],
+  [-0.2, 0.17],
+  [0, 0.2],
+  [0.2, 0.178],
+  [0.27, 0.07],
+  [0.262, -0.06],
+  [0.19, -0.17],
+  [0.01, -0.2],
+  [-0.165, -0.172],
+  [-0.245, -0.06],
 ];
 
 function buildFrame() {
@@ -208,6 +242,9 @@ function pressed(shape: THREE.Shape, surface: Surface, depth: number, lift: numb
   for (let i = 0; i < position.count; i++) {
     position.setZ(i, position.getZ(i) + surface(position.getX(i), position.getY(i)) + lift);
   }
+  // Any pattern is laid on from the front, so it runs unbroken over the edges.
+  const uv = geometry.getAttribute("uv");
+  for (let i = 0; i < position.count; i++) uv.setXY(i, position.getX(i), position.getY(i));
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -224,11 +261,10 @@ function buildBlush(surface: Surface) {
   return geometry;
 }
 
-// Where the jacket closes, and how far its opening spreads at each height above that.
-const CLOSURE = -1.78;
-const openingAt = (y: number) => 0.24 * THREE.MathUtils.clamp((y - CLOSURE) / (-0.98 - CLOSURE), 0, 1);
+// How far the shirt hangs open at each height: wide at the collar, a narrow gap below.
+const openingAt = (y: number) => 0.115 + 0.145 * THREE.MathUtils.smoothstep(y, -1.6, -1.04);
 
-// Cuts the V at the front of the jacket. The lapels cover the cut edge.
+// Cuts the opening down the front of the shirt. The collar and the plackets cover the cut.
 function openFront(geometry: THREE.BufferGeometry) {
   const position = geometry.getAttribute("position");
   const index = geometry.getIndex()!;
@@ -238,55 +274,40 @@ function openFront(geometry: THREE.BufferGeometry) {
     const x = corners.reduce((sum, corner) => sum + position.getX(corner), 0) / 3;
     const y = corners.reduce((sum, corner) => sum + position.getY(corner), 0) / 3;
     const z = corners.reduce((sum, corner) => sum + position.getZ(corner), 0) / 3;
-    const gap = openingAt(y) + 0.05 * THREE.MathUtils.smoothstep(y, CLOSURE, CLOSURE + 0.2);
-    // Above the lapels the whole front is open, up to the collar.
-    if (z > 0 && y > CLOSURE && (y > -1.06 || Math.abs(x) < gap)) continue;
+    // Above the collar the whole front is open.
+    if (z > 0 && (y > -1.05 || Math.abs(x) < openingAt(y) + 0.035)) continue;
     kept.push(...corners);
   }
   geometry.setIndex(kept);
   return geometry;
 }
 
-// The right lapel and its half of the collar, with a notch between them. The left is its mirror.
+// The right half of the collar, folded down to a point. The left is its mirror.
 // Every edge bows a little, so each has enough points to follow the chest.
-function buildLapel(surface: Surface) {
+function buildCollar(surface: Surface) {
   const shape = new THREE.Shape();
-  shape.moveTo(-0.01, CLOSURE);
-  shape.quadraticCurveTo(0.17, -1.6, 0.35, -1.39);
-  shape.quadraticCurveTo(0.315, -1.355, 0.275, -1.325);
-  shape.quadraticCurveTo(0.33, -1.295, 0.385, -1.25);
-  shape.quadraticCurveTo(0.4, -1.13, 0.33, -1.06);
-  shape.quadraticCurveTo(0.29, -1.04, 0.25, -1.03);
-  shape.quadraticCurveTo(0.13, -1.4, -0.01, CLOSURE);
-  return pressed(shape, surface, 0.032, 0, { ...SOFT_EDGE, bevelSize: 0.016, bevelThickness: 0.016 });
+  shape.moveTo(0.19, -1.03);
+  shape.quadraticCurveTo(0.32, -1.02, 0.43, -1.07);
+  shape.quadraticCurveTo(0.475, -1.15, 0.46, -1.22);
+  shape.quadraticCurveTo(0.42, -1.33, 0.345, -1.41);
+  shape.quadraticCurveTo(0.26, -1.3, 0.2, -1.17);
+  shape.quadraticCurveTo(0.185, -1.1, 0.19, -1.03);
+  return pressed(shape, surface, 0.034, 0.004, { ...SOFT_EDGE, bevelSize: 0.016, bevelThickness: 0.016 });
 }
 
-// A pocket square in a flat fold, and the pocket's edge under it.
-function buildPocketSquare(surface: Surface) {
+// The placket down the shirt's right front edge.
+function buildPlacket(surface: Surface) {
+  const steps = 26;
+  const at = (i: number) => -1.12 - (1.6 * i) / steps;
+  const bow = (i: number) => 0.005 * Math.sin((Math.PI * i) / steps);
   const shape = new THREE.Shape();
-  shape.moveTo(0.412, -1.565);
-  shape.lineTo(0.416, -1.512);
-  shape.lineTo(0.556, -1.497);
-  shape.lineTo(0.56, -1.565);
-  return pressed(shape, surface, 0.016, 0.004);
-}
-
-function buildPocket(surface: Surface) {
-  const shape = new THREE.Shape();
-  shape.moveTo(0.395, -1.59);
-  shape.quadraticCurveTo(0.485, -1.592, 0.575, -1.59);
-  shape.lineTo(0.575, -1.565);
-  shape.quadraticCurveTo(0.485, -1.563, 0.395, -1.565);
-  return pressed(shape, surface, 0.01, 0.002);
-}
-
-// The jacket's collar, rolled around the back of the neck from one lapel to the other.
-function buildCollarRoll() {
-  const points = Array.from({ length: 13 }, (_, i) => {
-    const angle = THREE.MathUtils.degToRad(40 - (i * 260) / 12);
-    return v(Math.cos(angle) * 0.34, -1.02 + 0.04 * Math.max(0, -Math.sin(angle)), Math.sin(angle) * 0.31 - 0.02);
-  });
-  return strand(points, (t) => 0.07 * Math.pow(Math.sin(Math.PI * (0.2 + t * 0.6)), 0.3), { steps: 60, sides: 12 });
+  for (let i = 0; i <= steps; i++) {
+    const x = openingAt(at(i)) - 0.012 - bow(i);
+    if (i === 0) shape.moveTo(x, at(i));
+    else shape.lineTo(x, at(i));
+  }
+  for (let i = steps; i >= 0; i--) shape.lineTo(openingAt(at(i)) + 0.072 + bow(i), at(i));
+  return pressed(shape, surface, 0.02, 0);
 }
 
 // A round form turned from its outline, which runs from bottom to top.
@@ -295,8 +316,8 @@ const turned = (points: [number, number][]) =>
 
 function buildModel() {
   const head = sculpt(HEAD, { closed: true });
-  const knit = sculpt(KNIT_BODY);
-  const jacket = sculpt(JACKET_BODY);
+  const tee = sculpt(TEE_BODY);
+  const shirt = sculpt(SHIRT_BODY);
   const brow = strand(
     [
       [0.2, 0.2],
@@ -309,21 +330,32 @@ function buildModel() {
   const tongue = new THREE.Shape();
   tongue.absellipse(0, -0.56, 0.065, 0.032, 0, Math.PI * 2);
   const frameFront = head.frontAt(EYE_X, EYE_Y) + 0.07;
+  // The line of the upper lid.
+  const lid = strand(
+    [
+      [-0.092, 0.046],
+      [-0.045, 0.092],
+      [0.04, 0.094],
+      [0.094, 0.052],
+    ].map(([x, y]) => v(EYE_X + x, EYE_Y + y, head.frontAt(EYE_X + x, EYE_Y + y) + 0.008)),
+    (t) => 0.0125 * Math.pow(Math.sin(Math.PI * (0.15 + t * 0.7)), 0.6)
+  );
 
   return {
     frontAt: head.frontAt,
-    jacketFront: jacket.frontAt,
+    shirtFront: shirt.frontAt,
     frameFront,
     head: paintScalp(head.geometry),
-    knit: knit.geometry,
-    jacket: openFront(jacket.geometry),
+    tee: tee.geometry,
+    shirt: openFront(shirt.geometry),
     hair: buildHair(),
     brow,
+    lid,
     frame: buildFrame(),
     lens: buildLens(),
-    // The arm of the glasses, from the frame back over the ear.
+    // The arm of the glasses: a short run from the hinge back into the hair.
     temple: strand(
-      [v(0.6, EYE_Y + 0.05, frameFront - 0.075), v(0.85, EYE_Y + 0.05, 0.42), v(0.91, EYE_Y + 0.02, 0)],
+      [v(0.6, EYE_Y + 0.05, frameFront - 0.075), v(0.68, EYE_Y + 0.05, 0.6), v(0.74, EYE_Y + 0.04, 0.42)],
       () => 0.019
     ),
     blush: buildBlush(head.frontAt),
@@ -331,10 +363,8 @@ function buildModel() {
     mouth: pressed(smileShape(0.142, -0.47, 0.02, 0.118), head.frontAt, 0.01, 0.002),
     teeth: pressed(smileShape(0.13, -0.476, 0.02, 0.048), head.frontAt, 0.012, 0.007),
     tongue: pressed(tongue, head.frontAt, 0.008, 0.005),
-    lapel: buildLapel(jacket.frontAt),
-    collarRoll: buildCollarRoll(),
-    pocket: buildPocket(jacket.frontAt),
-    pocketSquare: buildPocketSquare(jacket.frontAt),
+    collar: buildCollar(shirt.frontAt),
+    placket: buildPlacket(shirt.frontAt),
     neck: turned([
       [0.27, -0.4],
       [0.25, -0.2],
@@ -374,21 +404,23 @@ function buildModel() {
   };
 }
 
-// The knit's fine ribs, running down the chest.
-function buildRib(repeat: number) {
-  const size = 64;
+// A woven check: two crossing sets of navy bands on cream, with a fine marigold line between them.
+function buildCheck(repeatX: number, repeatY: number) {
+  const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-  const shade = ctx.createLinearGradient(0, 0, size, 0);
-  shade.addColorStop(0, "#e6dbc8");
-  shade.addColorStop(0.5, "#fdf8ee");
-  shade.addColorStop(1, "#e6dbc8");
-  ctx.fillStyle = shade;
+  ctx.fillStyle = "#ece3d0";
   ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "rgba(38, 50, 94, 0.56)";
+  ctx.fillRect(0, 0, size * 0.42, size);
+  ctx.fillRect(0, 0, size, size * 0.42);
+  ctx.fillStyle = "rgba(226, 156, 36, 0.9)";
+  ctx.fillRect(size * 0.69, 0, size * 0.045, size);
+  ctx.fillRect(0, size * 0.69, size, size * 0.045);
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(repeat, 1);
+  texture.repeat.set(repeatX, repeatY);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
@@ -424,31 +456,32 @@ function Skin() {
   return <Clay color={SKIN} roughness={0.55} clearcoat={0.12} />;
 }
 
-// Brushed wool: matte, with a soft light along its edges.
-function Wool({ color = JACKET }: { color?: string }) {
-  return (
-    <meshPhysicalMaterial
-      color={color}
-      roughness={0.86}
-      sheen={0.4}
-      sheenRoughness={0.45}
-      sheenColor="#7c89bf"
-      side={THREE.DoubleSide}
-    />
-  );
+// The shirt's cloth, with the check laid on it.
+function Check({ map }: { map: THREE.Texture }) {
+  return <meshStandardMaterial map={map} roughness={0.88} side={THREE.DoubleSide} />;
 }
 
 export function MiniVipin({ active }: { active: boolean }) {
   const age = useAge(active);
   const model = useMemo(buildModel, []);
-  const rib = useMemo(() => buildRib(60), []);
   const fade = useMemo(buildFade, []);
+  // The same check at the right size for each piece of the shirt.
+  const checks = useMemo(
+    () => ({
+      body: buildCheck(17, 12),
+      upper: buildCheck(5, 4),
+      fore: buildCheck(4, 3),
+      flat: buildCheck(4.6, 4.6),
+      band: buildCheck(7, 2),
+    }),
+    []
+  );
   useEffect(
     () => () => {
-      rib.dispose();
       fade.dispose();
+      Object.values(checks).forEach((texture) => texture.dispose());
     },
-    [rib, fade]
+    [fade, checks]
   );
 
   const head = useRef<THREE.Group>(null);
@@ -480,14 +513,17 @@ export function MiniVipin({ active }: { active: boolean }) {
   const eyeFront = model.frontAt(EYE_X, EYE_Y);
 
   return (
-    // Cropped below the jacket's button by the bottom of the stage.
+    // Cropped at the waist by the bottom of the stage.
     <group scale={0.88} position={[0, -0.72, 0]} rotation={[0, 0.08, 0]}>
       <group ref={head}>
         <mesh castShadow receiveShadow geometry={model.head}>
           <meshPhysicalMaterial vertexColors roughness={0.55} clearcoat={0.12} clearcoatRoughness={0.35} />
         </mesh>
-        <mesh castShadow geometry={model.hair}>
-          <Clay color={HAIR} roughness={0.5} clearcoat={0.3} />
+        <mesh geometry={model.hair.mass}>
+          <meshStandardMaterial color="#151112" roughness={0.95} />
+        </mesh>
+        <mesh castShadow geometry={model.hair.locks}>
+          <Clay color={HAIR} roughness={0.48} clearcoat={0.32} />
         </mesh>
         {SIDES.map((side) => (
           <mesh
@@ -502,25 +538,26 @@ export function MiniVipin({ active }: { active: boolean }) {
           </mesh>
         ))}
 
-        {/* Big dark eyes, each with two points of light */}
+        {/* Small dark eyes under the line of the lid */}
         <group ref={eyes} position={[0, EYE_Y, 0]}>
           {SIDES.map((side) => (
-            <group key={side} position={[side * EYE_X, 0, eyeFront - 0.014]} rotation={[0, side * 0.24, 0]}>
-              <mesh scale={[0.112, 0.15, 0.048]}>
+            <group key={side} position={[side * EYE_X, 0, eyeFront - 0.012]} rotation={[0, side * 0.22, 0]}>
+              <mesh scale={[0.086, 0.104, 0.04]}>
                 <sphereGeometry args={[1, 32, 32]} />
-                <Clay color="#2a1912" roughness={0.18} clearcoat={1} />
+                <Clay color="#2c1b13" roughness={0.22} clearcoat={0.9} />
               </mesh>
-              <mesh position={[0.032, 0.058, 0.038]}>
-                <sphereGeometry args={[0.032, 16, 16]} />
-                <meshBasicMaterial color="#ffffff" />
-              </mesh>
-              <mesh position={[-0.034, -0.05, 0.038]}>
-                <sphereGeometry args={[0.015, 12, 12]} />
+              <mesh position={[0.024, 0.034, 0.033]}>
+                <sphereGeometry args={[0.019, 16, 16]} />
                 <meshBasicMaterial color="#ffffff" />
               </mesh>
             </group>
           ))}
         </group>
+        {SIDES.map((side) => (
+          <mesh key={side} geometry={model.lid} scale={[side, 1, 1]}>
+            <meshStandardMaterial color="#2a1a15" roughness={0.6} side={THREE.DoubleSide} />
+          </mesh>
+        ))}
         {SIDES.map((side) => (
           <mesh key={side} geometry={model.brow} scale={[side, 1, 1]}>
             <meshStandardMaterial color={HAIR} roughness={0.7} side={THREE.DoubleSide} />
@@ -560,11 +597,11 @@ export function MiniVipin({ active }: { active: boolean }) {
           <Clay color="#fffaf2" roughness={0.22} clearcoat={0.8} />
         </mesh>
 
-        {/* Round black glasses */}
+        {/* Black glasses */}
         {SIDES.map((side) => (
           <group
             key={side}
-            position={[side * 0.355, EYE_Y, model.frameFront]}
+            position={[side * 0.345, EYE_Y, model.frameFront]}
             rotation={[0, side * 0.28, 0]}
             scale={[side, 1, 1]}
           >
@@ -585,7 +622,7 @@ export function MiniVipin({ active }: { active: boolean }) {
           </group>
         ))}
         <mesh position={[0, EYE_Y + 0.07, model.frameFront + 0.028]} rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[0.019, 0.16, 8, 16]} />
+          <capsuleGeometry args={[0.019, 0.13, 8, 16]} />
           <Clay color={FRAME} roughness={0.18} clearcoat={1} />
         </mesh>
         {SIDES.map((side) => (
@@ -600,40 +637,46 @@ export function MiniVipin({ active }: { active: boolean }) {
           <Skin />
         </mesh>
 
-        {/* A fine cream knit with a crew neck */}
-        <mesh receiveShadow geometry={model.knit}>
-          <meshStandardMaterial map={rib} bumpMap={rib} bumpScale={0.6} roughness={0.9} />
+        {/* A white T-shirt */}
+        <mesh receiveShadow geometry={model.tee}>
+          <Clay color={TEE} roughness={0.92} clearcoat={0} />
         </mesh>
         <mesh receiveShadow position={[0, -0.99, -0.03]} rotation={[Math.PI / 2 + 0.25, 0, 0]}>
-          <torusGeometry args={[0.285, 0.038, 16, 64]} />
-          <Clay color={KNIT} roughness={0.9} clearcoat={0} />
+          <torusGeometry args={[0.285, 0.036, 16, 64]} />
+          <Clay color={TEE} roughness={0.92} clearcoat={0} />
         </mesh>
 
-        {/* A navy jacket, open over the knit, with a marigold pocket square */}
-        <mesh castShadow receiveShadow geometry={model.jacket}>
-          <Wool />
+        {/* A check shirt, worn open over it */}
+        <mesh castShadow receiveShadow geometry={model.shirt}>
+          <Check map={checks.body} />
         </mesh>
-        <mesh castShadow geometry={model.collarRoll}>
-          <Wool />
-        </mesh>
+        {/* The collar's band, around the back of the neck */}
+        <group position={[0, -1.01, -0.02]} rotation={[0, -0.7, 0]} scale={[1, 1, 0.92]}>
+          <mesh castShadow rotation={[-Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.335, 0.066, 14, 48, 4.54]} />
+            <Check map={checks.band} />
+          </mesh>
+        </group>
         {SIDES.map((side) => (
-          <mesh key={side} castShadow receiveShadow geometry={model.lapel} scale={[side, 1, 1]}>
-            <Wool />
+          <group key={side} scale={[side, 1, 1]}>
+            <mesh castShadow receiveShadow geometry={model.collar}>
+              <Check map={checks.flat} />
+            </mesh>
+            <mesh receiveShadow geometry={model.placket}>
+              <Check map={checks.flat} />
+            </mesh>
+          </group>
+        ))}
+        {[-1.42, -1.7, -1.98].map((y) => (
+          <mesh
+            key={y}
+            position={[-openingAt(y) - 0.03, y, model.shirtFront(openingAt(y) + 0.03, y) + 0.032]}
+            rotation={[Math.PI / 2, 0, 0]}
+          >
+            <cylinderGeometry args={[0.027, 0.027, 0.02, 24]} />
+            <Clay color="#2b2a33" roughness={0.35} clearcoat={0.6} />
           </mesh>
         ))}
-        <mesh geometry={model.pocket}>
-          <Wool color="#161d33" />
-        </mesh>
-        <mesh castShadow geometry={model.pocketSquare}>
-          <Clay color={MARIGOLD} roughness={0.7} clearcoat={0} />
-        </mesh>
-        <mesh
-          position={[0, CLOSURE - 0.05, model.jacketFront(0, CLOSURE - 0.05) + 0.024]}
-          rotation={[Math.PI / 2, 0, 0]}
-        >
-          <cylinderGeometry args={[0.045, 0.045, 0.026, 28]} />
-          <Clay color="#12172a" roughness={0.3} clearcoat={0.8} />
-        </mesh>
 
         {/* One arm relaxed, one raised to wave */}
         {SIDES.map((side) => (
@@ -644,14 +687,15 @@ export function MiniVipin({ active }: { active: boolean }) {
             rotation={[0, 0, side * 0.14]}
           >
             <mesh castShadow geometry={model.upperSleeve}>
-              <Wool />
+              <Check map={checks.upper} />
             </mesh>
             <group ref={side > 0 ? forearm : undefined} position={[0, -0.5, 0]} rotation={[0, 0, side * -0.2]}>
               <mesh castShadow geometry={model.foreSleeve}>
-                <Wool />
+                <Check map={checks.fore} />
               </mesh>
+              {/* The T-shirt's sleeve shows at the wrist */}
               <mesh geometry={model.cuff}>
-                <Clay color={KNIT} roughness={0.9} clearcoat={0} />
+                <Clay color={TEE} roughness={0.92} clearcoat={0} />
               </mesh>
               <group position={[0, -0.64, 0]} rotation={[0, 0, Math.PI]} scale={0.86}>
                 <mesh castShadow scale={[1, 1.08, 0.5]}>
