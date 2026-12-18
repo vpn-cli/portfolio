@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 export const INK = "#23211f";
@@ -40,6 +40,12 @@ export function Pop({ active, children }: { active: boolean; children: React.Rea
   const still = useContext(StillContext);
   const group = useRef<THREE.Group>(null);
   const spring = useRef({ value: 0, velocity: 0 });
+  const invalidate = useThree((state) => state.invalidate);
+
+  // Reduced motion draws a frame only when asked, and a change of role alters nothing three.js sees.
+  useEffect(() => {
+    invalidate();
+  }, [active, still, invalidate]);
 
   useFrame((state, delta) => {
     const node = group.current;
