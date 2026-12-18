@@ -9,21 +9,27 @@ const base = process.env.ARCJET_KEY
   ? arcjet({ key: process.env.ARCJET_KEY, rules: [shield({ mode: "LIVE" })] })
   : null;
 
-// Posting: 4 in ten minutes and 12 a day from one address. Searching: 40 a minute, which is
-// more than typing can use, since the browser waits for a pause and keeps what it has seen.
-const guards = {
-  post: base
-    ?.withRule(detectBot({ mode: "LIVE", allow: [] }))
-    .withRule(tokenBucket({ mode: "LIVE", capacity: 4, refillRate: 4, interval: "10m" }))
-    .withRule(tokenBucket({ mode: "LIVE", capacity: 12, refillRate: 12, interval: "1d" })),
-  search: base
-    ?.withRule(detectBot({ mode: "LIVE", allow: [] }))
-    .withRule(tokenBucket({ mode: "LIVE", capacity: 40, refillRate: 40, interval: "1m" })),
-};
+// Posting: 4 in ten minutes and 12 a day from one address.
+const postGuard = base
+  ?.withRule(detectBot({ mode: "LIVE", allow: [] }))
+  .withRule(tokenBucket({ mode: "LIVE", capacity: 4, refillRate: 4, interval: "10m" }))
+  .withRule(tokenBucket({ mode: "LIVE", capacity: 12, refillRate: 12, interval: "1d" }));
+
+// Searching: 40 a minute from one address, which is more than typing can use, since the browser
+// waits for a pause and keeps what it has seen. On top of that, one budget shared by every
+// visitor: 30 a minute and 1,500 a day for the whole site. Spotify doesn't publish its limits and
+// counts every app on the owner's account together, so the site keeps well inside any of them.
+const SEARCH_BUDGET = "spotify-search";
+const searchGuard = base
+  ?.withRule(detectBot({ mode: "LIVE", allow: [] }))
+  .withRule(tokenBucket({ mode: "LIVE", capacity: 40, refillRate: 40, interval: "1m" }))
+  .withRule(tokenBucket({ mode: "LIVE", characteristics: ["budget"], capacity: 30, refillRate: 30, interval: "1m" }))
+  .withRule(tokenBucket({ mode: "LIVE", characteristics: ["budget"], capacity: 1500, refillRate: 1500, interval: "1d" }));
 
 const fallback = {
   post: createLocalLimiter(4, 0.4),
   search: createLocalLimiter(40, 40),
+  budget: createLocalLimiter(30, 30),
 };
 
 const SLOW: Record<Kind, string> = {
@@ -46,10 +52,12 @@ export function refuse(error: string, status: number, retryAfter?: number) {
 
 /** Null when the request may go on; otherwise the reply to send instead. */
 export async function guard(req: NextRequest, kind: Kind): Promise<NextResponse | null> {
-  const aj = guards[kind];
-  if (aj) {
+  if (postGuard && searchGuard) {
     try {
-      const decision = await aj.protect(req, { requested: 1 });
+      const decision =
+        kind === "post"
+          ? await postGuard.protect(req, { requested: 1 })
+          : await searchGuard.protect(req, { requested: 1, budget: SEARCH_BUDGET });
       if (decision.isDenied()) {
         if (decision.reason.isRateLimit()) {
           return refuse(SLOW[kind], 429, Math.max(1, Math.ceil(decision.reason.reset || 60)));
@@ -68,5 +76,10 @@ export async function guard(req: NextRequest, kind: Kind): Promise<NextResponse 
 
   if (isKnownBotUserAgent(req.headers.get("user-agent"))) return refuse("That request was blocked.", 403);
   const result = fallback[kind](clientIp(req));
-  return result.allowed ? null : refuse(SLOW[kind], 429, result.retryAfter);
+  if (!result.allowed) return refuse(SLOW[kind], 429, result.retryAfter);
+  if (kind === "search") {
+    const shared = fallback.budget(SEARCH_BUDGET);
+    if (!shared.allowed) return refuse(SLOW.search, 429, shared.retryAfter);
+  }
+  return null;
 }
