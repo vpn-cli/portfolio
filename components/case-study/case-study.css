@@ -1565,6 +1565,8 @@ html.dark .cs-note {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  /* A long function name breaks onto the next line; it must not run off the card. */
+  overflow-wrap: anywhere;
 }
 
 .cs-lane-guarantee {
