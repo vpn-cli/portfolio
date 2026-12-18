@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KokoroTTS } from "kokoro-js";
-import { REPLIES, STORY_PAGES, clipId, storyFor } from "../../content/story.ts";
+import { PAT_REPLIES, REPLIES, clipId, everyLine } from "../../content/story.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -24,7 +24,7 @@ const MANIFEST = join(ROOT, "content", "story-voice.json");
 const SAMPLES = join(HERE, "samples");
 
 const MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
-const DEFAULT_VOICE = "af_heart";
+const DEFAULT_VOICE = "af_bella";
 const SPEED = 1;
 // Every clip is brought to the same loudness, about -20 dB.
 const LOUDNESS = 0.1;
@@ -34,20 +34,6 @@ const SAY = [[/\bbackends\b/g, "back ends"]];
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const option = (name) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined);
-
-function everyLine() {
-  const lines = new Set();
-  for (const page of STORY_PAGES) {
-    for (const chapter of storyFor(page)) {
-      for (const line of chapter.lines) {
-        lines.add(line.text);
-        if (line.touch) lines.add(line.touch);
-      }
-    }
-  }
-  for (const reply of Object.values(REPLIES)) lines.add(reply);
-  return [...lines];
-}
 
 // Rounds off the few peaks that would go past full volume, so a clip with one loud moment isn't turned down whole.
 function rounded(sample) {
@@ -124,7 +110,7 @@ if (ids.size !== lines.length) throw new Error("Two lines got the same clip id. 
 const tts = await KokoroTTS.from_pretrained(MODEL, { dtype: "fp32", device: "cpu" });
 
 if (flag("samples")) {
-  const chosen = [lines[0], lines.find((line) => line.includes("Kafka switched off")), REPLIES.dizzy, REPLIES.pat].filter(Boolean);
+  const chosen = [lines[0], lines.find((line) => line.includes("Kafka switched off")), REPLIES.dizzy, PAT_REPLIES[0]].filter(Boolean);
   mkdirSync(SAMPLES, { recursive: true });
   for (const voice of Object.keys(tts.voices)) {
     const file = join(SAMPLES, `${voice}.mp3`);
@@ -147,9 +133,10 @@ if (flag("samples")) {
   }
   console.log(`\nListen to the files in ${SAMPLES}, then run: npm run story:voice -- --voice <name>`);
 } else {
-  const voice = option("voice") ?? DEFAULT_VOICE;
-  if (!(voice in tts.voices)) throw new Error(`No voice called ${voice}. Choose from: ${Object.keys(tts.voices).join(", ")}`);
+  // Without --voice, keep the voice the clips already have.
   const before = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : { voice: null };
+  const voice = option("voice") ?? before.voice ?? DEFAULT_VOICE;
+  if (!(voice in tts.voices)) throw new Error(`No voice called ${voice}. Choose from: ${Object.keys(tts.voices).join(", ")}`);
   const redo = flag("force") || before.voice !== voice;
 
   mkdirSync(CLIPS, { recursive: true });
