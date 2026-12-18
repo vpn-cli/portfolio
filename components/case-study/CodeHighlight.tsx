@@ -34,44 +34,38 @@ export function CodeHighlight({
   const lines = code.trim().split("\n");
 
   return (
-    <div className="w-full space-y-2">
-      {/* Filename and copy button on one row above */}
-      <div className="flex items-center justify-between text-xs px-1">
-        <span className="text-xs text-[var(--text-secondary)] font-mono">
-          {filename}
-        </span>
+    <div className="cs-code">
+      <div className="cs-code-bar">
+        <span className="cs-code-name">{filename}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-[var(--text-primary)] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
+          className="btn-secondary cs-code-copy"
           aria-label="Copy code to clipboard"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-              <span className="text-[var(--accent-text)] text-xs">Copied</span>
+              <Check aria-hidden="true" />
+              <span>Copied</span>
             </>
           ) : (
             <>
-              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="text-xs">Copy</span>
+              <Copy aria-hidden="true" />
+              <span>Copy</span>
             </>
           )}
         </button>
       </div>
 
-      {/* One code surface with comfortable padding */}
-      <div className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-tile)] p-4 sm:p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono">
-        <table className="w-full border-collapse">
+      <div className="cs-code-sheet">
+        <table>
           <tbody>
             {lines.map((line, idx) => (
-              <tr key={idx} className="leading-relaxed">
-                <td className="select-none pr-4 text-right text-[var(--text-tertiary)] text-xs w-8 align-top" aria-hidden="true">
+              <tr key={idx}>
+                <td className="cs-code-n" aria-hidden="true">
                   {idx + 1}
                 </td>
-                <td className="whitespace-pre font-mono align-top text-[var(--text-primary)]">
-                  {renderHighlightedTokens(line)}
-                </td>
+                <td className="cs-code-line">{renderHighlightedTokens(line)}</td>
               </tr>
             ))}
           </tbody>
@@ -79,22 +73,15 @@ export function CodeHighlight({
       </div>
 
       {(explanation || description) && (
-        <p className="text-xs text-[var(--text-secondary)] px-1">
-          <span className="text-[var(--text-primary)] font-medium">Note:</span> {explanation || description}
+        <p className="cs-text">
+          <span className="cs-strong">Note:</span> {explanation || description}
         </p>
       )}
       {contextUrl && (
-        <div className="px-1 pt-1">
-          <a
-            href={contextUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-link text-xs inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
-          >
-            <span>View source file on GitHub</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
+        <a href={contextUrl} target="_blank" rel="noopener noreferrer" className="cs-link">
+          <span>View source file on GitHub</span>
+          <span aria-hidden="true">↗</span>
+        </a>
       )}
     </div>
   );
@@ -116,7 +103,7 @@ function renderHighlightedTokens(line: string) {
       )
     ) {
       return (
-        <span key={i} className="font-medium text-[var(--text-primary)]">
+        <span key={i} className="font-semibold text-[var(--cs-accent)]">
           {part}
         </span>
       );
@@ -137,7 +124,7 @@ function renderHighlightedTokens(line: string) {
     }
     if (part === "WebSocket" || part === "OPEN") {
       return (
-        <span key={i} className="font-medium text-[var(--text-primary)]">
+        <span key={i} className="font-semibold text-[var(--cs-accent)]">
           {part}
         </span>
       );

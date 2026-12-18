@@ -1,25 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CaseStudy } from "@/data/projects";
 import { siteConfig } from "@/content/site";
 import { TransitionLink, usePageTransition } from "@/components/motion/RouteTransition";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ExternalLink,
-  FileText,
-  Mail,
-  HelpCircle,
-  Target,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, FileText, Mail } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { trackEvent, getReferrerDomain, getOutboundDestination } from "@/lib/analytics";
+import { whenPageRevealed } from "@/lib/page-reveal";
+import { hand } from "@/components/surfaces/hand";
 
-import { TableOfContents } from "./TableOfContents";
+import { StarRail } from "./StarRail";
+import { Squiggle } from "./CaseStudyBits";
 import { CaseStudyHero } from "./CaseStudyHero";
 import { ProblemSplitVisual } from "./ProblemSplitVisual";
 import { InteractiveArchitecture } from "./InteractiveArchitecture";
@@ -28,26 +21,35 @@ import { DecisionRows } from "./DecisionRows";
 import { BugCards } from "./BugCards";
 import { NextStepsSection } from "./NextStepsSection";
 
-function StarBadge({ letter, label }: { letter: "S" | "T" | "A" | "R"; label: string }) {
+import "@/components/surfaces/paper.css";
+import "@/components/projects/project-themes.css";
+import "./case-study.css";
+
+// A chapter opens like a page of an alphabet book: the letter, and what it is for.
+function Chapter({ letter, word, children }: { letter: string; word: string; children: ReactNode }) {
   return (
-    <div className="inline-flex items-center gap-2">
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[var(--accent-color)] text-[var(--accent-contrast)] text-[13px] font-medium">
-        {letter}
-      </span>
-      <span className="text-[13px] font-medium text-[var(--text-secondary)]">
-        {label}
-      </span>
+    <div className="cs-chapter">
+      <div className="cs-mark cs-enter" data-watch>
+        <p className="cs-mark-inner">
+          <span className="cs-letter">{letter}</span>{" "}
+          <span className="cs-isfor">
+            is for <b>{word}</b>
+            <Squiggle />
+          </span>
+        </p>
+      </div>
+      <div className="cs-body">{children}</div>
     </div>
   );
 }
 
 export function CaseStudyView({ project }: { project: CaseStudy }) {
   const router = useRouter();
-  const [activeTooltip, setActiveTooltip] = useState<number | null>(null);
+  const pageRef = useRef<HTMLElement>(null);
 
-  const verifiedMetrics = (project.metrics || []).filter(
-    (m) => !m.isTodo && !m.isConfig
-  );
+  const verifiedMetrics = (project.metrics || []).filter((m) => !m.isTodo && !m.isConfig).slice(0, 3);
+  // One size for all three numbers, set by the longest of them.
+  const scoreChars = Math.max(2, ...verifiedMetrics.map((m) => m.value.length));
 
   const { previousPath, getPreviousPath } = usePageTransition();
 
@@ -109,6 +111,31 @@ export function CaseStudyView({ project }: { project: CaseStudy }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [router]);
 
+  // Chapters and tiles arrive as they scroll in, once the page is uncovered.
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+    const watched = Array.from(page.querySelectorAll<HTMLElement>("[data-watch]"));
+    let observer: IntersectionObserver | undefined;
+    const stop = whenPageRevealed(() => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            (entry.target as HTMLElement).dataset.seen = "true";
+            observer?.unobserve(entry.target);
+          }
+        },
+        { rootMargin: "0px 0px -12% 0px" }
+      );
+      watched.forEach((el) => observer!.observe(el));
+    });
+    return () => {
+      stop();
+      observer?.disconnect();
+    };
+  }, [project.slug]);
+
   const currentIndex = siteConfig.projects.findIndex((p) => p.slug === project.slug);
   const prevProject =
     siteConfig.projects[(currentIndex - 1 + siteConfig.projects.length) % siteConfig.projects.length];
@@ -119,164 +146,125 @@ export function CaseStudyView({ project }: { project: CaseStudy }) {
   const isDemoOnGithub = Boolean(liveUrl && liveUrl.includes("github.com"));
 
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col items-center">
-      <div className="w-full max-w-[var(--layout-max-width)] space-y-10 sm:space-y-12">
-        {/* Top bar navigation */}
-        <nav
-          data-reveal
-          aria-label="Case study navigation"
-          className="w-full flex items-center justify-between py-3 border-b border-[var(--border-subtle)]"
-        >
-          <div className="flex items-center gap-3">
+    <main ref={pageRef} className={`cs-page ${hand.variable}`} data-slug={project.slug}>
+      <StarRail />
+
+      {/* ━━━ COVER: the project's own colours ━━━ */}
+      <header
+        id="hook"
+        className="cs-band cs-cover"
+        data-project-theme={project.slug}
+        aria-label="Project overview"
+      >
+        <div className="cs-wrap">
+          <nav data-reveal data-reveal-order="1" aria-label="Case study navigation" className="cs-top">
             <TransitionLink
               href="/projects"
               trackLocation="case_study_nav"
               trackLabel="All work"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
+              className="cs-nav-pill"
             >
-              <ArrowLeft
-                className="w-4 h-4 transition-transform motion-reduce:transform-none group-hover:-translate-x-1"
-                aria-hidden="true"
-              />
+              <ArrowLeft className="cs-go-back" aria-hidden="true" />
               <span>All work</span>
             </TransitionLink>
 
-            <span className="text-[var(--border-subtle)] hidden sm:inline" aria-hidden="true">
-              |
-            </span>
+            <div className="cs-top-steps">
+              <TransitionLink
+                href={`/work/${prevProject.slug}`}
+                trackLocation="case_study_nav"
+                trackLabel={`Previous: ${prevProject.title}`}
+                className="cs-nav-pill cs-nav-prev"
+                title={`Previous project: ${prevProject.title}`}
+              >
+                <ArrowLeft className="cs-go-back" aria-hidden="true" />
+                <span>{prevProject.title}</span>
+              </TransitionLink>
+              <TransitionLink
+                href={`/work/${nextProject.slug}`}
+                trackLocation="case_study_nav"
+                trackLabel={`Next: ${nextProject.title}`}
+                className="cs-nav-pill"
+                title={`Next project: ${nextProject.title}`}
+              >
+                <span>{nextProject.title}</span>
+                <ArrowRight className="cs-go-on" aria-hidden="true" />
+              </TransitionLink>
+            </div>
+          </nav>
 
-            <span className="hidden sm:inline-flex text-xs text-[var(--text-secondary)]">
-              {project.category}
-            </span>
+          <div className="cs-cover-head">
+            <h1
+              data-reveal
+              data-reveal-order="2"
+              className="cs-title"
+              style={{ "--chars": project.title.length } as CSSProperties}
+            >
+              {project.title}
+            </h1>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-5 text-sm">
-            <TransitionLink
-              href={`/work/${prevProject.slug}`}
-              trackLocation="case_study_nav"
-              trackLabel={`Previous: ${prevProject.title}`}
-              className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors hidden sm:inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
-              title={`Previous project: ${prevProject.title}`}
-            >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{prevProject.title}</span>
-            </TransitionLink>
+          <div className="cs-cover-grid">
+            <div className="cs-cover-say">
+              <p data-reveal data-reveal-order="3" className="cs-tags">
+                <span className="pt-pill">
+                  <span className="pt-pill-dot" aria-hidden="true" />
+                  {project.year}
+                </span>
+                <span className="pt-pill">{project.category}</span>
+              </p>
 
-            <span className="text-[var(--border-subtle)] hidden sm:inline" aria-hidden="true">
-              |
-            </span>
+              <p data-reveal data-reveal-order="4" className="cs-lead">
+                {project.hookPitch}
+              </p>
 
-            <TransitionLink
-              href={`/work/${nextProject.slug}`}
-              trackLocation="case_study_nav"
-              trackLabel={`Next: ${nextProject.title}`}
-              className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors inline-flex items-center gap-1.5 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
-              title={`Next project: ${nextProject.title}`}
-            >
-              <span>{nextProject.title}</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </TransitionLink>
-          </div>
-        </nav>
-
-        {/* Main grid: Sticky TOC + STAR Story */}
-        <div className="w-full flex flex-col lg:flex-row gap-10 lg:gap-14 items-start">
-          <TableOfContents />
-
-          <div className="flex-1 min-w-0 w-full space-y-20 sm:space-y-24">
-            {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                OVERVIEW
-                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-            <section id="hook" aria-label="Project overview" className="space-y-8">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-                  <span>{project.year}</span>
-                  <span className="text-[var(--border-subtle)]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>{project.category}</span>
-                  <span className="text-[var(--border-subtle)]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>STAR Case Study</span>
-                </div>
-
-                <h1
-                  data-reveal
-                  className="type-h1 font-display font-medium text-[var(--text-primary)] tracking-tight"
-                >
-                  {project.title}
-                </h1>
-
-                <p
-                  data-reveal
-                  className="type-body2 text-[var(--text-primary)] font-medium leading-relaxed max-w-[65ch]"
-                >
-                  {project.hookPitch}
-                </p>
-              </div>
-
-              <div data-reveal className="w-full">
-                <CaseStudyHero project={project} />
-              </div>
-
-              {verifiedMetrics.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {verifiedMetrics.slice(0, 3).map((metric, idx) => (
-                    <div
-                      key={idx}
-                      className="relative rounded-xl p-4 bg-[var(--surface-tile)] border border-[var(--border-subtle)] flex flex-col justify-between"
+              <div data-reveal data-reveal-order="5" className="cs-ctas">
+                {isDemoOnGithub ? (
+                  githubUrl ? (
+                    <a
+                      href={githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-ph-capture-attribute-location="case_study_hero"
+                      onClick={() =>
+                        trackEvent("outbound_click", {
+                          destination: "project_repo",
+                          url: githubUrl,
+                          location: "case_study_hero",
+                          label: "View on GitHub",
+                        })
+                      }
+                      className="btn-primary cs-cta"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
-                          {metric.value}
-                        </span>
+                      <SiGithub aria-hidden="true" />
+                      <span>View on GitHub</span>
+                      <ArrowUpRight className="cs-cta-out" aria-hidden="true" />
+                    </a>
+                  ) : null
+                ) : (
+                  <>
+                    {liveUrl && (
+                      <a
+                        href={liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-ph-capture-attribute-location="case_study_hero"
+                        onClick={() =>
+                          trackEvent("outbound_click", {
+                            destination: getOutboundDestination(liveUrl, "project_live"),
+                            url: liveUrl,
+                            location: "case_study_hero",
+                            label: "Live demo",
+                          })
+                        }
+                        className="btn-primary cs-cta"
+                      >
+                        <ExternalLink aria-hidden="true" />
+                        <span>Live demo</span>
+                        <ArrowUpRight className="cs-cta-out" aria-hidden="true" />
+                      </a>
+                    )}
 
-                        <button
-                          type="button"
-                          onClick={() => setActiveTooltip(activeTooltip === idx ? null : idx)}
-                          onMouseEnter={() => setActiveTooltip(idx)}
-                          onMouseLeave={() => setActiveTooltip(null)}
-                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] p-1 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
-                          aria-label={`How ${metric.label} was measured`}
-                        >
-                          <HelpCircle className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-
-                      <span className="text-xs text-[var(--text-secondary)] mt-1 block">
-                        {metric.label}
-                      </span>
-
-                      {activeTooltip === idx && (
-                        <div className="absolute left-2 right-2 bottom-full mb-2 p-3 rounded-lg bg-[var(--surface-tile-elevated)] border border-[var(--border-hover)] text-[13px] text-[var(--text-secondary)] shadow-lg z-30 animate-in fade-in duration-150">
-                          <span className="font-medium text-[var(--text-primary)] block mb-0.5">
-                            How measured:
-                          </span>
-                          {metric.howMeasured}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="pt-3 border-t border-[var(--border-subtle)] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-y-1 gap-x-4">
-                <div className="flex items-center gap-2 text-[var(--text-secondary)] shrink-0">
-                  <span className="font-medium text-[var(--text-primary)]">{project.role}</span>
-                  <span className="text-[var(--border-subtle)]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>{project.timeline}</span>
-                </div>
-
-                <p className="text-xs text-[var(--text-secondary)]">{project.stack.join(", ")}</p>
-              </div>
-
-              <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
-                <div className="flex flex-wrap items-center gap-3">
-                  {isDemoOnGithub ? (
-                    githubUrl ? (
+                    {githubUrl && (
                       <a
                         href={githubUrl}
                         target="_blank"
@@ -284,277 +272,239 @@ export function CaseStudyView({ project }: { project: CaseStudy }) {
                         data-ph-capture-attribute-location="case_study_hero"
                         onClick={() =>
                           trackEvent("outbound_click", {
-                            destination: "project_repo",
+                            destination: getOutboundDestination(githubUrl, "project_repo"),
                             url: githubUrl,
                             location: "case_study_hero",
-                            label: "View on GitHub",
+                            label: "GitHub",
                           })
                         }
-                        className="btn-primary min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium text-sm transition-opacity shadow-sm motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
+                        className="btn-secondary cs-cta"
                       >
-                        <SiGithub className="w-4 h-4" aria-hidden="true" />
-                        <span>View on GitHub</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
+                        <SiGithub aria-hidden="true" />
+                        <span>GitHub</span>
+                        <ArrowUpRight className="cs-cta-out" aria-hidden="true" />
                       </a>
-                    ) : null
-                  ) : (
-                    <>
-                      {liveUrl && (
-                        <a
-                          href={liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-ph-capture-attribute-location="case_study_hero"
-                          onClick={() =>
-                            trackEvent("outbound_click", {
-                              destination: getOutboundDestination(liveUrl, "project_live"),
-                              url: liveUrl,
-                              location: "case_study_hero",
-                              label: "Live demo",
-                            })
-                          }
-                          className="btn-primary min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium text-sm transition-opacity shadow-sm motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
-                        >
-                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                          <span>Live demo</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-                        </a>
-                      )}
+                    )}
 
-                      {githubUrl && (
-                        <a
-                          href={githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-ph-capture-attribute-location="case_study_hero"
-                          onClick={() =>
-                            trackEvent("outbound_click", {
-                              destination: getOutboundDestination(githubUrl, "project_repo"),
-                              url: githubUrl,
-                              location: "case_study_hero",
-                              label: "GitHub",
-                            })
-                          }
-                          className="btn-secondary min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors shadow-sm motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
-                        >
-                          <SiGithub className="w-4 h-4" aria-hidden="true" />
-                          <span>GitHub</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
-                        </a>
-                      )}
-
-                      {project.links.readme && (
-                        <a
-                          href={project.links.readme}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-ph-capture-attribute-location="case_study_hero"
-                          onClick={() =>
-                            trackEvent("outbound_click", {
-                              destination: getOutboundDestination(project.links.readme!, "project_repo"),
-                              url: project.links.readme!,
-                              location: "case_study_hero",
-                              label: "README",
-                            })
-                          }
-                          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors underline decoration-[var(--border-subtle)] underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
-                        >
-                          <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>README</span>
-                        </a>
-                      )}
-                    </>
-                  )}
-                </div>
+                    {project.links.readme && (
+                      <a
+                        href={project.links.readme}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-ph-capture-attribute-location="case_study_hero"
+                        onClick={() =>
+                          trackEvent("outbound_click", {
+                            destination: getOutboundDestination(project.links.readme!, "project_repo"),
+                            url: project.links.readme!,
+                            location: "case_study_hero",
+                            label: "README",
+                          })
+                        }
+                        className="cs-link"
+                      >
+                        <FileText aria-hidden="true" />
+                        <span>README</span>
+                      </a>
+                    )}
+                  </>
+                )}
               </div>
-            </section>
+            </div>
 
-            {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                S — SITUATION
-                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-            <section id="situation" aria-label="Situation" className="space-y-6">
-              <div id="problem" className="space-y-3">
-                <StarBadge letter="S" label="Situation" />
-                <h2 className="type-h2 font-display font-medium text-[var(--text-primary)] tracking-tight max-w-[65ch]">
-                  {project.situation.heading}
-                </h2>
-                <p className="type-body4 text-[var(--text-secondary)] leading-relaxed max-w-[65ch]">
-                  {project.situation.summary}
-                </p>
+            <div data-reveal data-reveal-order="6" className="cs-cover-see">
+              <CaseStudyHero project={project} />
+            </div>
+
+            <dl className="cs-facts cs-cover-facts">
+              <div className="cs-fact">
+                <dt>role</dt>
+                <dd>{project.role}</dd>
+              </div>
+              <div className="cs-fact">
+                <dt>when</dt>
+                <dd>{project.timeline}</dd>
+              </div>
+              <div className="cs-fact cs-fact-wide">
+                <dt>built with</dt>
+                <dd>
+                  <ul className="cs-stack">
+                    {project.stack.map((tool) => (
+                      <li key={tool} className="pt-pill">
+                        {tool}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {verifiedMetrics.length > 0 && (
+            <div className="cs-proof" data-watch>
+              <p className="cs-proof-note">
+                <span>every number says where it came from</span>
+                <svg
+                  viewBox="0 0 46 34"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path pathLength={1} d="M3 5c13-3 27 2 30 23" />
+                  <path pathLength={1} d="M23 20.5 33.5 29 41 17" />
+                </svg>
+              </p>
+              <ul className="cs-scores" style={{ "--chars": scoreChars } as CSSProperties}>
+                {verifiedMetrics.map((metric) => (
+                  <li key={metric.label} className="cs-score">
+                    <span className="cs-score-value">{metric.value}</span>
+                    <span className="cs-score-label">{metric.label}</span>
+                    <p className="cs-score-how">{metric.howMeasured}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* ━━━ THE CASEBOOK: S, T and A on paper ━━━ */}
+      <div className="cs-band cs-paper warm-scope">
+        <div className="cs-wrap cs-chapters">
+          <Chapter letter="S" word="Situation">
+            <section id="situation" aria-label="Situation" className="cs-block">
+              <div id="problem" className="cs-intro">
+                <h2 className="cs-h2">{project.situation.heading}</h2>
+                <p className="cs-say">{project.situation.summary}</p>
               </div>
 
-              <div className="rounded-[var(--card-radius)] bg-[var(--surface-tile)] border border-[var(--border-subtle)] p-5 sm:p-6 space-y-3">
-                <span className="text-[13px] font-medium text-[var(--text-primary)] block">
-                  Baseline constraints before the refactor
-                </span>
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="cs-rise" data-watch>
+                <p className="cs-hand cs-notes-title">before the refactor</p>
+                <ul className="cs-notes">
                   {project.situation.constraints.map((constraint, idx) => (
-                    <li
-                      key={idx}
-                      className="rounded-xl bg-[var(--surface-tile-elevated)] border border-[var(--border-subtle)] p-3.5 text-[13px] text-[var(--text-secondary)] leading-relaxed"
-                    >
+                    <li key={idx} className="cs-note">
                       {constraint}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <ProblemSplitVisual
-                before={project.problemComparison.before}
-                after={project.problemComparison.after}
-                slug={project.slug}
-                caption={project.problemVisualCaption}
-              />
+              <div className="cs-rise" data-watch>
+                <ProblemSplitVisual
+                  before={project.problemComparison.before}
+                  after={project.problemComparison.after}
+                  slug={project.slug}
+                  caption={project.problemVisualCaption}
+                />
+              </div>
             </section>
+          </Chapter>
 
-            {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                T — TASK
-                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-            <section id="task" aria-label="Task" className="space-y-6">
-              <div className="space-y-3">
-                <StarBadge letter="T" label="Task" />
-                <h2 className="type-h2 font-display font-medium text-[var(--text-primary)] tracking-tight max-w-[65ch]">
-                  {project.task.heading}
-                </h2>
-                <p className="type-body4 text-[var(--text-secondary)] leading-relaxed max-w-[65ch]">
-                  {project.task.summary}
-                </p>
+          <Chapter letter="T" word="Task">
+            <section id="task" aria-label="Task" className="cs-block">
+              <div className="cs-intro">
+                <h2 className="cs-h2">{project.task.heading}</h2>
+                <p className="cs-say">{project.task.summary}</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {project.task.objectives.map((obj) => (
-                  <div
+              <ul className="cs-goals">
+                {project.task.objectives.map((obj, idx) => (
+                  <li
                     key={obj.title}
-                    className="rounded-[var(--card-radius)] bg-[var(--surface-tile)] border border-[var(--border-subtle)] p-5 flex flex-col justify-between space-y-3"
+                    className="cs-tile cs-goal cs-rise"
+                    data-watch
+                    style={{ "--i": idx } as CSSProperties}
                   >
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-[var(--accent-text)]">
-                        <Target className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span className="text-[13px] font-medium">{obj.target}</span>
-                      </div>
-                      <h3 className="text-base font-medium text-[var(--text-primary)]">
-                        {obj.title}
-                      </h3>
-                      <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
-                        {obj.detail}
-                      </p>
-                    </div>
-                  </div>
+                    <span className="cs-hand">goal {idx + 1}</span>
+                    <h3 className="cs-h3">{obj.title}</h3>
+                    <p className="cs-goal-target">
+                      <span className="cs-marker">{obj.target}</span>
+                    </p>
+                    <p className="cs-text">{obj.detail}</p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
+          </Chapter>
 
-            {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                A — ACTION (ARCHITECTURE + FIGURES + DECISIONS + BUGS)
-                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-            <section id="action" aria-label="Action and architecture" className="space-y-12">
-              <div id="architecture" className="space-y-6">
-                <div className="space-y-3">
-                  <StarBadge letter="A" label="Action · Architecture & Implementation" />
-                  <h2 className="type-h2 font-display font-medium text-[var(--text-primary)] tracking-tight max-w-[65ch]">
-                    {project.architectureClaim}
-                  </h2>
-                  <p className="type-body4 text-[var(--text-secondary)] leading-relaxed max-w-[65ch]">
-                    {project.architectureText}
-                  </p>
+          <Chapter letter="A" word="Action">
+            <section id="action" aria-label="Action and architecture" className="cs-block cs-block-wide">
+              <div id="architecture" className="cs-block">
+                <div className="cs-intro">
+                  <p className="cs-hand">the machine</p>
+                  <h2 className="cs-h2">{project.architectureClaim}</h2>
+                  <p className="cs-say">{project.architectureText}</p>
                 </div>
 
-                <InteractiveArchitecture nodes={project.architectureNodes} />
+                <div className="cs-rise" data-watch>
+                  <InteractiveArchitecture nodes={project.architectureNodes} />
+                </div>
               </div>
 
-              {/* Explanatory Figures */}
-              <div id="figures" className="space-y-5">
-                <div className="space-y-2">
-                  <span className="text-[13px] font-medium text-[var(--text-tertiary)] block">
-                    Explanatory figures & telemetry
-                  </span>
-                  <h3 className="type-h3 font-display font-medium text-[var(--text-primary)] tracking-tight max-w-[65ch]">
-                    Measured system behavior across benchmarks and fault injections
-                  </h3>
+              <div id="figures" className="cs-block">
+                <div className="cs-intro">
+                  <p className="cs-hand">the figures</p>
+                  <h2 className="cs-h2">Measured system behavior across benchmarks and fault injections</h2>
                 </div>
 
                 <CaseStudyFigures figures={project.figures} />
               </div>
             </section>
 
-            {/* Decisions */}
-            <section id="decisions" aria-label="Key engineering decisions" className="space-y-6">
-              <div className="space-y-2">
-                <span className="text-xs text-[var(--text-tertiary)] block">
-                  Action · Trade-offs
-                </span>
-                <h2 className="type-h2 font-display font-medium text-[var(--text-primary)] tracking-tight max-w-[65ch]">
-                  {project.decisionsClaim}
-                </h2>
+            <section id="decisions" aria-label="Key engineering decisions" className="cs-block">
+              <div className="cs-intro">
+                <p className="cs-hand">the trade-offs</p>
+                <h2 className="cs-h2">{project.decisionsClaim}</h2>
               </div>
 
               <DecisionRows decisions={project.decisions} />
             </section>
 
-            {/* Bugs Fixed */}
-            <section id="bugs" aria-label="Bugs and fixes" className="space-y-6">
-              <div className="space-y-2">
-                <span className="text-xs text-[var(--text-tertiary)] block">
-                  Action · Bugs fixed
-                </span>
-                <h2 className="type-h2 font-display font-medium text-[var(--text-primary)] tracking-tight max-w-[65ch]">
-                  {project.bugsClaim}
-                </h2>
+            <section id="bugs" aria-label="Bugs and fixes" className="cs-block">
+              <div className="cs-intro">
+                <p className="cs-hand">the bugs</p>
+                <h2 className="cs-h2">{project.bugsClaim}</h2>
               </div>
 
               <BugCards bugs={project.bugs} />
             </section>
+          </Chapter>
+        </div>
+      </div>
 
-            {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                R — RESULT
-                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-            <section id="result" aria-label="Result and verification" className="space-y-6">
-              <div id="next" className="space-y-3">
-                <StarBadge letter="R" label="Result" />
-                <h2 className="type-h2 font-display font-medium text-[var(--text-primary)] tracking-tight max-w-[65ch]">
-                  {project.result.heading}
-                </h2>
-                <p className="type-body4 text-[var(--text-secondary)] leading-relaxed max-w-[65ch]">
-                  {project.result.summary}
-                </p>
+      {/* ━━━ R: the ending, back on the project's colour ━━━ */}
+      <div className="cs-band" data-project-theme={project.slug}>
+        <div className="cs-wrap">
+          <Chapter letter="R" word="Result">
+            <section id="result" aria-label="Result and verification" className="cs-block">
+              <div id="next" className="cs-intro">
+                <h2 className="cs-h2">{project.result.heading}</h2>
+                <p className="cs-say">{project.result.summary}</p>
               </div>
 
-              {/* Verified Before vs After Outcomes */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {project.result.outcomes.map((outcome) => (
-                  <div
+              <ul className="cs-outcomes">
+                {project.result.outcomes.map((outcome, idx) => (
+                  <li
                     key={outcome.metric}
-                    className="rounded-[var(--card-radius)] bg-[var(--surface-tile)] border border-[var(--border-subtle)] p-5 flex flex-col justify-between space-y-4"
+                    className="cs-tile cs-outcome cs-rise"
+                    data-watch
+                    style={{ "--i": idx } as CSSProperties}
                   >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2 text-[var(--text-primary)] font-medium text-sm">
-                        <CheckCircle2
-                          className="w-4 h-4 text-[var(--accent-text)] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{outcome.metric}</span>
-                      </div>
-
-                      <div className="space-y-1.5 text-[13px]">
-                        <div className="rounded-lg bg-[var(--bg-canvas-subtle)] border border-[var(--border-subtle)] p-2.5 text-[var(--text-tertiary)]">
-                          <span className="font-medium text-[var(--text-secondary)] block">
-                            Before:
-                          </span>
-                          {outcome.before}
-                        </div>
-                        <div className="rounded-lg bg-[var(--surface-tile-elevated)] border border-[var(--border-hover)] p-2.5 text-[var(--text-primary)] font-medium">
-                          <span className="text-[var(--accent-text)] block">After:</span>
-                          {outcome.after}
-                        </div>
-                      </div>
+                    <h3 className="cs-h3">{outcome.metric}</h3>
+                    <div className="cs-was">
+                      <span className="cs-hand">before</span>
+                      <p className="cs-text">{outcome.before}</p>
                     </div>
-
-                    <div className="pt-2 border-t border-[var(--border-subtle)] text-[13px] font-mono text-[var(--text-tertiary)]">
-                      {outcome.source}
+                    <div className="cs-now">
+                      <span className="cs-hand">after</span>
+                      <p className="cs-now-text">{outcome.after}</p>
                     </div>
-                  </div>
+                    <p className="cs-small cs-outcome-source">{outcome.source}</p>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
               <NextStepsSection
                 claim={project.nextStepsClaim}
@@ -566,65 +516,64 @@ export function CaseStudyView({ project }: { project: CaseStudy }) {
                 coldStartNote={project.links.coldStartNote}
               />
             </section>
-
-            {/* Footer: Next Project + Contact */}
-            <footer className="space-y-8 pt-10 border-t border-[var(--border-subtle)]">
-              <TransitionLink
-                href={`/work/${nextProject.slug}`}
-                trackLocation="case_study_nav"
-                trackLabel={`Next Case Study: ${nextProject.title}`}
-                className="group block w-full rounded-[var(--card-radius)] bg-[var(--surface-tile)] border border-[var(--border-subtle)] p-6 sm:p-8 hover:border-[var(--border-hover)] transition-colors shadow-sm"
-              >
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-                  <div className="space-y-1.5">
-                    <span className="text-xs text-[var(--text-tertiary)] block">
-                      Next Case Study
-                    </span>
-                    <h3 className="type-h2 font-display font-medium text-[var(--text-primary)] group-hover:underline">
-                      {nextProject.title}
-                    </h3>
-                    <p className="type-body4 text-[var(--text-secondary)] max-w-xl">
-                      {nextProject.tagline}
-                    </p>
-                  </div>
-
-                  <div className="w-12 h-12 rounded-full bg-[var(--surface-tile-elevated)] border border-[var(--border-subtle)] group-hover:border-[var(--border-hover)] flex items-center justify-center shrink-0 transition-transform motion-reduce:transform-none group-hover:translate-x-1 shadow-sm">
-                    <ArrowRight className="w-5 h-5 text-[var(--text-primary)]" aria-hidden="true" />
-                  </div>
-                </div>
-              </TransitionLink>
-
-              <div className="w-full rounded-[var(--card-radius)] bg-[var(--surface-tile-elevated)] border border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-                <div className="space-y-1.5">
-                  <h3 className="type-h3 font-display font-medium text-[var(--text-primary)]">
-                    Interested in this architecture?
-                  </h3>
-                  <p className="type-body4 text-[var(--text-secondary)]">
-                    Available for backend, distributed systems, and real-time engineering roles.
-                  </p>
-                </div>
-
-                <a
-                  href={`mailto:${siteConfig.email}`}
-                  data-ph-capture-attribute-location="case_study_footer"
-                  onClick={() =>
-                    trackEvent("outbound_click", {
-                      destination: "email",
-                      url: `mailto:${siteConfig.email}`,
-                      location: "case_study_footer",
-                      label: "Send email",
-                    })
-                  }
-                  className="btn-primary min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl font-medium text-sm transition-opacity shadow-sm motion-safe:active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2"
-                >
-                  <Mail className="w-4 h-4" aria-hidden="true" />
-                  <span>Send email</span>
-                </a>
-              </div>
-            </footer>
-          </div>
+          </Chapter>
         </div>
       </div>
+
+      {/* ━━━ Hello ━━━ */}
+      <section className="cs-band cs-hello cs-paper warm-scope" aria-label="Contact">
+        <div className="cs-wrap cs-hello-row">
+          <div className="cs-hello-words">
+            <h2 className="cs-h2">Interested in this architecture?</h2>
+            <p className="cs-say">
+              Available for backend, distributed systems, and real-time engineering roles.
+            </p>
+          </div>
+
+          <a
+            href={`mailto:${siteConfig.email}`}
+            data-ph-capture-attribute-location="case_study_footer"
+            onClick={() =>
+              trackEvent("outbound_click", {
+                destination: "email",
+                url: `mailto:${siteConfig.email}`,
+                location: "case_study_footer",
+                label: "Send email",
+              })
+            }
+            className="btn-primary cs-cta"
+          >
+            <Mail aria-hidden="true" />
+            <span>Send email</span>
+          </a>
+        </div>
+      </section>
+
+      {/* ━━━ The next project, in its own colours ━━━ */}
+      <footer className="cs-band cs-next-band" data-project-theme={nextProject.slug}>
+        <TransitionLink
+          href={`/work/${nextProject.slug}`}
+          trackLocation="case_study_nav"
+          trackLabel={`Next Case Study: ${nextProject.title}`}
+          className="cs-next cs-wrap"
+        >
+          <span className="cs-next-inner">
+            <span className="cs-next-hand">next up</span>
+            <span className="cs-next-row">
+              <span
+                className="cs-next-title"
+                style={{ "--chars": nextProject.title.length } as CSSProperties}
+              >
+                {nextProject.title}
+              </span>
+              <span className="cs-next-go">
+                <ArrowRight aria-hidden="true" />
+              </span>
+            </span>
+            <span className="cs-next-line">{nextProject.tagline}</span>
+          </span>
+        </TransitionLink>
+      </footer>
     </main>
   );
 }

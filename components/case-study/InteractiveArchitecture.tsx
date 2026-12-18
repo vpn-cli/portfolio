@@ -35,88 +35,53 @@ export function InteractiveArchitecture({ nodes }: InteractiveArchitectureProps)
   const hasScreenshot = Boolean(activeNode.screenshotUrl);
 
   return (
-    <div className="w-full space-y-4">
-      {/* ━━━ TOPOLOGY GRID (CLICK ANY NODE TO INSPECT) ━━━ */}
-      <div className="rounded-[var(--card-radius)] bg-[var(--surface-tile)] border border-[var(--border-subtle)] p-4 sm:p-5 shadow-sm space-y-3">
-        <div className="flex items-center justify-between text-[13px] text-[var(--text-secondary)] pb-2 border-b border-[var(--border-subtle)]">
-          <span className="font-medium text-[var(--text-primary)]">Architecture components</span>
-          <span className="hidden sm:inline">Select component to inspect details</span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          {nodes.map((node, idx) => {
-            const isSelected = idx === selectedIdx;
-            return (
-              <button
-                key={node.id}
-                type="button"
-                onClick={() => handleSelectNode(idx)}
-                className={`text-left p-3.5 rounded-xl border transition-all duration-150 flex flex-col justify-between min-h-[96px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2 ${
-                  isSelected
-                    ? "bg-[var(--surface-tile-elevated)] border-[var(--accent-color)] ring-1 ring-[var(--accent-color)] shadow-sm"
-                    : "bg-[var(--surface-tile)] border-[var(--border-subtle)] hover:border-[var(--border-hover)]"
-                }`}
-                aria-pressed={isSelected}
-              >
-                <div>
-                  <h3 className="text-sm font-semibold text-[var(--text-primary)] truncate">
-                    {node.title}
-                  </h3>
-                  <p className="text-[13px] text-[var(--text-secondary)] truncate mt-0.5">
-                    {node.subtitle}
-                  </p>
-                </div>
-
-                <div className="mt-2 pt-1.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[13px] text-[var(--text-secondary)]">
-                  <span className="truncate">{node.tech}</span>
-                  {isSelected && (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)] shrink-0"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+    <div className="cs-arch">
+      <div className="cs-arch-head">
+        <h3 className="cs-h3">Architecture components</h3>
+        <span className="cs-hand">pick a part to look inside</span>
       </div>
 
-      {/* ━━━ INSPECTOR PANEL: SCREENSHOT OR CODE DISCLOSURE ━━━ */}
+      <div className="cs-parts">
+        {nodes.map((node, idx) => {
+          const isSelected = idx === selectedIdx;
+          return (
+            <button
+              key={node.id}
+              type="button"
+              onClick={() => handleSelectNode(idx)}
+              className={isSelected ? "cs-part cs-ink" : "cs-part"}
+              aria-pressed={isSelected}
+            >
+              <span className="cs-part-n" aria-hidden="true">
+                part {idx + 1}
+              </span>
+              <span className="cs-part-title">{node.title}</span>
+              <span className="cs-part-sub">{node.subtitle}</span>
+              <span className="cs-part-tech">{node.tech}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* The chosen part: its real capture, or its code */}
       {activeNode && (
-        <div className="space-y-3">
-          {/* Header Row: Component Title + Role + Tabs */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-[var(--text-primary)]">
-                {activeNode.title}
-              </span>
-              <span className="text-[var(--border-subtle)]" aria-hidden="true">
-                ·
-              </span>
-              <span className="text-[13px] text-[var(--text-secondary)] truncate">
-                {activeNode.role}
-              </span>
+        <div className="cs-inspect">
+          <div className="cs-inspect-head">
+            <div className="cs-inspect-name">
+              <span className="cs-h3">{activeNode.title}</span>
+              <span className="cs-text">{activeNode.role}</span>
             </div>
 
             {hasScreenshot && activeNode.codeSnippet && (
-              <div
-                role="tablist"
-                aria-label="Node inspector view"
-                className="inline-flex items-center gap-1 self-start sm:self-auto p-1 rounded-xl bg-[var(--surface-tile-elevated)] border border-[var(--border-subtle)]"
-              >
+              <div role="tablist" aria-label="Node inspector view" className="cs-seg">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={viewMode === "screenshot"}
                   onClick={() => setViewMode("screenshot")}
-                  className={`min-h-[44px] px-3 py-1.5 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2 ${
-                    viewMode === "screenshot"
-                      ? "bg-[var(--surface-tile)] text-[var(--text-primary)] shadow-sm"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
+                  className="cs-seg-btn"
                 >
-                  <Camera className="w-4 h-4" aria-hidden="true" />
+                  <Camera aria-hidden="true" />
                   <span>Live capture</span>
                 </button>
 
@@ -124,43 +89,39 @@ export function InteractiveArchitecture({ nodes }: InteractiveArchitectureProps)
                   type="button"
                   role="tab"
                   aria-selected={viewMode === "code"}
-                  onClick={() => setViewMode("code")}
-                  className={`min-h-[44px] px-3 py-1.5 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2 ${
-                    viewMode === "code"
-                      ? "bg-[var(--surface-tile)] text-[var(--text-primary)] shadow-sm"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
+                  onClick={() => {
+                    setViewMode("code");
+                    setShowCode(true);
+                  }}
+                  className="cs-seg-btn"
                 >
-                  <Code2 className="w-4 h-4" aria-hidden="true" />
+                  <Code2 aria-hidden="true" />
                   <span>Code snippet</span>
                 </button>
               </div>
             )}
           </div>
 
-          {/* Visual Screen Capture */}
           {viewMode === "screenshot" && activeNode.screenshotUrl ? (
-            <div className="space-y-2">
-              <div className="w-full aspect-[16/10] rounded-[var(--card-radius)] overflow-hidden bg-[var(--surface-tile)] border border-[var(--border-subtle)] relative shadow-sm">
+            <div className="cs-media">
+              <div className="cs-shot">
                 <Image
                   src={activeNode.screenshotUrl}
                   alt={activeNode.screenshotCaption || activeNode.title}
                   fill
-                  sizes="(max-width: 1024px) 100vw, 880px"
-                  className="object-contain p-2"
+                  sizes="(max-width: 1100px) 100vw, 900px"
                 />
               </div>
-              <p className="text-[13px] text-[var(--text-secondary)] text-center">
+              <p className="cs-caption">
                 {activeNode.screenshotCaption || `${activeNode.title} live runtime capture.`}
               </p>
             </div>
           ) : activeNode.codeSnippet ? (
-            <div className="space-y-3">
+            <div className="cs-code">
               <button
                 type="button"
-                data-cta="secondary"
                 onClick={() => setShowCode(!showCode)}
-                className="btn-secondary w-full text-[13px] sm:text-sm min-h-[44px] justify-between px-4 py-2.5"
+                className="cs-more cs-code-toggle"
                 aria-expanded={showCode}
               >
                 <span>
@@ -168,12 +129,7 @@ export function InteractiveArchitecture({ nodes }: InteractiveArchitectureProps)
                     ? "Hide implementation code"
                     : `Inspect implementation code (${activeNode.codeSnippet.filename})`}
                 </span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    showCode ? "rotate-180" : ""
-                  }`}
-                  aria-hidden="true"
-                />
+                <ChevronDown aria-hidden="true" />
               </button>
 
               {showCode && (

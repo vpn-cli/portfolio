@@ -78,17 +78,17 @@ function DiagramBox({
 }) {
   return (
     <div
-      className={`rounded-lg p-3 transition-colors duration-200 border text-left ${
+      className={`rounded-2xl p-3.5 transition-colors duration-300 text-left ${
         isActive
-          ? "border-[var(--accent-color)] bg-[var(--surface-tile-elevated)] ring-1 ring-[var(--accent-color)]"
-          : "border-[var(--border-subtle)] bg-[var(--surface-tile)]"
+          ? "bg-[var(--accent-color)] text-[var(--accent-contrast)]"
+          : "bg-[var(--surface-tile-elevated)] text-[var(--text-primary)]"
       } ${className}`}
     >
-      <div className="text-sm font-semibold text-[var(--text-primary)] leading-snug">
+      <div className="text-[15px] font-semibold leading-snug">
         {title}
       </div>
       {subline && (
-        <div className="text-[13px] text-[var(--text-secondary)] mt-0.5 leading-snug">
+        <div className="text-[14.5px] opacity-75 mt-0.5 leading-snug">
           {subline}
         </div>
       )}
@@ -175,7 +175,7 @@ export function StreamMartDiagram() {
 
   return (
     <div
-      className="w-full rounded-[var(--card-radius)] border border-[var(--border-subtle)] bg-[var(--surface-tile)] p-4 sm:p-6 shadow-sm space-y-6"
+      className="cs-tile w-full space-y-6"
       aria-label="StreamMart architecture and transactional outbox flow diagram"
     >
       {/* ━━━ MOBILE VIEW: TOP-TO-BOTTOM VERTICAL REFLOW (390px) ━━━ */}
@@ -206,7 +206,7 @@ export function StreamMartDiagram() {
 
         {/* Service boundary: single dashed outline with small plain label */}
         <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-3 space-y-2">
-          <div className="text-[13px] text-[var(--text-secondary)] font-normal">
+          <div className="text-[14.5px] text-[var(--text-secondary)] font-normal">
             Payment Service (Port 8000)
           </div>
           <DiagramBox
@@ -311,7 +311,7 @@ export function StreamMartDiagram() {
 
         {/* Row 2: Service boundary - Payment Service with dashed outline */}
         <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-4 space-y-2.5">
-          <div className="text-[13px] text-[var(--text-secondary)] font-normal">
+          <div className="text-[14.5px] text-[var(--text-secondary)] font-normal">
             Payment Service (Port 8000)
           </div>
           <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3">
@@ -385,14 +385,14 @@ export function StreamMartDiagram() {
       </div>
 
       {/* ━━━ STEPPING BANNER: STEP DESCRIPTION + VIEW SOURCE + CONTROLS ━━━ */}
-      <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
           {activePhase.description}{" "}
           <a
             href={activePhase.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[13px] text-[var(--accent-text)] hover:underline inline-flex items-center gap-1 ml-1"
+            className="text-[14.5px] font-semibold text-[var(--accent-text)] underline underline-offset-4 inline-flex items-center gap-1 ml-1"
           >
             <span>View source</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -400,13 +400,13 @@ export function StreamMartDiagram() {
         </p>
 
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-          <span className="text-[13px] text-[var(--text-secondary)] font-normal mr-1">
+          <span className="text-[14.5px] text-[var(--text-secondary)] font-normal mr-1">
             {currentPhase + 1} of {PHASES.length}
           </span>
           <button
             type="button"
             onClick={handlePrev}
-            className="w-11 h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-tile)] hover:bg-[var(--surface-tile-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
+            className="w-11 h-11 rounded-full bg-[var(--surface-tile-elevated)] hover:bg-[var(--surface-tile-hover)] active:scale-95 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
             aria-label="Previous step"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -414,7 +414,7 @@ export function StreamMartDiagram() {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="w-11 h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-tile)] hover:bg-[var(--surface-tile-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
+            className="w-11 h-11 rounded-full bg-[var(--surface-tile-elevated)] hover:bg-[var(--surface-tile-hover)] active:scale-95 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
             aria-label={isPlaying ? "Pause simulation" : "Play simulation"}
           >
             {isPlaying ? (
@@ -426,7 +426,7 @@ export function StreamMartDiagram() {
           <button
             type="button"
             onClick={handleNext}
-            className="w-11 h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-tile)] hover:bg-[var(--surface-tile-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
+            className="w-11 h-11 rounded-full bg-[var(--surface-tile-elevated)] hover:bg-[var(--surface-tile-hover)] active:scale-95 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
             aria-label="Next step"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
