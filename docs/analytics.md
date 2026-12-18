@@ -45,7 +45,7 @@ All events are strictly typed in `lib/analytics.ts`. TypeScript enforces type co
 | `story_step` | A visitor steers the story: next line or chapter, stop, resume, or reading aloud on and off. | `action: "next" \| "quiet" \| "resume" \| "voice_on" \| "voice_off"`<br>`chapter: string` | Shows which chapters people follow and where they stop. `chapter` is the path and chapter id, such as `/about#desk`. |
 | `byte_pat_batch` | Batch of pats sent to `/api/pats` (flushed at most once per 3s or on pagehide). | `count: number`<br>`session_total: number` | Aggregated pat reporting. Avoids firing high-frequency single-pat events to save bandwidth and event limits. |
 | `case_study_read` | User navigates away or closes a case study page after reading. | `project: string`<br>`max_scroll_pct: number` | Fired on unmount or `pagehide` only if user scrolled deeper than 25% of the case study. |
-| `artwork_view` | Lightbox opens or advances to an artwork piece (once per piece per page view). | `artwork: string` | Measures individual artwork engagement and exploration depth. Property `artwork` holds the piece slug. |
+| `artwork_view` | The full view on the About page opens on an artwork, or steps to one, from the desk or the gallery (once per piece per page view). | `artwork: string` | Measures individual artwork engagement and exploration depth. Property `artwork` holds the piece slug. |
 
 ---
 

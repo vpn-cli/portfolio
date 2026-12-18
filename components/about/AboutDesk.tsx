@@ -16,31 +16,34 @@ import { ThemeToggle } from "@/components/feedback/ThemeToggle";
 import { playSound } from "@/components/feedback/sound";
 import { registerGSAPPlugins } from "@/lib/motion";
 import { whenPageRevealed } from "@/lib/page-reveal";
+import { artworkPiece, useArtViewer, type ViewerPiece } from "./ArtViewer";
 import { ResumeDownloadButton } from "./ResumeDownloadButton";
 
 gsap.registerPlugin(useGSAP, SplitText, Draggable, InertiaPlugin);
 
-interface Print {
-  src: string;
-  alt: string;
-  ratio: number;
-  // Where it lies on a wide screen: left and top, width, and lean.
+// Where a print lies on a wide screen: left and top, width, and lean.
+interface Place {
   x: string;
   y: string;
   w: string;
   lean: number;
 }
 
-function drawing(slug: string, place: Pick<Print, "x" | "y" | "w" | "lean">): Print {
-  const art = artworks.find((artwork) => artwork.slug === slug)!;
-  return { src: `/art/${art.file}`, alt: art.alt, ratio: art.width / art.height, ...place };
+type Print = ViewerPiece & Place;
+
+function drawing(slug: string, place: Place): Print {
+  return { ...artworkPiece(artworks.find((artwork) => artwork.slug === slug)!), ...place };
 }
 
 const PRINTS: Print[] = [
   {
+    key: "portrait",
     src: "/images/moi-original.jpeg",
     alt: "Vipin Kaushik smiling on a beach, in a white shirt and glasses",
-    ratio: 4 / 5,
+    ratio: 963 / 1280,
+    title: "Vipin Kaushik",
+    tags: ["Photo"],
+    note: "Well, it’s just me.",
     x: "78%",
     y: "9%",
     w: "16%",
@@ -55,6 +58,23 @@ const PRINTS: Print[] = [
 
 export function AboutDesk() {
   const deskRef = useRef<HTMLElement>(null);
+  const hitRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const pressedAt = useRef<{ x: number; y: number } | null>(null);
+  const openViewer = useArtViewer();
+
+  const open = (index: number, event: React.MouseEvent) => {
+    const from = pressedAt.current;
+    pressedAt.current = null;
+    // Letting go after a drag is a click as well. Only a press that stayed where it began opens the
+    // picture; a click from the keyboard has no press and no travel.
+    if (from && event.detail > 0 && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 6) return;
+    openViewer({
+      pieces: PRINTS,
+      index,
+      originOf: (at) => hitRefs.current[at]?.querySelector<HTMLElement>(".desk-print-card") ?? null,
+      triggerOf: (at) => hitRefs.current[at] ?? null,
+    });
+  };
 
   useGSAP(
     () => {
@@ -187,9 +207,9 @@ export function AboutDesk() {
       </div>
 
       <div className="desk-prints">
-        {PRINTS.map((print) => (
+        {PRINTS.map((print, index) => (
           <figure
-            key={print.src}
+            key={print.key}
             className="desk-print"
             style={
               {
@@ -202,7 +222,19 @@ export function AboutDesk() {
             }
           >
             {/* GSAP moves the outer layer, so the lean sits on the card inside it. */}
-            <div className="h-full" data-cursor-label="Drag">
+            <button
+              ref={(el) => {
+                hitRefs.current[index] = el;
+              }}
+              type="button"
+              className="desk-print-hit"
+              data-cursor-label="Drag or click"
+              aria-label={`View ${print.title} larger`}
+              onPointerDown={(event) => {
+                pressedAt.current = { x: event.clientX, y: event.clientY };
+              }}
+              onClick={(event) => open(index, event)}
+            >
               <div className="desk-print-card">
                 <Image
                   src={print.src}
@@ -214,7 +246,7 @@ export function AboutDesk() {
                   draggable={false}
                 />
               </div>
-            </div>
+            </button>
           </figure>
         ))}
       </div>

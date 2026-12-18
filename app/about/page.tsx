@@ -5,6 +5,7 @@ import { AboutWorkbench } from "@/components/about/AboutWorkbench";
 import { AboutExperience } from "@/components/about/AboutExperience";
 import { AboutPrinciples } from "@/components/about/AboutPrinciples";
 import { AboutGallery } from "@/components/about/AboutGallery";
+import { ArtViewerProvider } from "@/components/about/ArtViewer";
 import { ContactPanel } from "@/components/contact/ContactPanel";
 import "@/components/surfaces/paper.css";
 import "@/components/about/about.css";
@@ -12,16 +13,18 @@ import "@/components/about/about.css";
 export default function AboutPage() {
   return (
     <main className="warm-scope about-shell min-h-dvh p-2.5 sm:p-3.5">
-      <AboutDesk />
+      <ArtViewerProvider>
+        <AboutDesk />
 
-      <div className="mx-auto w-full max-w-[1320px] px-3 sm:px-8 lg:px-12">
-        <AboutNow />
-        <AboutIntro />
-        <AboutWorkbench />
-        <AboutExperience />
-        <AboutPrinciples />
-        <AboutGallery />
-      </div>
+        <div className="mx-auto w-full max-w-[1320px] px-3 sm:px-8 lg:px-12">
+          <AboutNow />
+          <AboutIntro />
+          <AboutWorkbench />
+          <AboutExperience />
+          <AboutPrinciples />
+          <AboutGallery />
+        </div>
+      </ArtViewerProvider>
 
       <ContactPanel location="about_contact" />
     </main>

@@ -61,8 +61,8 @@ const ABOUT: StoryChapter[] = [
     target: section("about-desk"),
     lines: [
       {
-        text: "You found the desk. Go on, pick something up and move it. I’ll wait.",
-        touch: "You found the desk. Swipe through it. I’ll wait.",
+        text: "You found the desk. Go on, move something, or click it for a closer look. I’ll wait.",
+        touch: "You found the desk. Swipe through it, and tap anything for a closer look. I’ll wait.",
       },
       { text: "The photo is from a beach. Vipin drew everything else." },
     ],
