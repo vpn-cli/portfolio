@@ -119,4 +119,8 @@ This document catalogs every captured visual asset for Sportz, AppForge, and Str
      - Async Order consumer: `order-service/index.js#L25-L54`
      - API Gateway reverse proxy: `api-gateway/index.js#L13-L24`
   3. **Sample Output Check**: Checked `d:\Projects\StreamMart\README.md`. It contains no sample CLI/terminal output, so no quotes were fabricated.
+  4. **Outage Drill Film** (`stream-mart-demo.mp4` / `.webm`, poster `stream-mart-demo-poster.webp`): a drawn diagram, labelled "Diagram · StreamMart has no UI" in every frame. Source: `scripts/streammart-film/film.html`, rendered frame by frame with `node scripts/generate-streammart-demo.mjs`. It has no terminal window and no log output. The one line of code it quotes changes with the step: `docker stop streammart-kafka` and `docker start streammart-kafka` (both run by `scripts/test-outbox-outage.js`) and `LIMIT 50 FOR UPDATE SKIP LOCKED` (`payment-service/worker.js`).
+     - **Figures on screen → source**: 500 checkouts accepted with HTTP 200 in 2.21s while Kafka is stopped, 0 orders while it is down, 500 orders 31.1s after recovery, 0 lost, 0 duplicates, 2 relays. All from the README table "Resilience & Fault-Tolerance Verification", row `scripts/test-outbox-outage.js`.
+     - **Drawn, not measured**: the counters between 0 and 500 and the pace of the film. One bar in a bin stands for 50 rows, the relay's batch size.
+     - The same film plays on the home page card, on /projects (first view, with "Step by step" beside it) and on /work/stream-mart. With reduced motion each shows the poster, which is the film's closing frame.
 

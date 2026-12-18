@@ -12,32 +12,27 @@ type Card = {
   title: string;
   lead: string;
   role: string;
-  media:
-    | { kind: "video"; mp4: string; webm?: string; poster: string }
-    | { kind: "diagram"; image: string };
+  media: { mp4: string; webm?: string; poster: string };
+  /** The clip is a drawn diagram, not a recording of a screen, and the card says so. */
+  diagram: boolean;
 };
 
-// StreamMart is a backend with no UI: its card shows the architecture diagram from the repo.
-const DIAGRAMS: Record<string, string> = {
-  "stream-mart": "/projects/teaser-stream-mart.webp",
-};
+// StreamMart is a backend with no UI: its clip is the drawn film of the outage drill.
+const DIAGRAMS = new Set(["stream-mart"]);
 
 function toCard(project: (typeof siteConfig.projects)[number]): Card {
-  const diagram = DIAGRAMS[project.slug];
   const clip = project.heroClip;
   return {
     slug: project.slug,
     title: project.title,
     lead: PROJECT_WORK_META[project.slug]?.lead ?? project.tagline,
     role: project.role,
-    media: diagram
-      ? { kind: "diagram", image: diagram }
-      : {
-          kind: "video",
-          mp4: clip?.mp4 ?? project.videoUrl ?? "",
-          webm: clip?.webm,
-          poster: clip?.poster ?? project.videoPoster ?? project.image,
-        },
+    media: {
+      mp4: clip?.mp4 ?? project.videoUrl ?? "",
+      webm: clip?.webm,
+      poster: clip?.poster ?? project.videoPoster ?? project.image,
+    },
+    diagram: DIAGRAMS.has(project.slug),
   };
 }
 
@@ -64,24 +59,19 @@ function WorkCard({ card }: { card: Card }) {
         onPointerLeave={pause}
       >
         <span className="work-card-media">
-          {card.media.kind === "video" ? (
-            <video
-              ref={videoRef}
-              muted
-              loop
-              playsInline
-              preload="none"
-              poster={card.media.poster}
-              aria-hidden="true"
-              tabIndex={-1}
-            >
-              {card.media.webm && <source src={card.media.webm} type="video/webm" />}
-              <source src={card.media.mp4} type="video/mp4" />
-            </video>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={card.media.image} alt="" loading="lazy" decoding="async" />
-          )}
+          <video
+            ref={videoRef}
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster={card.media.poster}
+            aria-hidden="true"
+            tabIndex={-1}
+          >
+            {card.media.webm && <source src={card.media.webm} type="video/webm" />}
+            <source src={card.media.mp4} type="video/mp4" />
+          </video>
         </span>
 
         <span className="work-card-body">
@@ -90,7 +80,7 @@ function WorkCard({ card }: { card: Card }) {
               <span className="pt-pill-dot" aria-hidden="true" />
               {card.role}
             </span>
-            {card.media.kind === "diagram" && <span className="pt-pill">Diagram</span>}
+            {card.diagram && <span className="pt-pill">Diagram</span>}
           </span>
           <span className="work-card-title">{card.title}</span>
           <span className="work-card-lead">{card.lead}</span>

@@ -15,7 +15,7 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
-  const [streamMartMode, setStreamMartMode] = useState<"video" | "diagram">("video");
+  const [streamMartMode, setStreamMartMode] = useState<"film" | "diagram">("film");
 
   const clip = project.heroClip;
 
@@ -24,15 +24,9 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(motionQuery.matches);
-    if (motionQuery.matches) {
-      setStreamMartMode("diagram");
-    }
 
     const handleMotion = (e: MediaQueryListEvent) => {
       setReducedMotion(e.matches);
-      if (e.matches) {
-        setStreamMartMode("diagram");
-      }
     };
     motionQuery.addEventListener("change", handleMotion);
 
@@ -71,8 +65,8 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
     }
   };
 
-  // StreamMart has no UI: keep Diagram framing explicit while letting visitors switch
-  // between the animated architecture changes demo video and the step-by-step diagram.
+  // StreamMart has no UI: the frame says Diagram, and visitors switch between the drawn film of
+  // the outage drill and the step-by-step diagram. With reduced motion the film is its closing frame.
   if (project.slug === "stream-mart") {
     return (
       <div ref={containerRef} className="cs-media">
@@ -86,11 +80,11 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
             <button
               type="button"
               role="tab"
-              aria-selected={streamMartMode === "video"}
-              onClick={() => setStreamMartMode("video")}
+              aria-selected={streamMartMode === "film"}
+              onClick={() => setStreamMartMode("film")}
               className="cs-seg-btn"
             >
-              Changes demo video
+              Outage drill
             </button>
             <button
               type="button"
@@ -99,42 +93,56 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
               onClick={() => setStreamMartMode("diagram")}
               className="cs-seg-btn"
             >
-              Interactive diagram
+              Step by step
             </button>
           </div>
         </div>
 
-        {streamMartMode === "video" && !reducedMotion && clip?.mp4 ? (
-          <div className="cs-frame">
-            <video
-              ref={videoRef}
-              autoPlay
-              muted
-              loop
-              playsInline
-              poster={clip.poster}
-              aria-label="StreamMart refactored outbox and Kafka outage recovery architecture diagram demo"
-            >
-              {clip.webm && <source src={clip.webm} type="video/webm" />}
-              <source src={clip.mp4} type="video/mp4" />
-            </video>
+        {streamMartMode === "film" && clip?.mp4 ? (
+          // The film is drawn at 16:10 edge to edge, so this frame keeps that shape at every width.
+          <div className="cs-frame cs-frame-film">
+            {reducedMotion ? (
+              <Image
+                src={clip.poster}
+                alt="Diagram of the StreamMart outage drill: 500 checkouts accepted with Kafka off, 0 waiting in Postgres once it is back on, 500 orders created, 0 lost and 0 duplicates."
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 760px"
+              />
+            ) : (
+              <>
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  poster={clip.poster}
+                  aria-label="Diagram of the StreamMart outage drill: Kafka is switched off, 500 checkouts are accepted and wait in Postgres, then all 500 become orders after Kafka restarts, with 0 lost and 0 duplicates."
+                >
+                  {clip.webm && <source src={clip.webm} type="video/webm" />}
+                  <source src={clip.mp4} type="video/mp4" />
+                </video>
 
-            <button
-              type="button"
-              onClick={togglePlayback}
-              className="cs-frame-play"
-              aria-label={isPlaying ? "Pause video" : "Play video"}
-            >
-              {isPlaying ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-            </button>
+                <button
+                  type="button"
+                  onClick={togglePlayback}
+                  className="cs-frame-play"
+                  aria-label={isPlaying ? "Pause video" : "Play video"}
+                >
+                  {isPlaying ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+                </button>
+              </>
+            )}
           </div>
         ) : (
           <StreamMartDiagram />
         )}
 
         <p className="cs-caption">
-          {clip?.caption ||
-            "Diagram: Refactored checkout flow through SKIP LOCKED outbox relays and idempotent eachBatch consumers."}
+          {streamMartMode === "film" && clip?.caption
+            ? clip.caption
+            : "Diagram: a checkout through the SKIP LOCKED outbox relay and the idempotent eachBatch consumers."}
         </p>
       </div>
     );

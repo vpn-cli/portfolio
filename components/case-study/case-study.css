@@ -305,6 +305,13 @@ html.dark .cs-paper {
   }
 }
 
+/* The StreamMart film is composed edge to edge at 16:10; cropping it to 16:9 would cut its top row. */
+@media (min-width: 640px) {
+  .cs-frame-film {
+    aspect-ratio: 16 / 10;
+  }
+}
+
 .cs-frame video,
 .cs-frame img {
   width: 100%;

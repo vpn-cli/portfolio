@@ -29,7 +29,7 @@ export interface ShowcaseItem {
   repoUrl?: string;
   liveUrl?: string;
   clip: ShowcaseClip;
-  /** Set for a project with no UI: the stage shows the diagram first and the recording on request. */
+  /** Set for a project with no UI: the stage plays its drawn film first and offers the step-by-step diagram. */
   diagram?: { caption: string };
 }
 
@@ -162,8 +162,8 @@ function ViewToggle({
   onChange: (view: DiagramView) => void;
 }) {
   const options: { id: DiagramView; label: string }[] = [
-    { id: "diagram", label: "Diagram" },
     { id: "clip", label: "Outage drill" },
+    { id: "diagram", label: "Step by step" },
   ];
   return (
     <div
@@ -270,7 +270,7 @@ export function ProjectShowcase({
     return () => io.disconnect();
   }, [items.length]);
 
-  const viewOf = (slug: string): DiagramView => views[slug] ?? "diagram";
+  const viewOf = (slug: string): DiagramView => views[slug] ?? "clip";
   const setViewOf = (slug: string, view: DiagramView) => {
     setViews((prev) => ({ ...prev, [slug]: view }));
     trackEvent("project_preview", { project: slug });

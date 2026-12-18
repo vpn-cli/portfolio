@@ -1276,9 +1276,9 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
     heroClip: {
       mp4: "/projects/stream-mart/stream-mart-demo.mp4",
       webm: "/projects/stream-mart/stream-mart-demo.webm",
-      poster: "/projects/stream-mart/stream-mart-diagram.webp",
+      poster: "/projects/stream-mart/stream-mart-demo-poster.webp",
       caption:
-        "Diagram: Refactored SKIP LOCKED outbox relays, 20/20 Kafka outage recovery, eachBatch consumers, and .DLQ isolation.",
+        "Diagram of the outage drill in scripts/test-outbox-outage.js: Kafka is stopped, 500 checkouts are accepted and held in Postgres, and all 500 become orders once it restarts.",
     },
     problemVisualCaption:
       "Sequential 1-message DB transactions versus SKIP LOCKED relays and single-transaction eachBatch consumers.",
