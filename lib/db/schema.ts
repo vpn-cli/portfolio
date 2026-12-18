@@ -3,6 +3,8 @@ import {
   pgTable,
   integer,
   bigint,
+  smallint,
+  index,
   text,
   date,
   timestamp,
@@ -95,8 +97,37 @@ export const songSearches = pgTable("song_searches", {
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// A visitor's best score on the home page's typing test, posted once it beat Vipin. One row per
+// visitor and length of test; a faster run replaces the score. The visitor is the same one the
+// song picks know, so the name and face are shared. status = 'hidden' takes a row off the board.
+export const typingScores = pgTable(
+  "typing_scores",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    visitorId: uuid("visitor_id")
+      .notNull()
+      .references(() => recVisitors.id, { onDelete: "cascade" }),
+    seconds: smallint("seconds").notNull(),
+    wpm: smallint("wpm").notNull(),
+    status: text("status").notNull().default("visible"),
+    // When this score was set: a faster run moves it on.
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("typing_scores_visitor_seconds_idx").on(table.visitorId, table.seconds),
+    // The board: the fastest visible scores for one length of test.
+    index("typing_scores_board_idx")
+      .on(table.seconds, table.wpm.desc(), table.createdAt)
+      .where(sql`${table.status} = 'visible'`),
+    check("typing_scores_seconds", sql`${table.seconds} in (15, 30)`),
+    check("typing_scores_wpm", sql`${table.wpm} between 1 and 300`),
+    check("typing_scores_status", sql`${table.status} in ('visible', 'hidden', 'pending')`),
+  ]
+);
+
 export type BytePat = typeof bytePats.$inferSelect;
 export type PatsTotal = typeof patsTotal.$inferSelect;
 export type PatsDailyRegion = typeof patsDailyRegion.$inferSelect;
 export type RecVisitor = typeof recVisitors.$inferSelect;
 export type SongRec = typeof songRecs.$inferSelect;
+export type TypingScore = typeof typingScores.$inferSelect;

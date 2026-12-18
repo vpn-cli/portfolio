@@ -85,5 +85,8 @@ The server gives each visitor a random id in an `httpOnly` cookie (`rec_vid`, se
 everywhere. The browser also remembers the profile in `localStorage`, so a returning visitor sees
 "posting as" with their face and name already filled in, and an Edit button to change them.
 
+The typing board on the home page knows visitors the same way (`docs/typing-board.md`): its endpoint,
+`/api/recs/typing`, gets the same cookie, and the face and name are shared.
+
 There are no accounts, so this is per browser. On another device, in a private window or after
 clearing site data, the visitor picks a face and name again and counts as someone new.

@@ -3,17 +3,23 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
+import {
+  DURATIONS,
+  MAX_EXTRA,
+  correctCharacters,
+  scoreOf,
+  wordsPerMinute,
+  type Duration,
+  type TypingRun,
+} from "@/lib/typing-shared";
 import { VIPIN_BEST_WPM } from "./best";
+import { Board } from "./Board";
 import { WORDS } from "./words";
 import "./typing.css";
 
-const DURATIONS = [15, 30] as const;
-type Duration = (typeof DURATIONS)[number];
 // More words are added before these run out, so nobody reaches the end.
 const WORD_COUNT = 120;
 const REFILL_WHEN_LEFT = 40;
-// A word can be over-typed, but not without end.
-const MAX_EXTRA = 8;
 const GHOST_CHARS_PER_SECOND = (VIPIN_BEST_WPM * 5) / 60;
 
 const DURATION_KEY = "typing:duration";
@@ -27,6 +33,8 @@ interface Result {
   duration: Duration;
   best: number;
   newBest: boolean;
+  // What the board is sent if the visitor puts this score on it. The server scores it again.
+  run: TypingRun;
 }
 
 function pickWords(after?: string) {
@@ -40,20 +48,6 @@ function pickWords(after?: string) {
   }
   return picked;
 }
-
-// Characters typed right, counted as most typing tests do: a word counts once it is typed in full
-// and followed by a space; the word being typed counts for as far as it is right.
-function correctCharacters(words: string[], typed: string[], current: string) {
-  let count = 0;
-  typed.forEach((word, index) => {
-    if (word === words[index]) count += word.length + 1;
-  });
-  const next = words[typed.length];
-  if (next && current && next.startsWith(current)) count += current.length;
-  return count;
-}
-
-const wordsPerMinute = (characters: number, seconds: number) => (seconds > 0 ? characters / 5 / (seconds / 60) : 0);
 
 function readNumber(key: string) {
   try {
@@ -167,7 +161,8 @@ export function TypingTest({ titleId }: { titleId: string }) {
     clearInterval(timer.current);
     const { words: list, typed: done, current: partial, keys, right } = live.current;
     const length = durationRef.current;
-    const wpm = Math.round(wordsPerMinute(correctCharacters(list, done, partial), length));
+    const run: TypingRun = { seconds: length, words: list.slice(0, done.length + 1), typed: done, current: partial };
+    const wpm = scoreOf(run.words, run.typed, run.current, length);
     const accuracy = keys ? Math.round((right / keys) * 100) : 100;
     let before = 0;
     try {
@@ -176,7 +171,7 @@ export function TypingTest({ titleId }: { titleId: string }) {
     } catch {}
     setElapsed(length * 1000);
     setHeld(mainRef.current?.offsetHeight ?? 0);
-    setResult({ wpm, accuracy, duration: length, best: Math.max(before, wpm), newBest: before > 0 && wpm > before });
+    setResult({ wpm, accuracy, duration: length, best: Math.max(before, wpm), newBest: before > 0 && wpm > before, run });
     setPhase("done");
     trackEvent("typing_test_done", { seconds: length, wpm, accuracy, beat: wpm > VIPIN_BEST_WPM });
   }, []);
@@ -395,6 +390,8 @@ export function TypingTest({ titleId }: { titleId: string }) {
           result && <Results result={result} rootRef={resultRef} onAgain={again} />
         )}
       </div>
+
+      <Board duration={duration} result={phase === "done" ? result : null} />
     </div>
   );
 }

@@ -1,9 +1,9 @@
-// Server only: rate limits and bot checks for the song picks.
+// Server only: rate limits and bot checks for what visitors post: song picks, and scores on the typing board.
 import { NextRequest, NextResponse } from "next/server";
 import arcjet, { shield, detectBot, tokenBucket } from "@arcjet/next";
 import { clientIp, createLocalLimiter, isKnownBotUserAgent } from "./request-guard";
 
-type Kind = "post" | "search";
+type Kind = "post" | "search" | "score";
 
 const base = process.env.ARCJET_KEY
   ? arcjet({ key: process.env.ARCJET_KEY, rules: [shield({ mode: "LIVE" })] })
@@ -14,6 +14,13 @@ const postGuard = base
   ?.withRule(detectBot({ mode: "LIVE", allow: [] }))
   .withRule(tokenBucket({ mode: "LIVE", capacity: 4, refillRate: 4, interval: "10m" }))
   .withRule(tokenBucket({ mode: "LIVE", capacity: 12, refillRate: 12, interval: "1d" }));
+
+// Scores on the typing board: 6 in ten minutes and 20 a day from one address. A test lasts at most
+// 30 seconds, so someone beating their own score a few times in a row stays well inside this.
+const scoreGuard = base
+  ?.withRule(detectBot({ mode: "LIVE", allow: [] }))
+  .withRule(tokenBucket({ mode: "LIVE", capacity: 6, refillRate: 6, interval: "10m" }))
+  .withRule(tokenBucket({ mode: "LIVE", capacity: 20, refillRate: 20, interval: "1d" }));
 
 // Searching: 40 a minute from one address, which is more than typing can use, since the browser
 // waits for a pause and keeps what it has seen. On top of that, one budget shared by every
@@ -29,12 +36,14 @@ const searchGuard = base
 const fallback = {
   post: createLocalLimiter(4, 0.4),
   search: createLocalLimiter(40, 40),
+  score: createLocalLimiter(6, 0.6),
   budget: createLocalLimiter(30, 30),
 };
 
 const SLOW: Record<Kind, string> = {
   post: "That’s a lot of picks at once. Try again in a few minutes.",
   search: "Too many searches. Give it a few seconds.",
+  score: "That’s a lot of scores at once. Try again in a few minutes.",
 };
 
 export function refuse(error: string, status: number, retryAfter?: number) {
@@ -52,12 +61,12 @@ export function refuse(error: string, status: number, retryAfter?: number) {
 
 /** Null when the request may go on; otherwise the reply to send instead. */
 export async function guard(req: NextRequest, kind: Kind): Promise<NextResponse | null> {
-  if (postGuard && searchGuard) {
+  if (postGuard && searchGuard && scoreGuard) {
     try {
       const decision =
-        kind === "post"
-          ? await postGuard.protect(req, { requested: 1 })
-          : await searchGuard.protect(req, { requested: 1, budget: SEARCH_BUDGET });
+        kind === "search"
+          ? await searchGuard.protect(req, { requested: 1, budget: SEARCH_BUDGET })
+          : await (kind === "post" ? postGuard : scoreGuard).protect(req, { requested: 1 });
       if (decision.isDenied()) {
         if (decision.reason.isRateLimit()) {
           return refuse(SLOW[kind], 429, Math.max(1, Math.ceil(decision.reason.reset || 60)));
@@ -65,7 +74,7 @@ export async function guard(req: NextRequest, kind: Kind): Promise<NextResponse 
         return refuse("That request was blocked.", 403);
       }
       // Most spam comes from servers, not homes. This also stops visitors on a VPN, so say so.
-      if (kind === "post" && decision.ip.isHosting()) {
+      if (kind !== "search" && decision.ip.isHosting()) {
         return refuse("Posting is blocked from VPNs and data centres. Turn the VPN off and try again.", 403);
       }
       return null;

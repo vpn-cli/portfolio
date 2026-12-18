@@ -7,17 +7,15 @@ import { trackEvent } from "@/lib/analytics";
 import {
   AVATAR_IDS,
   REC_LIMITS,
-  isAvatarId,
   normalizeQuery,
-  type AvatarId,
   type Rec,
   type RecFeed,
   type TrackResult,
 } from "@/lib/recs-shared";
 import { Avatar, avatarLabel } from "./avatars";
+import { readProfile, saveProfile, type Profile } from "./profile";
 import "./recs.css";
 
-const PROFILE_KEY = "recs:profile";
 const MINE_KEY = "recs:mine";
 // A visitor keeps seeing what they just posted while the shared list is still cached.
 const MINE_TTL_MS = 60 * 60 * 1000;
@@ -26,23 +24,7 @@ const SEARCH_WAIT_MS = 280;
 // the server and in the browser on the About page, which React reports as a hydration error.
 const ids = "song-pick";
 
-interface Profile {
-  name: string;
-  avatar: AvatarId;
-  tagline: string;
-}
-
 type Feed = { status: "idle" | "loading" | "ready" | "error"; items: Rec[]; next: number | null; search: boolean };
-
-function readProfile(): Profile | null {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? "null");
-    if (saved && typeof saved.name === "string" && saved.name && isAvatarId(saved.avatar)) {
-      return { name: saved.name, avatar: saved.avatar, tagline: typeof saved.tagline === "string" ? saved.tagline : "" };
-    }
-  } catch {}
-  return null;
-}
 
 function readMine(): Rec[] {
   try {
@@ -338,9 +320,7 @@ export function SongRecs() {
 
       const rec = data.rec;
       const kept = { name: rec.name, avatar: rec.avatar, tagline: rec.tagline ?? "" };
-      try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(kept));
-      } catch {}
+      saveProfile(kept);
       saveMine(rec);
       setProfile(kept);
       setEditingProfile(false);

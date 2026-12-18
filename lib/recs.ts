@@ -28,15 +28,18 @@ const line = (max: number, what: string) =>
     .refine((value) => !LINK.test(value), "Links can’t be posted here.")
     .refine((value) => !MASHED.test(value), `${what} doesn’t look right.`);
 
+/** The face and name a visitor posts as, on the song picks and the typing board alike. */
+export const ProfileInput = z.object({
+  name: line(REC_LIMITS.name, "Your name").refine((value) => value.length > 0, "Add your name."),
+  avatar: z.enum(AVATAR_IDS, { message: "Pick one of the avatars." }),
+  tagline: line(REC_LIMITS.tagline, "The line about you")
+    .optional()
+    .transform((value) => value || null),
+});
+
 export const RecInput = z
   .object({
-    profile: z.object({
-      name: line(REC_LIMITS.name, "Your name").refine((value) => value.length > 0, "Add your name."),
-      avatar: z.enum(AVATAR_IDS, { message: "Pick one of the avatars." }),
-      tagline: line(REC_LIMITS.tagline, "The line about you")
-        .optional()
-        .transform((value) => value || null),
-    }),
+    profile: ProfileInput,
     trackId: z
       .string()
       .regex(SPOTIFY_ID, "That song isn’t one Spotify knows.")

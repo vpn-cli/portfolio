@@ -84,6 +84,11 @@ export interface AnalyticsEvents {
     accuracy: number;
     beat: boolean;
   };
+  typing_score_posted: {
+    seconds: number;
+    wpm: number;
+    pending: boolean;
+  };
 }
 
 interface QueuedEvent {

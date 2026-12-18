@@ -469,7 +469,8 @@
   }
 }
 
-.tt-again {
+.tt-again,
+.tt-solid {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -481,6 +482,11 @@
   color: var(--tt-paper);
   background-color: var(--tt-ink);
   cursor: pointer;
+}
+
+.tt-solid:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 /* In handwriting, so it carries no digits. */
@@ -496,13 +502,262 @@
   display: block;
 }
 
+/* ━━━ The board: who beat the number ━━━
+   A third row across the card, on the same columns as the challenge and the test above it. Names
+   sit on chips one tone down from the field; the visitor's own, and the form that adds it, are on
+   paper, the colour of "You" in the race. */
+.tt-board {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1100px) {
+  .tt-board {
+    grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
+    gap: clamp(36px, 4vw, 72px);
+    align-items: start;
+  }
+}
+
+.tt-board-head {
+  display: grid;
+  gap: 6px;
+}
+
+.tt-board-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.9vw, 2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.tt-board-sub,
+.tt-board-note {
+  max-width: none;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.tt-board-main {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.tt-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tt-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 52px;
+  padding: 6px 18px 6px 6px;
+  border-radius: 9999px;
+  background-color: var(--tt-tone);
+}
+
+.tt-entry[data-mine] {
+  background-color: var(--tt-paper);
+}
+
+.tt-entry-wait {
+  width: 150px;
+  opacity: 0.6;
+}
+
+.tt-board .rec-avatar {
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 9999px;
+}
+
+.tt-entry-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tt-entry-wpm {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-entry-note {
+  font-size: 14px;
+}
+
+.tt-join {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 24px;
+  background-color: var(--tt-paper);
+}
+
+@media (min-width: 640px) {
+  .tt-join {
+    padding: 24px 28px;
+  }
+}
+
+.tt-join-title {
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.tt-join-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tt-join-label {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.tt-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tt-face {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.tt-face input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tt-board .tt-face .rec-avatar {
+  width: 100%;
+  height: 100%;
+  transform: scale(0.86);
+  transition: transform var(--m-t-hover) var(--m-ease-out);
+}
+
+.tt-face:hover .rec-avatar,
+.tt-face:has(input:checked) .rec-avatar {
+  transform: scale(1);
+}
+
+.tt-face:has(input:checked) {
+  outline: 2.5px solid var(--tt-ink);
+  outline-offset: 2px;
+}
+
+.tt-face:has(input:focus-visible) {
+  outline: 2.5px solid var(--tt-ink);
+  outline-offset: 4px;
+}
+
+.tt-name {
+  width: 100%;
+  max-width: 360px;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  font-size: 16px;
+  color: var(--tt-ink);
+  background-color: var(--tt-tone);
+}
+
+.tt-name:focus-visible {
+  outline: 2.5px solid var(--tt-ink);
+  outline-offset: 2px;
+}
+
+.tt-me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tt-me-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tt-link {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--tt-ink);
+  cursor: pointer;
+}
+
+.tt-join-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.tt-join-fine {
+  max-width: 30ch;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.tt-join-error {
+  max-width: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--tt-bad);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tt,
   .tt-flow,
   .tt-mode,
   .tt-words,
   .tt-restart,
-  .tt-lane-fill {
+  .tt-lane-fill,
+  .tt-board .tt-face .rec-avatar {
     transition: none;
   }
 
