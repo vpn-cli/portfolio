@@ -29,7 +29,10 @@ const SPEED = 1;
 // Every clip is brought to the same loudness, about -20 dB.
 const LOUDNESS = 0.1;
 // Words the model stresses wrongly, and a spelling that makes it say them right. Only the voice uses these.
-const SAY = [[/\bbackends\b/g, "back ends"]];
+const SAY = [
+  [/\bbackends\b/g, "back ends"],
+  [/\bMochi\b/g, "Mohchee"],
+];
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
