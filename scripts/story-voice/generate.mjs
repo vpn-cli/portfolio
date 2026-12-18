@@ -5,7 +5,7 @@
 //   npm run story:voice                      lines that have no clip yet
 //   npm run story:voice -- --voice am_puck   every line again, in another voice
 //   npm run story:voice -- --force           every line again, in the same voice
-//   npm run story:voice -- --samples         three lines in several voices, to choose by ear
+//   npm run story:voice -- --samples         a few lines in every voice the model has, to choose by ear
 //
 // Needs ffmpeg on the PATH, and `npm install` run once in this folder.
 
@@ -25,7 +25,6 @@ const SAMPLES = join(HERE, "samples");
 
 const MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
 const DEFAULT_VOICE = "af_heart";
-const SAMPLE_VOICES = ["af_heart", "af_bella", "af_nicole", "bf_emma", "am_puck", "am_fenrir", "am_michael", "bm_fable", "bm_george"];
 const SPEED = 1;
 // Every clip is brought to the same loudness, about -20 dB.
 const LOUDNESS = 0.1;
@@ -127,7 +126,9 @@ const tts = await KokoroTTS.from_pretrained(MODEL, { dtype: "fp32", device: "cpu
 if (flag("samples")) {
   const chosen = [lines[0], lines.find((line) => line.includes("Kafka switched off")), REPLIES.dizzy, REPLIES.pat].filter(Boolean);
   mkdirSync(SAMPLES, { recursive: true });
-  for (const voice of SAMPLE_VOICES) {
+  for (const voice of Object.keys(tts.voices)) {
+    const file = join(SAMPLES, `${voice}.mp3`);
+    if (existsSync(file) && !flag("force")) continue;
     const parts = [];
     let rate = 24000;
     for (const text of chosen) {
@@ -141,7 +142,7 @@ if (flag("samples")) {
       joined.set(part, at);
       at += part.length;
     }
-    saveMp3(joined, rate, join(SAMPLES, `${voice}.mp3`));
+    saveMp3(joined, rate, file);
     console.log(`sample  ${voice}  ${(joined.length / rate).toFixed(1)} s`);
   }
   console.log(`\nListen to the files in ${SAMPLES}, then run: npm run story:voice -- --voice <name>`);
