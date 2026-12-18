@@ -15,6 +15,13 @@
       "when": 1797611441080,
       "tag": "0001_song_recs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797614798704,
+      "tag": "0002_song_search_cache",
+      "breakpoints": true
     }
   ]
 }

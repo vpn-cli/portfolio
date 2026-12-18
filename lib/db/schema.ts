@@ -10,7 +10,9 @@ import {
   uuid,
   uniqueIndex,
   check,
+  jsonb,
 } from "drizzle-orm/pg-core";
+import type { TrackResult } from "../recs-shared";
 
 // Legacy table for backwards compatibility
 export const bytePats = pgTable("byte_pats", {
@@ -83,6 +85,15 @@ export const songRecs = pgTable(
     check("song_recs_status", sql`${table.status} in ('visible', 'hidden', 'pending')`),
   ]
 );
+
+// What Spotify answered for a search, kept for a day. The same search by anyone, on any
+// server, is answered from here instead of asking Spotify again. Rows a week old are swept
+// out whenever a new one is written.
+export const songSearches = pgTable("song_searches", {
+  query: text("query").primaryKey(),
+  tracks: jsonb("tracks").$type<TrackResult[]>().notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export type BytePat = typeof bytePats.$inferSelect;
 export type PatsTotal = typeof patsTotal.$inferSelect;
