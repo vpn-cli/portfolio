@@ -6,7 +6,7 @@ import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Clay, clayExtrude, easeInOut, isFinished, progress, useAge } from "./kit";
 
-const ART = "/art/cosmic-frog-wizard-square.webp";
+const ART = "/art/clove-valorant-square.webp";
 const PIXELS = 640;
 const CANVAS_SIZE = 2.5;
 
