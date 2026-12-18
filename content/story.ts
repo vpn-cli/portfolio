@@ -68,7 +68,7 @@ const HOME: StoryChapter[] = [
     lines: [
       { text: `Hi, I’m ${MASCOT}. I live in this corner and I tell the story. You’re welcome.` },
       {
-        text: "It’s about Vipin, who studies chemical engineering, builds backends and once drew a frog wizard. Yes, really.",
+        text: "It’s about Vipin from IIT Kharagpur, who builds backends and once drew a frog wizard. Yes, really.",
       },
     ],
   },
@@ -120,9 +120,9 @@ const ABOUT: StoryChapter[] = [
     ],
   },
   {
-    id: "twist",
+    id: "background",
     target: section("about-background"),
-    lines: [{ text: "Plot twist: the degree is in chemical engineering. I didn’t see it coming either." }],
+    lines: [{ text: "Backend first, design on the side. I’d have picked the other order, but nobody asked me." }],
   },
   {
     id: "workshop",
