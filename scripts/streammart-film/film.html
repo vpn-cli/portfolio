@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StreamMart outage drill (diagram)</title>
+<!--
+  The StreamMart film. StreamMart is a backend with no UI, so this is a diagram and says so on screen.
+
+  What it shows, and where each part comes from in github.com/vpn-cli/streammart:
+  - payment-service/index.js: one db.transaction inserts the payment and its outbox_events row
+    (published: false), then answers 200.
+  - payment-service/worker.js: the relay claims rows with
+    SELECT … WHERE published = false … LIMIT 50 FOR UPDATE SKIP LOCKED and publishes to payment-successful.
+  - scripts/test-outbox-outage.js: docker stop streammart-kafka, 500 checkouts through the gateway,
+    docker start streammart-kafka, 2 relays.
+  - README, "Resilience & Fault-Tolerance Verification": 500/500 HTTP 200 in 2.21s (0 orders while down);
+    after recovery 500/500 orders in 31.1s, 0 lost, 0 duplicates.
+
+  Nothing here runs on a clock: scripts/generate-streammart-demo.mjs seeks window.__film frame by frame.
+  Open it through that script with --preview to watch it play.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  /* The site's slashed zero (app/tokens.css) */
+  @font-face {
+    font-family: "Inter Zero";
+    src: url("/app/fonts/inter-zero.woff") format("woff");
+    font-weight: 400 600;
+    font-display: block;
+    unicode-range: U+30;
+  }
+
+  /* StreamMart's palette from components/projects/project-themes.css, as sRGB. The film sits on the
+     panel tone the frame around it uses; surfaces step up in lightness from there. */
+  :root {
+    --field: #0b273f;
+    --panel: #13314c;
+    --chip: #1b3c59;
+    --line: #325676;
+    --wave: #1d3d5a;
+    --ink: #eef4fa;
+    --ink2: #b2c3d4;
+    --cyan: #4be3eb;
+    --sky: #a6e2fb;
+    --amber: #f9c965;
+    --coral: #fb8274;
+    --sans: "Inter Zero", Inter, "Segoe UI", sans-serif;
+    --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    --hand: Caveat, "Segoe Print", cursive;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1440px; height: 900px; overflow: hidden; background: var(--field); }
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+  #stage { position: relative; width: 1440px; height: 900px; opacity: 0; }
+  #stage > svg { position: absolute; inset: 0; }
+
+  .kicker {
+    position: absolute; left: 80px; top: 52px;
+    font-family: var(--hand); font-weight: 600; font-size: 50px; line-height: 1; color: var(--cyan);
+    transform: rotate(-2.5deg); transform-origin: left center;
+  }
+  .tag {
+    position: absolute; right: 80px; top: 58px;
+    display: flex; align-items: center; gap: 12px;
+    height: 46px; padding: 0 22px; border-radius: 999px;
+    background: var(--chip); font-size: 21px; font-weight: 500; color: var(--ink);
+  }
+  .tag i { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); }
+
+  .headline { position: absolute; left: 80px; top: 118px; width: 1280px; }
+  .headline > div { position: absolute; left: 0; top: 0; }
+  .headline span {
+    display: block; opacity: 0;
+    font-size: 58px; line-height: 1.12; font-weight: 500; letter-spacing: -0.038em; white-space: nowrap;
+  }
+  .headline .hi { color: var(--cyan); }
+
+  /* One column per station: label, big value, (drawing), name, where it lives in the repo */
+  .col { position: absolute; top: 0; width: 340px; margin-left: -170px; text-align: center; }
+  .lab { position: absolute; top: 290px; width: 100%; font-size: 22px; font-weight: 500; color: var(--ink2); opacity: 0; }
+  .num {
+    position: absolute; top: 316px; width: 100%; height: 96px;
+    font-size: 92px; line-height: 96px; font-weight: 600; letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums; opacity: 0;
+  }
+  .num b { position: absolute; left: 0; width: 100%; font-weight: 600; }
+  .name { position: absolute; top: 672px; width: 100%; font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
+  .sub { position: absolute; top: 713px; width: 100%; font-family: var(--mono); font-size: 20px; line-height: 1.2; color: var(--ink2); }
+
+  .note {
+    position: absolute; top: 322px; width: 340px; margin-left: -170px; text-align: center;
+    font-family: var(--hand); font-weight: 600; font-size: 44px; line-height: 1; opacity: 0;
+  }
+
+  .cmd {
+    position: absolute; left: 80px; top: 772px; height: 58px; padding: 0 24px; border-radius: 18px;
+    display: flex; align-items: center;
+    background: var(--panel); font-family: var(--mono); font-size: 22px; color: var(--ink); white-space: pre; opacity: 0;
+  }
+  .cmd .k { margin-right: 16px; font-family: var(--sans); font-size: 20px; color: var(--ink2); }
+  .src { position: absolute; right: 80px; top: 772px; height: 58px; display: flex; align-items: center; font-size: 20px; color: var(--ink2); }
+
+  svg .ground { stroke: var(--panel); stroke-width: 4; stroke-linecap: round; }
+  svg .guide { fill: none; stroke: var(--line); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 13; }
+  svg .bin { fill: var(--panel); stroke: var(--line); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+  svg .pier, svg .hub { fill: var(--line); }
+  svg .wave { fill: none; stroke: var(--wave); stroke-width: 4; stroke-linecap: round; }
+  svg .booth { fill: var(--chip); }
+  svg #check { fill: none; stroke: var(--ink2); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  svg .arrow { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg viewBox="0 0 1440 900" width="1440" height="900" aria-hidden="true">
+    <line class="ground" x1="80" y1="654" x2="1360" y2="654"/>
+
+    <!-- The route: checkout to Postgres, two relay lanes to Kafka, Kafka to the order service -->
+    <path id="g-in" class="guide" d="M 274 585 Q 424 396 560 492"/>
+    <path id="g-r1" class="guide" d="M 560 488 Q 676 384 800 570"/>
+    <path id="g-r2" class="guide" d="M 560 488 Q 694 470 800 570"/>
+    <path id="g-out" class="guide" d="M 1000 570 Q 1126 384 1240 488"/>
+
+    <!-- The stream under the Kafka bridge -->
+    <g id="waves">
+      <path class="wave" d="M 812 627 q 11 -9 22 0 t 22 0 t 22 0 t 22 0 t 22 0 t 22 0 t 22 0 t 22 0"/>
+      <path class="wave" d="M 824 642 q 11 -9 22 0 t 22 0 t 22 0 t 22 0 t 22 0 t 22 0 t 22 0"/>
+    </g>
+    <rect class="pier" x="783" y="590" width="14" height="64" rx="7"/>
+    <rect class="pier" x="1003" y="590" width="14" height="64" rx="7"/>
+    <g id="deck-l"><rect class="deck" x="790" y="579" width="116" height="22" rx="11" fill="#a6e2fb"/></g>
+    <g id="deck-r"><rect class="deck" x="894" y="579" width="116" height="22" rx="11" fill="#a6e2fb"/></g>
+    <circle class="hub" cx="790" cy="590" r="16"/>
+    <circle class="hub" cx="1010" cy="590" r="16"/>
+
+    <!-- Postgres (outbox_events) and the orders the order service writes -->
+    <path class="bin" d="M 460 500 V 624 Q 460 650 486 650 H 634 Q 660 650 660 624 V 500"/>
+    <path class="bin" d="M 1140 500 V 624 Q 1140 650 1166 650 H 1314 Q 1340 650 1340 624 V 500"/>
+    <g id="pile-q"></g>
+    <g id="pile-o"></g>
+    <g id="slips"></g>
+    <g id="dots"></g>
+
+    <!-- Checkout: api-gateway and payment-service. Drawn last so checkouts pass behind it. -->
+    <rect class="booth" x="110" y="520" width="164" height="134" rx="34"/>
+    <path id="check" d="M 160 589 l 22 22 l 46 -50"/>
+
+    <!-- Hand-drawn pointers for the three notes -->
+    <g id="arrow-1" class="arrow" stroke="#f9c965"><path d="M 566 382 q -18 46 -6 88"/><path d="M 546 454 l 14 17 l 16 -13"/></g>
+    <g id="arrow-2" class="arrow" stroke="#a6e2fb"><path d="M 902 382 q 20 84 0 170"/><path d="M 887 537 l 14 16 l 16 -13"/></g>
+    <g id="arrow-3" class="arrow" stroke="#4be3eb"><path d="M 1246 382 q -18 46 -6 88"/><path d="M 1226 454 l 14 17 l 16 -13"/></g>
+  </svg>
+
+  <div class="kicker">the outage drill</div>
+  <div class="tag"><i></i>Diagram · StreamMart has no UI</div>
+
+  <div class="headline">
+    <div id="h-a"><span>A checkout is saved in Postgres first.</span><span>Then a relay passes it to Kafka.</span></div>
+    <div id="h-b"><span>Now switch Kafka off.</span></div>
+    <div id="h-c"><span>500 checkouts arrive anyway.</span><span>All 500 get a yes in <em class="hi" style="font-style:normal">2.21 s</em>.</span></div>
+    <div id="h-d"><span>Kafka restarts.</span><span>Two relays drain the queue.</span></div>
+    <div id="h-e"><span>All 500 become orders in <em class="hi" style="font-style:normal">31.1 s</em>.</span><span class="hi">0 lost. 0 duplicates.</span></div>
+  </div>
+
+  <div class="col" style="left:192px">
+    <div class="lab">said yes · HTTP 200</div>
+    <div class="num" id="n-yes">0</div>
+    <div class="name">Checkout</div>
+    <div class="sub">POST /api/payment</div>
+  </div>
+  <div class="col" style="left:560px">
+    <div class="lab">waiting in Postgres</div>
+    <div class="num" id="n-wait">0</div>
+    <div class="name">Postgres</div>
+    <div class="sub">outbox_events</div>
+  </div>
+  <div class="col" style="left:900px">
+    <div class="lab">Kafka is</div>
+    <div class="num"><b id="k-on" style="color:#4be3eb">on</b><b id="k-off" style="color:#fb8274;opacity:0">off</b></div>
+    <div class="name">Kafka</div>
+    <div class="sub">payment-successful</div>
+  </div>
+  <div class="col" style="left:1240px">
+    <div class="lab">orders created</div>
+    <div class="num" id="n-ord">0</div>
+    <div class="name">Orders</div>
+    <div class="sub">order-service</div>
+  </div>
+
+  <div class="note" id="note-1" style="left:560px;color:#f9c965">saved first</div>
+  <div class="note" id="note-2" style="left:900px;color:#a6e2fb">sent on</div>
+  <div class="note" id="note-3" style="left:1222px;color:#4be3eb">becomes an order</div>
+
+  <div class="cmd" id="cmd"><span class="k" id="cmd-k"></span><span id="cmd-text"></span></div>
+  <div class="src">Figures from the README · test-outbox-outage.js</div>
+</div>
+
+<script src="/node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const C = { ink: "#eef4fa", ink2: "#b2c3d4", cyan: "#4be3eb", sky: "#a6e2fb", amber: "#f9c965", coral: "#fb8274" };
+
+  const tl = gsap.timeline({ paused: true });
+  const add = (tag, parent, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    for (const key in attrs) el.setAttribute(key, attrs[key]);
+    parent.appendChild(el);
+    return el;
+  };
+  // An off-screen path to measure along; every moving mark follows one.
+  const route = (d) => add("path", $("dots"), { d, fill: "none", stroke: "none" });
+  const follow = (el, path, at, duration, ease = "sine.inOut", onPoint) => {
+    const length = path.getTotalLength();
+    const state = { p: 0 };
+    tl.to(state, {
+      p: 1, duration, ease,
+      onUpdate() {
+        const pt = path.getPointAtLength(length * state.p);
+        if (onPoint) onPoint(pt, state.p);
+        else el.setAttribute("transform", `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)})`);
+      },
+    }, at);
+  };
+  const count = (el, from, to, at, duration, ease = "none") => {
+    const state = { v: from };
+    tl.to(state, { v: to, duration, ease, onUpdate() { el.textContent = String(Math.round(state.v)); } }, at);
+  };
+  // Swaps the quoted line: who says it, then the words as they stand in the repo.
+  const quote = (who, text, at, first = false) => {
+    if (!first) tl.to("#cmd", { opacity: 0, y: -8, duration: 0.22, ease: "power2.in" }, at - 0.26);
+    tl.call(() => { $("cmd-k").textContent = who; $("cmd-text").textContent = text; }, null, at - 0.02);
+    tl.fromTo("#cmd", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out", immediateRender: false }, at);
+  };
+  const headlineIn = (id, line, at) =>
+    tl.fromTo(`#${id} span:nth-child(${line})`, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, at);
+  const headlineOut = (id, at) =>
+    tl.to(`#${id} span`, { opacity: 0, y: -12, duration: 0.3, ease: "power2.in" }, at);
+
+  // Bins hold ten bars. One bar is 50 rows: what one relay claims per turn (LIMIT 50).
+  const BAR = { w: 164, h: 9, step: 13, base: 627 };
+  const barY = (i) => BAR.base - i * BAR.step + BAR.h / 2;
+  const QX = 560, OX = 1240;
+  const bar = (parent, fill) => add("rect", parent, { x: -BAR.w / 2, y: -BAR.h / 2, width: BAR.w, height: BAR.h, rx: BAR.h / 2, fill, opacity: 0 });
+
+  /* ---------- Open ---------- */
+  tl.to("#stage", { opacity: 1, duration: 0.6, ease: "power1.out" }, 0);
+  tl.to("#waves", { x: 14, duration: 13.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+
+  /* ---------- A. One checkout, start to finish ---------- */
+  headlineIn("h-a", 1, 0.45);
+  const inPath = (restX, restY) => route(`M -30 585 L 274 585 Q 424 396 560 492 L ${restX} ${restY}`);
+  const outPath = (fromX, fromY, toX) => route(`M ${fromX} ${fromY} L 560 488 Q 676 384 800 570 L 1000 570 Q 1126 384 ${OX} 488 L ${toX} 632`);
+  [0, 1, 2].forEach((k) => {
+    const at = 1.2 + k * 0.62;
+    const restX = QX + (k - 1) * 30;
+    const dot = add("circle", $("dots"), { r: 10, fill: C.cyan, opacity: 0, transform: "translate(-30 585)" });
+    tl.set(dot, { opacity: 1 }, at);
+    follow(dot, inPath(restX, 632), at, 1.5);
+    tl.to("#check", { stroke: C.cyan, duration: 0.12 }, at + 0.34).to("#check", { stroke: C.ink2, duration: 0.5 }, at + 0.6);
+    follow(dot, outPath(restX, 632, OX + (k - 1) * 30), at + 1.95, 2.2);
+    tl.to(dot, { opacity: 0, duration: 0.35 }, 6.35);
+  });
+  const note = (n, at) => {
+    tl.fromTo(`#note-${n}`, { opacity: 0, y: 10, rotation: -3 }, { opacity: 1, y: 0, rotation: -3, duration: 0.45, ease: "power3.out" }, at);
+    tl.to(`#arrow-${n}`, { opacity: 1, duration: 0.3 }, at + 0.15);
+  };
+  note(1, 2.55);
+  headlineIn("h-a", 2, 3.3);
+  note(2, 3.75);
+  note(3, 5.05);
+  tl.to(".note, .arrow", { opacity: 0, duration: 0.3 }, 6.35);
+
+  /* ---------- B. Kafka is switched off ---------- */
+  headlineOut("h-a", 6.4);
+  headlineIn("h-b", 1, 6.75);
+  quote("the test runs", "docker stop streammart-kafka", 7.05, true);
+  const deck = (open, at) => {
+    const ease = open ? "back.out(1.6)" : "power3.inOut";
+    tl.to("#deck-l", { rotation: open ? -34 : 0, svgOrigin: "790 590", duration: 0.75, ease }, at);
+    tl.to("#deck-r", { rotation: open ? 34 : 0, svgOrigin: "1010 590", duration: 0.75, ease }, at);
+    tl.to(".deck", { fill: open ? C.coral : C.sky, duration: 0.4 }, at);
+    tl.to(open ? "#k-on" : "#k-off", { opacity: 0, y: -16, duration: 0.25, ease: "power2.in" }, at);
+    tl.fromTo(open ? "#k-off" : "#k-on", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, at + 0.22);
+  };
+  tl.to(".lab", { opacity: 1, duration: 0.45, stagger: 0.07 }, 7.5);
+  tl.fromTo(".num", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.07 }, 7.5);
+  deck(true, 8.5);
+
+  /* ---------- C. 500 checkouts while it is down ---------- */
+  headlineOut("h-b", 9.6);
+  headlineIn("h-c", 1, 9.9);
+  tl.to("#check", { stroke: C.cyan, duration: 0.3 }, 10.2);
+  const STREAM = 44, GAP = 0.085, FLIGHT = 0.95, C_START = 10.05;
+  const firstLands = C_START + FLIGHT, lastLands = C_START + (STREAM - 1) * GAP + FLIGHT;
+  const streamPath = route("M -30 585 L 274 585 Q 424 396 560 492 L 560 514");
+  for (let i = 0; i < STREAM; i++) {
+    const at = C_START + i * GAP;
+    const dot = add("circle", $("dots"), { r: 8, fill: C.amber, opacity: 0, transform: "translate(-30 585)" });
+    tl.set(dot, { opacity: 1 }, at);
+    follow(dot, streamPath, at, FLIGHT, "power1.in");
+    tl.set(dot, { opacity: 0 }, at + FLIGHT);
+  }
+  // The 200 goes back once the row is committed, so both counts rise together.
+  count($("n-yes"), 0, 500, firstLands, lastLands - firstLands);
+  count($("n-wait"), 0, 500, firstLands, lastLands - firstLands);
+  tl.to("#n-wait", { color: C.amber, duration: 0.3 }, firstLands);
+  const queued = [];
+  for (let i = 0; i < 10; i++) {
+    const slip = bar($("pile-q"), C.amber);
+    const grow = { s: 0.3 };
+    const place = () => slip.setAttribute("transform", `translate(${QX} ${barY(i)}) scale(${grow.s.toFixed(3)} 1)`);
+    place();
+    const lands = firstLands + ((i + 1) / 10) * (lastLands - firstLands) - 0.3;
+    tl.set(slip, { opacity: 1 }, lands);
+    tl.to(grow, { s: 1, duration: 0.32, ease: "back.out(2)", onUpdate: place }, lands);
+    queued.push(slip);
+  }
+  tl.to("#check", { stroke: C.ink2, duration: 0.5 }, lastLands);
+  headlineIn("h-c", 2, lastLands + 0.15);
+
+  /* ---------- D. Kafka restarts and two relays drain the queue ---------- */
+  headlineOut("h-c", 15.75);
+  headlineIn("h-d", 1, 16.05);
+  quote("the test runs", "docker start streammart-kafka", 16.3);
+  deck(false, 17.0);
+  headlineIn("h-d", 2, 17.7);
+  quote("two relays, each claiming", "LIMIT 50 FOR UPDATE SKIP LOCKED", 18.0);
+
+  const D_START = 18.2, D_GAP = 0.29, D_FLIGHT = 1.25;
+  for (let k = 0; k < 10; k++) {
+    const i = 9 - k; // the top bar leaves first
+    const at = D_START + k * D_GAP;
+    const hump = k % 2 === 0 ? "Q 676 384 800 573" : "Q 694 470 800 573"; // relay 1, relay 2
+    const path = route(`M ${QX} ${barY(i)} L 560 488 ${hump} L 1000 573 Q 1126 384 ${OX} 488 L ${OX} ${barY(k)}`);
+    const flying = bar($("slips"), C.amber);
+    const fill = gsap.utils.interpolate(C.amber, C.cyan);
+    tl.set(queued[i], { opacity: 0 }, at);
+    tl.set(flying, { opacity: 1 }, at);
+    follow(flying, path, at, D_FLIGHT, "sine.inOut", (pt, p) => {
+      // Narrow in flight, full width at each end; amber until it has crossed Kafka.
+      const inFlight = p < 0.1 ? p / 0.1 : p > 0.9 ? (1 - p) / 0.1 : 1;
+      const squeeze = 1 - 0.62 * inFlight;
+      flying.setAttribute("transform", `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)}) scale(${squeeze.toFixed(3)} 1)`);
+      flying.setAttribute("fill", fill(gsap.utils.clamp(0, 1, (pt.x - 800) / 200)));
+    });
+    count($("n-wait"), 500 - k * 50, 450 - k * 50, at, 0.22, "power1.out");
+    count($("n-ord"), k * 50, k * 50 + 50, at + D_FLIGHT - 0.2, 0.26, "power1.out");
+  }
+  const drained = D_START + 9 * D_GAP + D_FLIGHT;
+  tl.to("#n-wait", { color: C.ink, duration: 0.4 }, D_START + 9 * D_GAP + 0.2);
+
+  /* ---------- E. The result ---------- */
+  headlineOut("h-d", drained + 0.1);
+  headlineIn("h-e", 1, drained + 0.4);
+  headlineIn("h-e", 2, drained + 1.25);
+  tl.to("#n-ord", { color: C.cyan, duration: 0.4 }, drained + 1.25);
+
+  const END = Math.ceil((drained + 4.6) * 10) / 10;
+  tl.to("#stage", { opacity: 0, duration: 0.55, ease: "power1.in" }, END - 0.55);
+  tl.set({}, {}, END);
+
+  window.__film = {
+    duration: END,
+    poster: drained + 2.6,
+    // Returns nothing: the renderer must not try to serialise the timeline.
+    seek: (seconds) => { tl.time(seconds, false); },
+    ready: document.fonts.ready.then(() => Promise.all([
+      document.fonts.load('500 58px Inter'),
+      document.fonts.load('600 92px Inter'),
+      document.fonts.load('600 44px Caveat'),
+      document.fonts.load('600 92px "Inter Zero"', "0"),
+    ])).then((faces) => faces.every((list) => list.length > 0)),
+  };
+
+  // Watching it: plays on a loop unless the renderer is driving.
+  if (!new URLSearchParams(location.search).has("capture")) {
+    window.__film.ready.then(() => tl.repeat(-1).play(0));
+  }
+})();
+</script>
+</body>
+</html>
