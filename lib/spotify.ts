@@ -27,9 +27,21 @@ export interface SpotifyTrack {
 }
 
 const CACHE_MS = 15_000;
+// The last played track changes only when something new finishes, so it is asked for less often.
+const RECENT_CACHE_MS = 5 * 60_000;
+const TIMEOUT_MS = 6000;
 
 let accessToken: { value: string; expiresAt: number } | null = null;
 let cached: { value: NowPlaying; at: number } | null = null;
+let lastPlayed: { value: NowPlaying; at: number } | null = null;
+let pausedUntil = 0;
+
+/** Spotify asked this site to stop for a while. retryAfter is in seconds. */
+export class SpotifyBusyError extends Error {
+  constructor(public retryAfter: number) {
+    super("Spotify asked for a pause");
+  }
+}
 
 export const isSpotifyConfigured = () =>
   Boolean(
@@ -67,6 +79,35 @@ export async function getAccessToken(fresh = false): Promise<string> {
   return accessToken.value;
 }
 
+/**
+ * One request to the Web API. Every call this site makes goes through here, so when Spotify
+ * answers 429 everything stops asking until the time it gave has passed. There is no automatic
+ * retry: Spotify's guidance is to wait out Retry-After, which for a used-up quota can be hours.
+ */
+export async function spotifyFetch(path: string): Promise<Response> {
+  const wait = Math.ceil((pausedUntil - Date.now()) / 1000);
+  if (wait > 0) throw new SpotifyBusyError(wait);
+
+  const request = async (fresh: boolean) =>
+    fetch(`https://api.spotify.com/v1${path}`, {
+      headers: { Authorization: `Bearer ${await getAccessToken(fresh)}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+
+  let res = await request(false);
+  if (res.status === 401) res = await request(true);
+
+  if (res.status === 429) {
+    const seconds = Math.max(1, Number(res.headers.get("retry-after")) || 5);
+    pausedUntil = Date.now() + seconds * 1000;
+    const quota = (await res.text().catch(() => "")).includes("QUOTA_EXCEEDED");
+    console.warn(`[spotify] 429${quota ? " (quota used up)" : ""}: no requests for ${seconds}s`);
+    throw new SpotifyBusyError(seconds);
+  }
+  return res;
+}
+
 export function toTrack(item: SpotifyTrack): Track {
   // Images come largest first; about 300px is enough for the card.
   const images = item.album?.images ?? [];
@@ -82,12 +123,7 @@ export function toTrack(item: SpotifyTrack): Track {
 }
 
 async function read(): Promise<NowPlaying> {
-  const headers = { Authorization: `Bearer ${await getAccessToken()}` };
-
-  const current = await fetch("https://api.spotify.com/v1/me/player/currently-playing", {
-    headers,
-    cache: "no-store",
-  });
+  const current = await spotifyFetch("/me/player/currently-playing");
   // 204 means nothing is open; podcasts and ads come back without a track item.
   if (current.status === 200) {
     const data = (await current.json()) as {
@@ -106,18 +142,20 @@ async function read(): Promise<NowPlaying> {
     }
   }
 
-  const recent = await fetch("https://api.spotify.com/v1/me/player/recently-played?limit=1", {
-    headers,
-    cache: "no-store",
-  });
+  // Nothing is playing. What played last is reused for a few minutes before asking again.
+  if (lastPlayed && Date.now() - lastPlayed.at < RECENT_CACHE_MS) return lastPlayed.value;
+
+  const recent = await spotifyFetch("/me/player/recently-played?limit=1");
   if (!recent.ok) throw new Error(`Spotify recent request failed: ${recent.status}`);
   const history = (await recent.json()) as {
     items: { track: SpotifyTrack; played_at: string }[];
   };
   const last = history.items[0];
-  return last
+  const value: NowPlaying = last
     ? { status: "recent", track: toTrack(last.track), playedAt: last.played_at }
     : { status: "unavailable" };
+  lastPlayed = { value, at: Date.now() };
+  return value;
 }
 
 export async function getNowPlaying(): Promise<NowPlaying> {
@@ -128,8 +166,11 @@ export async function getNowPlaying(): Promise<NowPlaying> {
   try {
     value = await read();
   } catch (error) {
-    console.error("[now-playing]", error instanceof Error ? error.message : error);
-    value = { status: "unavailable" };
+    // During a pause Spotify is not asked at all; show the last thing known, if anything.
+    if (!(error instanceof SpotifyBusyError)) {
+      console.error("[now-playing]", error instanceof Error ? error.message : error);
+    }
+    value = lastPlayed?.value ?? { status: "unavailable" };
   }
   cached = { value, at: Date.now() };
   return value;

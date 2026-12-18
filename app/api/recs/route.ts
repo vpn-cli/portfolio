@@ -5,8 +5,8 @@ import { isAllowedOrigin } from "@/lib/request-guard";
 import { guard, refuse } from "@/lib/recs-guard";
 import { RecInput, UUID, VISITOR_COOKIE, firstIssue, newRecStatus, toRec } from "@/lib/recs";
 import { REC_LIMITS, type Rec, type RecFeed, type TrackPick } from "@/lib/recs-shared";
-import { isSpotifyConfigured } from "@/lib/spotify";
-import { SpotifyBusyError, getTrack } from "@/lib/spotify-tracks";
+import { SpotifyBusyError, isSpotifyConfigured } from "@/lib/spotify";
+import { getTrack } from "@/lib/spotify-tracks";
 
 export const dynamic = "force-dynamic";
 
