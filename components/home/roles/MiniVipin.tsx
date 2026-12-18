@@ -9,6 +9,9 @@ import { Clay, easeOut, isFinished, progress, useAge } from "./kit";
 import { sculpt, seeded, strand, type Section } from "./sculpt";
 
 const SKIN = "#e7b08b";
+const HAIR = "#1d1819";
+// The hair deep between the curls, and on the scalp under them.
+const HAIR_DEEP = "#151112";
 const FRAME = "#17161a";
 const TEE = "#f6f2ea";
 const KHAKI = "#cdbd9d";
@@ -134,20 +137,14 @@ const fullness = (polar: number, turn: number) =>
     THREE.MathUtils.smoothstep(polar / reachAt(turn), 0.55, 1)
   );
 
-const HAIR_LIT = new THREE.Color("#39363b");
-const HAIR_SHADE = new THREE.Color("#0e0d0f");
-
 // One curl: a fat round lock swept along a path, rounded at the root and drawn out to a point.
-// It is painted darker at its root and underneath, the way a figure's hair is shaded.
 function lockOf(points: THREE.Vector3[], half: (t: number) => number, steps = 44, sides = 10) {
   const curve = new THREE.CatmullRomCurve3(points);
   const positions: number[] = [];
-  const colors: number[] = [];
   const indices: number[] = [];
   const tangent = new THREE.Vector3();
   const across = new THREE.Vector3();
   const inward = new THREE.Vector3();
-  const color = new THREE.Color();
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const centre = curve.getPointAt(t);
@@ -158,7 +155,6 @@ function lockOf(points: THREE.Vector3[], half: (t: number) => number, steps = 44
     inward.crossVectors(tangent, across);
     const width = half(t);
     const depth = width * 0.86;
-    const rooted = 0.4 + 0.6 * THREE.MathUtils.smoothstep(t, 0, 0.35);
     for (let j = 0; j < sides; j++) {
       const angle = (j / sides) * Math.PI * 2;
       const x = Math.cos(angle) * width;
@@ -168,9 +164,6 @@ function lockOf(points: THREE.Vector3[], half: (t: number) => number, steps = 44
         centre.y + across.y * x + inward.y * y,
         centre.z + across.z * x + inward.z * y
       );
-      const ridge = 0.45 + 0.55 * THREE.MathUtils.smoothstep(-Math.sin(angle), -0.3, 0.8);
-      color.copy(HAIR_SHADE).lerp(HAIR_LIT, rooted * ridge);
-      colors.push(color.r, color.g, color.b);
       if (i < steps) {
         const a = i * sides + j;
         const b = i * sides + ((j + 1) % sides);
@@ -180,7 +173,6 @@ function lockOf(points: THREE.Vector3[], half: (t: number) => number, steps = 44
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
@@ -268,6 +260,7 @@ function buildHair() {
 function paintScalp(geometry: THREE.BufferGeometry) {
   const position = geometry.getAttribute("position");
   const skin = new THREE.Color(SKIN);
+  const hair = new THREE.Color(HAIR_DEEP);
   const direction = new THREE.Vector3();
   const colors: number[] = [];
   for (let i = 0; i < position.count; i++) {
@@ -281,7 +274,7 @@ function paintScalp(geometry: THREE.BufferGeometry) {
     const polar = Math.acos(THREE.MathUtils.clamp(direction.dot(CROWN), -1, 1));
     direction.addScaledVector(CROWN, -direction.dot(CROWN));
     const haired = polar < reachAt(Math.atan2(direction.z, direction.x)) - 0.13;
-    const color = haired ? HAIR_SHADE : skin;
+    const color = haired ? hair : skin;
     colors.push(color.r, color.g, color.b);
   }
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
@@ -734,10 +727,10 @@ export function MiniVipin({ active }: { active: boolean }) {
           />
         </mesh>
         <mesh geometry={model.hair.mass}>
-          <meshStandardMaterial color="#131113" roughness={0.95} />
+          <meshStandardMaterial color={HAIR_DEEP} roughness={0.95} />
         </mesh>
         <mesh castShadow geometry={model.hair.locks}>
-          <meshPhysicalMaterial vertexColors roughness={0.6} sheen={0.55} sheenColor="#a9afbb" sheenRoughness={0.5} />
+          <Clay color={HAIR} roughness={0.48} clearcoat={0.32} />
         </mesh>
 
         {/* Round ears that stand out from the head */}
