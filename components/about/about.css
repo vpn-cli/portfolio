@@ -826,13 +826,454 @@ html.dark .viewer-scrim {
   }
 }
 
-/* Simulator log: the newest row is washed in the warm signal for a moment */
-.sim-row {
-  transition: background-color 600ms var(--m-ease-out);
+/* ━━━ Workbench: each system on its own project's colours ━━━
+   The field takes the palette from project-themes.css and fades to the next system's. The
+   stations sit on a line drawn by hand; the event's dot rides it, and each station it
+   reaches gives a little bump. */
+.wb-stage {
+  margin-top: 2.5rem;
 }
 
-.sim-row[data-new="true"] {
-  background-color: color-mix(in oklch, var(--warm-signal) 16%, var(--bg-canvas));
+.wb-field {
+  border-radius: 28px;
+  padding: 1.25rem;
+  transition:
+    --pt-field 700ms var(--m-ease-in-out),
+    --pt-ink 700ms var(--m-ease-in-out),
+    --pt-ink-2 700ms var(--m-ease-in-out),
+    --pt-title 700ms var(--m-ease-in-out),
+    --pt-chip 700ms var(--m-ease-in-out),
+    --pt-panel 700ms var(--m-ease-in-out),
+    --pt-accent 700ms var(--m-ease-in-out),
+    --pt-accent-ink 700ms var(--m-ease-in-out),
+    --pt-dot 700ms var(--m-ease-in-out);
+}
+
+/* On phones the three systems share the width instead of wrapping onto a second row */
+@media (max-width: 639px) {
+  .wb-field .about-seg {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .wb-field .about-seg-btn {
+    flex: 1 1 auto;
+    padding-inline: 0.625rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .wb-stage {
+    margin-top: 3rem;
+  }
+
+  .wb-field {
+    border-radius: 36px;
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wb-field {
+    padding: 2.5rem 2.5rem 2rem;
+  }
+}
+
+.wb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.wb-title {
+  font-size: clamp(1.875rem, 3.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--pt-title);
+}
+
+.wb-source {
+  font-size: 15px;
+  color: var(--pt-ink-2);
+}
+
+/* The line of stations: down the page on phones, across from 1024px */
+.wb-route {
+  --box: 56px;
+  margin-top: 2rem;
+}
+
+.wb-track {
+  position: relative;
+}
+
+.wb-line {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-station {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--box) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+}
+
+/* Phones: a short link from each box down to the next */
+.wb-station:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: var(--box);
+  bottom: -14px;
+  left: calc(var(--box) / 2 - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--pt-ink-2);
+  opacity: 0.55;
+  transform-origin: top;
+  animation: wb-link 420ms var(--m-ease-out) calc(var(--i) * 90ms + 100ms) both;
+}
+
+@keyframes wb-link {
+  from {
+    scale: 1 0;
+  }
+}
+
+.wb-box {
+  display: grid;
+  place-items: center;
+  width: var(--box);
+  height: var(--box);
+  border-radius: 18px;
+  color: var(--pt-ink);
+  background-color: var(--pt-panel);
+  transition:
+    background-color 220ms var(--m-ease-out),
+    color 220ms var(--m-ease-out);
+}
+
+.wb-box svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.75;
+}
+
+.wb-label {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--pt-ink-2);
+  transition: color 220ms var(--m-ease-out);
+}
+
+.wb-station[data-noted="true"] .wb-label,
+.wb-station[data-active="true"] .wb-label {
+  color: var(--pt-ink);
+}
+
+.wb-station[data-active="true"] .wb-box {
+  color: var(--pt-field);
+  background-color: var(--pt-dot);
+  animation: wb-bump 520ms var(--m-ease-out);
+}
+
+@keyframes wb-bump {
+  35% {
+    scale: 1.14;
+  }
+
+  65% {
+    scale: 0.97;
+  }
+}
+
+.wb-wire {
+  display: none;
+  position: absolute;
+  z-index: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pt-ink-2);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+@keyframes wb-draw-across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The event: under the stations, so it goes into each one and comes out the other side */
+.wb-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: var(--pt-dot);
+  box-shadow: 0 0 0 5px color-mix(in oklch, var(--pt-dot) 26%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* The newest log line, written beside the station where it happened */
+.wb-note {
+  font-family: var(--font-hand), cursive;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--pt-title);
+}
+
+.wb-note-inline {
+  grid-column: 2;
+  margin: 2px 0 4px;
+  font-size: 22px;
+}
+
+.wb-note-below {
+  display: none;
+  align-items: flex-start;
+  gap: 4px;
+  width: fit-content;
+  max-width: min(22rem, 100%);
+}
+
+.wb-note-arrow {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  rotate: -90deg;
+  translate: 0 -8px;
+  animation: wb-arrow 360ms var(--m-ease-out) both;
+}
+
+.wb-note-text {
+  display: block;
+  padding-right: 0.15em;
+  text-wrap: balance;
+  animation: wb-draw-across 850ms var(--m-ease-out) 120ms both;
+}
+
+@keyframes wb-arrow {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wb-route {
+    --box: 72px;
+    margin-top: 2.5rem;
+  }
+
+  .wb-line {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .wb-station {
+    grid-template-columns: none;
+    justify-items: center;
+    row-gap: 14px;
+    padding-inline: 6px;
+    text-align: center;
+  }
+
+  .wb-box {
+    border-radius: 22px;
+  }
+
+  .wb-box svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .wb-station:not(:last-child)::before,
+  .wb-note-inline {
+    display: none;
+  }
+
+  .wb-wire {
+    display: block;
+    top: calc(var(--box) / 2 - 6px);
+    left: calc(100% / var(--n) / 2);
+    width: calc(100% - 100% / var(--n));
+    height: 12px;
+    animation: wb-draw-across 900ms var(--m-ease-out) 100ms both;
+  }
+
+  .wb-note-below {
+    display: flex;
+    margin: 12px 0 0 calc((var(--at) + 0.5) / var(--n) * 100% - 15px);
+  }
+
+  .wb-note-below[data-side="end"] {
+    flex-direction: row-reverse;
+    margin: 12px calc((var(--n) - var(--at) - 0.5) / var(--n) * 100% - 15px) 0 auto;
+    text-align: right;
+  }
+
+}
+
+/* The log: printed lines on the project's panel; a new one prints in from the left */
+.wb-log-wrap {
+  margin-top: 2.25rem;
+}
+
+.wb-log-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  font-size: 15px;
+  color: var(--pt-ink-2);
+}
+
+.wb-sim {
+  display: inline-block;
+  margin-left: 0.375rem;
+  font-family: var(--font-hand), cursive;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--pt-title);
+  rotate: -4deg;
+}
+
+.wb-log {
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  list-style: none;
+  border-radius: 22px;
+  background-color: var(--pt-panel);
+}
+
+.wb-log-line {
+  display: grid;
+  gap: 6px 20px;
+  padding: 0.875rem 1.125rem;
+  transition: background-color 900ms var(--m-ease-out);
+}
+
+.wb-log-line + .wb-log-line {
+  border-top: 1px dashed color-mix(in oklch, var(--pt-ink-2) 32%, transparent);
+}
+
+.wb-log-line[data-new="true"] {
+  background-color: color-mix(in oklch, var(--pt-dot) 18%, var(--pt-panel));
+  animation: wb-draw-across 700ms var(--m-ease-out) both;
+}
+
+.wb-log-stage,
+.wb-log-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.wb-log-stage {
+  color: var(--pt-ink-2);
+}
+
+.wb-log-message {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--pt-ink);
+}
+
+.wb-log-meta {
+  justify-self: start;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  color: var(--pt-ink-2);
+  background-color: var(--pt-chip);
+}
+
+@media (min-width: 1024px) {
+  .wb-log-line {
+    grid-template-columns: 11.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    padding-inline: 1.5rem;
+  }
+
+  .wb-log-meta {
+    justify-self: end;
+  }
+}
+
+/* Trade-offs: one card per project, on that project's colours */
+.wb-trades {
+  display: grid;
+  gap: 16px;
+  margin-top: 2.5rem;
+}
+
+.wb-trade {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.75rem 1.5rem 2rem;
+  border-radius: 28px;
+}
+
+.wb-trade-project {
+  font-family: var(--font-hand), cursive;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--pt-title);
+  rotate: -2deg;
+  transform-origin: left bottom;
+}
+
+.wb-trade-title {
+  font-size: clamp(1.625rem, 2.4vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--pt-ink);
+}
+
+.wb-trade-body {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--pt-ink);
+}
+
+@media (min-width: 768px) {
+  .wb-trades {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 3rem;
+  }
+
+  .wb-trade {
+    padding: 2rem 1.75rem 2.25rem;
+    border-radius: 32px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -844,8 +1285,19 @@ html.dark .viewer-scrim {
   .about-link::after,
   .about-link svg,
   .about-seg-btn,
-  .sim-row {
+  .wb-box,
+  .wb-label,
+  .wb-log-line {
     transition: none;
+  }
+
+  .wb-station[data-active="true"] .wb-box,
+  .wb-station::before,
+  .wb-wire,
+  .wb-note-arrow,
+  .wb-note-text,
+  .wb-log-line[data-new="true"] {
+    animation: none;
   }
 
   .gallery-piece-btn:hover .gallery-piece-img img,

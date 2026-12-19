@@ -1,8 +1,30 @@
 "use client";
 
-import { useState, useRef, useEffect, Fragment } from "react";
+import { useState, useRef, useEffect, type CSSProperties } from "react";
 import { TransitionLink } from "@/components/motion/RouteTransition";
-import { ArrowRight, ArrowUpRight, Play, RotateCcw } from "lucide-react";
+import { HandArrow } from "@/components/case-study/CaseStudyBits";
+import { hand } from "@/components/surfaces/hand";
+import "@/components/projects/project-themes.css";
+import {
+  ArrowUpRight,
+  Atom,
+  Braces,
+  Database,
+  Gauge,
+  Inbox,
+  Layers,
+  ListChecks,
+  ListTree,
+  LockKeyhole,
+  MessageSquareText,
+  Play,
+  Radio,
+  RotateCcw,
+  ShieldCheck,
+  Smartphone,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 type WorkbenchMode = "systems" | "benchmarks";
 type SystemsSubTab = "kafka" | "sockets" | "ast";
@@ -16,6 +38,7 @@ interface StreamLog {
 
 interface PipelineConfig {
   tab: string;
+  theme: string;
   title: string;
   source: string;
   link: string;
@@ -27,6 +50,7 @@ interface PipelineConfig {
 const PIPELINES: Record<SystemsSubTab, PipelineConfig> = {
   kafka: {
     tab: "StreamMart",
+    theme: "stream-mart",
     title: "StreamMart outbox",
     source: "Transactional outbox in payment-service",
     link: "/work/stream-mart",
@@ -35,6 +59,7 @@ const PIPELINES: Record<SystemsSubTab, PipelineConfig> = {
   },
   sockets: {
     tab: "Sportz",
+    theme: "sockets",
     title: "Sportz rooms",
     source: "WebSocket server across Node.js instances",
     link: "/work/sockets",
@@ -43,12 +68,30 @@ const PIPELINES: Record<SystemsSubTab, PipelineConfig> = {
   },
   ast: {
     tab: "AppForge",
+    theme: "appforge",
     title: "AppForge validator",
     source: "Copilot component pipeline",
     link: "/work/appforge",
     linkLabel: "Read case study: AppForge",
     stages: ["Prompt", "JSON tree", "Schema check", "Component tree", "React"],
   },
+};
+
+const STAGE_ICONS: Record<string, LucideIcon> = {
+  "Postgres transaction": Database,
+  "Outbox row": Inbox,
+  "SKIP LOCKED relay": LockKeyhole,
+  Kafka: Layers,
+  "eachBatch consumer": ListChecks,
+  Client: Smartphone,
+  "Rate limiter": Gauge,
+  Room: Users,
+  Broadcast: Radio,
+  Prompt: MessageSquareText,
+  "JSON tree": Braces,
+  "Schema check": ShieldCheck,
+  "Component tree": ListTree,
+  React: Atom,
 };
 
 const initialKafkaLogs: StreamLog[] = [
@@ -114,6 +157,12 @@ const initialAstLogs: StreamLog[] = [
   },
 ];
 
+const INITIAL_LOGS: Record<SystemsSubTab, StreamLog[]> = {
+  kafka: initialKafkaLogs,
+  sockets: initialSocketsLogs,
+  ast: initialAstLogs,
+};
+
 const EMITTED: Record<SystemsSubTab, Omit<StreamLog, "id">[]> = {
   kafka: [
     { stage: "Postgres transaction", message: "New payment committed with its outbox row", meta: "published = false" },
@@ -134,141 +183,175 @@ const EMITTED: Record<SystemsSubTab, Omit<StreamLog, "id">[]> = {
 
 const SUB_TABS: SystemsSubTab[] = ["kafka", "sockets", "ast"];
 
+// One hop from a station to the next, and how long the last one stays lit.
+const HOP_MS = 360;
+const SETTLE_MS = 520;
+
+const TRADE_OFFS = [
+  {
+    theme: "sockets",
+    project: "Sportz",
+    title: "Rooms in memory",
+    body: (
+      <>
+        Sportz keeps per-instance rooms in a{" "}
+        <code className="about-code">Map&lt;matchId, Set&lt;WebSocket&gt;&gt;</code> and syncs across nodes
+        over Redis 7 Pub/Sub with a 500-seq dedupe ring.
+      </>
+    ),
+  },
+  {
+    theme: "stream-mart",
+    project: "StreamMart",
+    title: "Orders and events in one transaction",
+    body: (
+      <>
+        StreamMart writes each payment and its outbox event in the same Postgres transaction. A{" "}
+        <code className="about-code">SKIP LOCKED</code> relay batches events to Kafka for idempotent{" "}
+        <code className="about-code">eachBatch</code> consumers.
+      </>
+    ),
+  },
+  {
+    theme: "appforge",
+    project: "AppForge",
+    title: "Validate before rendering",
+    body: (
+      <>
+        AppForge checks model output against strict per-component Zod schemas before mounting registered
+        React primitives. It never calls eval().
+      </>
+    ),
+  },
+];
+
+// A line drawn by hand between the stations, on wide screens. Phones stack them with short links.
+function DrawnLine() {
+  return (
+    <svg className="wb-wire" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        pathLength={1}
+        vectorEffect="non-scaling-stroke"
+        d="M2 6C22 3 38 9 58 6s38-3 56 0 40 3 58 0 20-2 26 0"
+      />
+    </svg>
+  );
+}
+
 export function AboutWorkbench() {
   const [mode, setMode] = useState<WorkbenchMode>("systems");
   const [systemsTab, setSystemsTab] = useState<SystemsSubTab>("kafka");
-  const [kafkaLogs, setKafkaLogs] = useState<StreamLog[]>(initialKafkaLogs);
-  const [socketsLogs, setSocketsLogs] = useState<StreamLog[]>(initialSocketsLogs);
-  const [astLogs, setAstLogs] = useState<StreamLog[]>(initialAstLogs);
+  const [allLogs, setAllLogs] = useState<Record<SystemsSubTab, StreamLog[]>>(INITIAL_LOGS);
 
   const [activeStageIndex, setActiveStageIndex] = useState<number | null>(null);
   const [newestLogId, setNewestLogId] = useState<string | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
 
-  const markerRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const lineRef = useRef<HTMLDivElement | null>(null);
+  const dotRef = useRef<HTMLSpanElement | null>(null);
+  const boxRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const animationRef = useRef<Animation | null>(null);
   const emitCountRef = useRef<Record<SystemsSubTab, number>>({ kafka: 0, sockets: 0, ast: 0 });
 
-  const currentPipeline = PIPELINES[systemsTab];
-  const logs = systemsTab === "kafka" ? kafkaLogs : systemsTab === "sockets" ? socketsLogs : astLogs;
+  const pipeline = PIPELINES[systemsTab];
+  const logs = allLogs[systemsTab];
+  const stageCount = pipeline.stages.length;
+
+  // The newest line in the log is written beside the station it happened at.
+  const noted = logs[0];
+  const notedAt = noted ? pipeline.stages.indexOf(noted.stage) : -1;
+  const noteSide = notedAt > (stageCount - 1) / 2 ? "end" : "start";
+
+  const stopRun = () => {
+    timeoutsRef.current.forEach(clearTimeout);
+    timeoutsRef.current = [];
+    animationRef.current?.cancel();
+    animationRef.current = null;
+    setActiveStageIndex(null);
+    setIsSimulating(false);
+  };
 
   useEffect(() => {
     return () => {
       timeoutsRef.current.forEach(clearTimeout);
-      if (animationRef.current) {
-        animationRef.current.cancel();
-      }
+      animationRef.current?.cancel();
     };
   }, []);
 
-  const handleEmitEvent = () => {
-    timeoutsRef.current.forEach(clearTimeout);
-    timeoutsRef.current = [];
-    if (animationRef.current) {
-      animationRef.current.cancel();
-    }
+  const later = (fn: () => void, ms: number) => {
+    timeoutsRef.current.push(setTimeout(fn, ms));
+  };
 
+  const handleEmitEvent = () => {
+    stopRun();
     setIsSimulating(true);
 
-    const stagesCount = currentPipeline.stages.length;
-    const duration = 720;
-    const stepDuration = duration / (stagesCount - 1);
+    const tab = systemsTab;
+    const pool = EMITTED[tab];
+    const next = pool[emitCountRef.current[tab] % pool.length];
+    const lastHop = (stageCount - 1) * HOP_MS;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    for (let i = 0; i < stagesCount; i++) {
-      const t = setTimeout(() => {
-        setActiveStageIndex(i);
-      }, i * stepDuration);
-      timeoutsRef.current.push(t);
+    // The dot reaches each station in turn; the station it stops at prints the log line.
+    for (let i = 0; i < stageCount; i++) {
+      later(() => setActiveStageIndex(i), i * HOP_MS);
     }
 
-    const resetStageTimeout = setTimeout(() => {
+    const printAt = Math.max(0, pipeline.stages.indexOf(next.stage)) * HOP_MS;
+    later(() => {
+      emitCountRef.current[tab] += 1;
+      const line: StreamLog = { id: `${tab}-${Date.now()}`, ...next };
+      setAllLogs((prev) => ({ ...prev, [tab]: [line, ...prev[tab].slice(0, 4)] }));
+      setNewestLogId(line.id);
+      later(() => setNewestLogId((current) => (current === line.id ? null : current)), 1800);
+    }, printAt);
+
+    later(() => {
       setActiveStageIndex(null);
       setIsSimulating(false);
-    }, duration + 180);
-    timeoutsRef.current.push(resetStageTimeout);
+    }, lastHop + SETTLE_MS);
 
-    if (!prefersReducedMotion && markerRef.current && trackRef.current) {
-      const marker = markerRef.current;
-      const trackRect = trackRef.current.getBoundingClientRect();
+    const line = lineRef.current;
+    const dot = dotRef.current;
+    if (reduce || !line || !dot) return;
 
-      const nodeCenters = currentPipeline.stages.map((_, i) => {
-        const el = stageRefs.current[i];
-        if (!el) return 0;
-        const rect = el.getBoundingClientRect();
-        return rect.left - trackRect.left + rect.width / 2;
-      });
-
-      const keyframes = nodeCenters.map((x, i) => ({
-        transform: `translate3d(${x - 6}px, 0, 0)`,
-        opacity: 1,
-        offset: i / (stagesCount - 1),
-      }));
-
-      marker.style.opacity = "1";
-      const anim = marker.animate(keyframes, {
-        duration,
+    const origin = line.getBoundingClientRect();
+    const keyframes: Keyframe[] = pipeline.stages.map((_, i) => {
+      const box = boxRefs.current[i]?.getBoundingClientRect();
+      const x = box ? box.left - origin.left + box.width / 2 : 0;
+      const y = box ? box.top - origin.top + box.height / 2 : 0;
+      return {
+        transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`,
+        offset: i / (stageCount - 1),
         easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-        fill: "forwards",
-      });
-      animationRef.current = anim;
-
-      anim.onfinish = () => {
-        const fadeAnim = marker.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 180,
-          fill: "forwards",
-        });
-        fadeAnim.onfinish = () => {
-          marker.style.opacity = "0";
-        };
       };
-    }
+    });
 
-    const pool = EMITTED[systemsTab];
-    const next = pool[emitCountRef.current[systemsTab] % pool.length];
-    emitCountRef.current[systemsTab] += 1;
-    const newLog: StreamLog = { id: `${systemsTab}-${Date.now()}`, ...next };
-
-    if (systemsTab === "kafka") {
-      setKafkaLogs((prev) => [newLog, ...prev.slice(0, 4)]);
-    } else if (systemsTab === "sockets") {
-      setSocketsLogs((prev) => [newLog, ...prev.slice(0, 4)]);
-    } else {
-      setAstLogs((prev) => [newLog, ...prev.slice(0, 4)]);
-    }
-
-    setNewestLogId(newLog.id);
-    const clearAccentTimeout = setTimeout(() => {
-      setNewestLogId((current) => (current === newLog.id ? null : current));
-    }, 1800);
-    timeoutsRef.current.push(clearAccentTimeout);
+    dot.style.opacity = "1";
+    const anim = dot.animate(keyframes, { duration: lastHop, fill: "forwards" });
+    animationRef.current = anim;
+    anim.onfinish = () => {
+      dot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }).onfinish = () => {
+        dot.style.opacity = "0";
+      };
+    };
   };
 
   const handleReset = () => {
-    timeoutsRef.current.forEach(clearTimeout);
-    timeoutsRef.current = [];
-    if (animationRef.current) {
-      animationRef.current.cancel();
-    }
-    setActiveStageIndex(null);
+    stopRun();
     setNewestLogId(null);
-    setIsSimulating(false);
-    if (markerRef.current) {
-      markerRef.current.style.opacity = "0";
-    }
+    if (dotRef.current) dotRef.current.style.opacity = "0";
     emitCountRef.current = { kafka: 0, sockets: 0, ast: 0 };
-    setKafkaLogs(initialKafkaLogs);
-    setSocketsLogs(initialSocketsLogs);
-    setAstLogs(initialAstLogs);
+    setAllLogs(INITIAL_LOGS);
   };
 
   return (
-    <section aria-labelledby="workbench-heading" data-story="about-workbench" className="about-section">
+    <section
+      aria-labelledby="workbench-heading"
+      data-story="about-workbench"
+      className={`about-section ${hand.variable}`}
+    >
       <div className="grid gap-x-12 gap-y-6 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
           <h2
@@ -309,175 +392,155 @@ export function AboutWorkbench() {
       </div>
 
       {mode === "systems" && (
-        <div
-          data-sr
-          data-ui="simulator"
-          className="mt-10 rounded-[28px] bg-[var(--surface-tile)] p-4 sm:mt-12 sm:rounded-[36px] sm:p-8 lg:p-10"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div role="radiogroup" aria-label="System" className="about-seg">
-              {SUB_TABS.map((tab) => (
+        // The reveal sits on a wrapper: its transition would otherwise replace the palette fade.
+        <div data-sr className="wb-stage">
+          <div data-ui="simulator" data-project-theme={pipeline.theme} className="wb-field">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div role="radiogroup" aria-label="System" className="about-seg">
+                {SUB_TABS.map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="radio"
+                    aria-checked={systemsTab === tab}
+                    onClick={() => {
+                      if (tab === systemsTab) return;
+                      stopRun();
+                      if (dotRef.current) dotRef.current.style.opacity = "0";
+                      setSystemsTab(tab);
+                    }}
+                    className="about-seg-btn"
+                  >
+                    {PIPELINES[tab].tab}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
                 <button
-                  key={tab}
                   type="button"
-                  role="radio"
-                  aria-checked={systemsTab === tab}
-                  onClick={() => {
-                    setSystemsTab(tab);
-                    setActiveStageIndex(null);
-                  }}
-                  className="about-seg-btn"
+                  data-cta="primary"
+                  onClick={handleEmitEvent}
+                  disabled={isSimulating}
+                  className="btn-primary disabled:cursor-wait"
                 >
-                  {PIPELINES[tab].tab}
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                  <span>{isSimulating ? "Emitting" : "Emit event"}</span>
                 </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                data-cta="primary"
-                onClick={handleEmitEvent}
-                disabled={isSimulating}
-                className="btn-primary disabled:cursor-wait"
-              >
-                <Play className="h-4 w-4" aria-hidden="true" />
-                <span>{isSimulating ? "Emitting" : "Emit event"}</span>
-              </button>
-              <button
-                type="button"
-                data-press
-                onClick={handleReset}
-                title="Reset the logs"
-                aria-label="Reset the logs"
-                className="fb-round-btn"
-              >
-                <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h3 className="text-[clamp(1.625rem,2.6vw,2.375rem)] font-normal tracking-[-0.025em] text-[var(--text-primary)]">
-              {currentPipeline.title}
-            </h3>
-            <p className="text-[15px] text-[var(--text-secondary)]" aria-live="polite">
-              {isSimulating ? "Event moving through the pipeline" : currentPipeline.source}
-            </p>
-          </div>
-
-          {/* Pipeline stages */}
-          <div className="mt-6">
-            <div ref={trackRef} className="relative flex flex-col items-start gap-1.5 py-1 lg:flex-row lg:items-center lg:justify-between lg:gap-1">
-              {currentPipeline.stages.map((stage, idx) => {
-                const isActive = activeStageIndex === idx;
-                return (
-                  <Fragment key={stage}>
-                    <div
-                      ref={(el) => {
-                        stageRefs.current[idx] = el;
-                      }}
-                      className={`relative z-10 select-none whitespace-nowrap rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors duration-200 ${
-                        isActive
-                          ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
-                          : "bg-[var(--bg-canvas)] text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {stage}
-                    </div>
-                    {idx < currentPipeline.stages.length - 1 && (
-                      <ArrowRight className="ml-5 h-4 w-4 shrink-0 rotate-90 text-[var(--text-tertiary)] lg:ml-0 lg:rotate-0" aria-hidden="true" />
-                    )}
-                  </Fragment>
-                );
-              })}
-
-              <div
-                ref={markerRef}
-                className="pointer-events-none absolute left-0 top-[calc(100%+6px)] z-20 hidden h-3 w-3 rounded-full bg-[var(--warm-signal)] opacity-0 lg:block"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          {/* Event log */}
-          <div className="mt-9">
-            <div className="flex items-center justify-between pb-3 text-[15px] text-[var(--text-secondary)]">
-              <span>Event log</span>
-              <span className="tabular-nums">{logs.length} events</span>
-            </div>
-
-            <ul className="space-y-2" aria-label="Simulated event log">
-              {logs.map((log) => (
-                <li
-                  key={log.id}
-                  data-new={log.id === newestLogId}
-                  className="sim-row flex flex-col gap-1.5 rounded-2xl bg-[var(--bg-canvas)] px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
+                <button
+                  type="button"
+                  data-press
+                  onClick={handleReset}
+                  title="Reset the logs"
+                  aria-label="Reset the logs"
+                  className="fb-round-btn"
                 >
-                  <div className="flex min-w-0 flex-col gap-0.5 lg:flex-row lg:items-baseline lg:gap-4">
-                    <span className="shrink-0 text-[15px] text-[var(--text-secondary)] lg:w-[11.5rem]">{log.stage}</span>
-                    <span className="min-w-0 text-[16px] leading-snug text-[var(--text-primary)]">{log.message}</span>
-                  </div>
-                  {log.meta && (
-                    <code className="shrink-0 self-start rounded-lg bg-[color-mix(in_oklch,var(--text-primary)_7%,transparent)] px-2 py-1 font-mono text-[14px] text-[var(--text-secondary)] lg:self-auto">
-                      {log.meta}
-                    </code>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+                  <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
 
-          <div className="mt-6 flex justify-end">
-            <TransitionLink
-              href={currentPipeline.link}
-              trackLocation="about_workbench"
-              trackLabel={currentPipeline.linkLabel}
-              className="about-link"
-            >
-              <span>Read the {currentPipeline.tab} case study</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </TransitionLink>
+            <div className="wb-head">
+              <h3 className="wb-title">{pipeline.title}</h3>
+              <p className="wb-source" aria-live="polite">
+                {isSimulating ? "Event moving through the pipeline" : pipeline.source}
+              </p>
+            </div>
+
+            {/* The stations, drawn on one line. Keyed by system so the line draws itself again. */}
+            <div className="wb-route" key={systemsTab}>
+              <div ref={lineRef} className="wb-track" style={{ "--n": stageCount } as CSSProperties}>
+                <DrawnLine />
+                <ol className="wb-line" aria-label={`${pipeline.title} steps`}>
+                  {pipeline.stages.map((stage, idx) => {
+                    const Icon = STAGE_ICONS[stage] ?? Layers;
+                    return (
+                      <li
+                        key={stage}
+                        className="wb-station"
+                        data-active={activeStageIndex === idx}
+                        data-noted={idx === notedAt}
+                        style={{ "--i": idx } as CSSProperties}
+                      >
+                        <span
+                          ref={(el) => {
+                            boxRefs.current[idx] = el;
+                          }}
+                          className="wb-box"
+                        >
+                          <Icon aria-hidden="true" />
+                        </span>
+                        <span className="wb-label">{stage}</span>
+                        {idx === notedAt && noted && (
+                          <span key={noted.id} className="wb-note wb-note-inline" aria-hidden="true">
+                            <span className="wb-note-text">{noted.message}</span>
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <span ref={dotRef} className="wb-dot" aria-hidden="true" />
+              </div>
+
+              {noted && notedAt >= 0 && (
+                <p
+                  key={noted.id}
+                  className="wb-note wb-note-below"
+                  data-side={noteSide}
+                  aria-hidden="true"
+                  style={{ "--at": notedAt, "--n": stageCount } as CSSProperties}
+                >
+                  <HandArrow className="wb-note-arrow" />
+                  <span className="wb-note-text">{noted.message}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Event log */}
+            <div className="wb-log-wrap">
+              <div className="wb-log-head">
+                <span>
+                  Event log <span className="wb-sim">simulated</span>
+                </span>
+                <span className="tabular-nums">{logs.length} events</span>
+              </div>
+
+              <ol className="wb-log" aria-label="Simulated event log">
+                {logs.map((log) => (
+                  <li key={log.id} className="wb-log-line" data-new={log.id === newestLogId}>
+                    <span className="wb-log-stage">{log.stage}</span>
+                    <span className="wb-log-message">{log.message}</span>
+                    {log.meta && <code className="wb-log-meta">{log.meta}</code>}
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <TransitionLink
+                href={pipeline.link}
+                trackLocation="about_workbench"
+                trackLabel={pipeline.linkLabel}
+                className="about-link"
+              >
+                <span>Read the {pipeline.tab} case study</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </TransitionLink>
+            </div>
           </div>
         </div>
       )}
 
       {mode === "benchmarks" && (
-        <div className="mt-10 grid gap-x-10 gap-y-12 sm:mt-12 md:grid-cols-3">
-          <article data-sr className="space-y-4">
-            <h3 className="text-[clamp(1.625rem,2.6vw,2.375rem)] font-normal leading-[1.15] tracking-[-0.025em] text-[var(--text-primary)]">
-              Rooms in memory
-            </h3>
-            <p className="text-[18px] leading-[1.6]! text-[var(--text-primary)]">
-              Sportz keeps per-instance rooms in a{" "}
-              <code className="about-code">Map&lt;matchId, Set&lt;WebSocket&gt;&gt;</code> and syncs
-              across nodes over Redis 7 Pub/Sub with a 500-seq dedupe ring.
-            </p>
-            <p className="pill">Sportz</p>
-          </article>
-
-          <article data-sr className="space-y-4">
-            <h3 className="text-[clamp(1.625rem,2.6vw,2.375rem)] font-normal leading-[1.15] tracking-[-0.025em] text-[var(--text-primary)]">
-              Orders and events in one transaction
-            </h3>
-            <p className="text-[18px] leading-[1.6]! text-[var(--text-primary)]">
-              StreamMart writes each payment and its outbox event in the same Postgres transaction. A{" "}
-              <code className="about-code">SKIP LOCKED</code> relay batches events to Kafka for
-              idempotent <code className="about-code">eachBatch</code> consumers.
-            </p>
-            <p className="pill">StreamMart</p>
-          </article>
-
-          <article data-sr className="space-y-4">
-            <h3 className="text-[clamp(1.625rem,2.6vw,2.375rem)] font-normal leading-[1.15] tracking-[-0.025em] text-[var(--text-primary)]">
-              Validate before rendering
-            </h3>
-            <p className="text-[18px] leading-[1.6]! text-[var(--text-primary)]">
-              AppForge checks model output against strict per-component Zod schemas before mounting
-              registered React primitives. It never calls eval().
-            </p>
-            <p className="pill">AppForge</p>
-          </article>
+        <div className="wb-trades">
+          {TRADE_OFFS.map((card) => (
+            <article key={card.project} data-sr data-project-theme={card.theme} className="wb-trade">
+              <p className="wb-trade-project">{card.project}</p>
+              <h3 className="wb-trade-title">{card.title}</h3>
+              <p className="wb-trade-body">{card.body}</p>
+            </article>
+          ))}
         </div>
       )}
     </section>
