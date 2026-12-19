@@ -9,7 +9,7 @@ This document describes the analytics implementation, event taxonomy, data priva
    - All events fired prior to PostHog initialization are queued in-memory and flushed automatically upon initialization.
    - All event captures are fire-and-forget; never awaited inside UI click handlers.
    - Internal navigation clicks (`nav_click`) are deferred via `queueMicrotask` until after route transition wipe animations begin.
-   - First Load JS impact is minimal; Session Replay recorder scripts are not loaded by default (`ENABLE_REPLAY = false`).
+   - First Load JS impact is minimal. Session replay is on (`ENABLE_REPLAY = true`) for 20% of sessions (`sampleRate: 0.2`), with every input masked (`maskAllInputs: true`); the recorder loads after PostHog, through `/ingest/static`. Recordings also need "Record user sessions" switched on in the PostHog project settings. Mochi is a WebGL canvas, so replays show the page around it but not the canvas.
 
 2. **Data Privacy & Bot Hygiene**:
    - `respect_dnt: true` honors visitor Do Not Track preferences.
@@ -46,6 +46,7 @@ All events are strictly typed in `lib/analytics.ts`. TypeScript enforces type co
 | `byte_pat_batch` | Batch of pats sent to `/api/pats` (flushed at most once per 3s or on pagehide). | `count: number`<br>`session_total: number` | Aggregated pat reporting. Avoids firing high-frequency single-pat events to save bandwidth and event limits. |
 | `case_study_read` | User navigates away or closes a case study page after reading. | `project: string`<br>`max_scroll_pct: number` | Fired on unmount or `pagehide` only if user scrolled deeper than 25% of the case study. |
 | `artwork_view` | The full view on the About page opens on an artwork, or steps to one, from the desk or the gallery (once per piece per page view). | `artwork: string` | Measures individual artwork engagement and exploration depth. Property `artwork` holds the piece slug. |
+| `crawler_visit` | Sent from the server by `middleware.ts` when a known crawler or link-preview bot loads a page (production deployment only). | `crawler: string`<br>`kind: "search" \| "ai_crawler" \| "ai_answer" \| "link_preview"`<br>`path: string`<br>`country: string` | Shows who reads, indexes and shares the site, which browser analytics can't see. `distinct_id` is `crawler:<name>`, with no person profile. See *Server-side Crawler Log* below. |
 
 ---
 
@@ -56,6 +57,24 @@ Every link and clickable card includes:
 data-ph-capture-attribute-location="<location_name>"
 ```
 This enables PostHog heatmaps, rage-click recordings, and autocapture funnels to filter actions by UI location without relying on brittle DOM selectors.
+
+---
+
+## Server-side Crawler Log
+
+Crawlers and link-preview bots don't run JavaScript, so neither PostHog in the browser nor Vercel Analytics records them. `middleware.ts` checks the user agent of every page load against the table in `lib/crawlers.ts` and sends a `crawler_visit` event straight to PostHog's capture endpoint (`/i/v0/e/`) for each match. The event goes out after the response, through `event.waitUntil`, so the page is never held up.
+
+| `kind` | Agents | What a hit means |
+| :--- | :--- | :--- |
+| `link_preview` | LinkedInBot, Slackbot, Discordbot, WhatsApp, TelegramBot, Twitterbot, facebookexternalhit | Someone pasted the link into that app. The apps cache previews, so repeat shares of the same link may not show up. |
+| `ai_answer` | ChatGPT-User, Claude-User, Perplexity-User; OAI-SearchBot, Claude-SearchBot, PerplexityBot | The `-User` agents fetched the page live to answer someone's question. The others index pages for AI search answers. |
+| `ai_crawler` | GPTBot, ClaudeBot, CCBot, Bytespider, Amazonbot, meta-externalagent | Collecting pages to train models. |
+| `search` | Googlebot, Bingbot, DuckDuckBot, Applebot, YandexBot | Search engine indexing. |
+
+- Only `GET` page loads count. `/api`, `/ingest`, build assets, files with an extension and `opengraph-image` routes are skipped, so one link preview counts once. Next.js hides client-side navigation fetches from middleware, so they can't be told apart, but crawlers don't make them: they load pages, they don't click through the app.
+- Stored: the agent's name, its `kind`, the path (no query string), and the country from `x-vercel-ip-country`. No IP address and no full user agent.
+- Events are sent only when `VERCEL_ENV === "production"` and `NEXT_PUBLIC_POSTHOG_KEY` is set. Locally and on preview deployments the middleware logs `[crawler_visit]` with the payload to the server console instead.
+- Anyone can send a fake user agent, so these counts are a signal, not proof.
 
 ---
 
