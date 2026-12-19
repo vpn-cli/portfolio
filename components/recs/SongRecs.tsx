@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SiSpotify } from "react-icons/si";
+import { Check } from "lucide-react";
 import { notify } from "@/components/feedback/notify";
-import { playSound } from "@/components/feedback/sound";
+import { playSound, primeSound } from "@/components/feedback/sound";
+import { LENIS_EXPO_EASING, useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import { trackEvent } from "@/lib/analytics";
 import {
   AVATAR_IDS,
@@ -14,6 +16,7 @@ import {
   type TrackResult,
 } from "@/lib/recs-shared";
 import { Avatar, avatarLabel } from "./avatars";
+import { fly, readSource, type FlightSource } from "./flight";
 import { readProfile, saveProfile, type Profile } from "./profile";
 import "./recs.css";
 
@@ -26,6 +29,14 @@ const SEARCH_WAIT_MS = 280;
 const ids = "song-pick";
 
 type Feed = { status: "idle" | "loading" | "ready" | "error"; items: Rec[]; next: number | null; search: boolean };
+
+// A new entry lands in three steps: it waits until the list is on screen, opens its row while the
+// record flies in, then celebrates. The "added" marimba is written to the same clock.
+type Phase = "wait" | "open" | "party";
+type Landing = { id: number; key: number; phase: Phase; flying: boolean };
+const LAND_MS = 650;
+const PARTY_MS = 3200;
+const ADDED_MS = 1600;
 
 function readMine(): Rec[] {
   try {
@@ -169,44 +180,78 @@ function Cover({ src, size }: { src: string | null; size: number }) {
   );
 }
 
-function Entry({ rec, isNew }: { rec: Rec; isNew: boolean }) {
+// Three hand-drawn quavers that drift up off a record, or off the face of a note with no song.
+function Notes() {
   return (
-    <li className="rec" data-new={isNew || undefined}>
-      <Avatar id={rec.avatar} className="rec-face-sm" />
-      <div className="rec-body">
-        <p className="rec-by">
-          <span className="rec-name">{rec.name}</span>
-          {rec.tagline && <span className="rec-tag">{rec.tagline}</span>}
-        </p>
-        {rec.track && (
-          <a
-            className="rec-track"
-            href={rec.track.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor-label="Open in Spotify"
-            aria-label={`${rec.track.title} by ${rec.track.artists}, opens in Spotify`}
-          >
-            <span className="rec-sleeve">
-              <svg className="rec-disc" viewBox="0 0 56 56" aria-hidden="true">
-                <circle cx="28" cy="28" r="27" />
-                <circle cx="28" cy="28" r="9" />
-                <circle cx="28" cy="28" r="1.8" />
-              </svg>
-              <Cover src={rec.track.artwork} size={56} />
-            </span>
-            <span className="rec-track-text">
-              <span className="rec-title">{rec.track.title}</span>
-              <span className="rec-artists">{rec.track.artists}</span>
-            </span>
-            <SiSpotify className="rec-spotify" aria-hidden="true" />
-          </a>
-        )}
-        {rec.note && <p className="rec-note">{rec.note}</p>}
-        <p className="rec-when">
-          <time dateTime={rec.at}>{ago(rec.at)}</time>
-          {rec.pending && <span> · waiting for approval, only you can see it</span>}
-        </p>
+    <span className="rec-notes" aria-hidden="true">
+      {[0, 1, 2].map((n) => (
+        <svg key={n} viewBox="0 0 20 28">
+          <path className="rec-notes-head" d="M3.2 22.6c0-2.3 2.6-4 5-3.6 1.7.3 2.6 1.5 2.3 3-.4 2.2-3.1 3.6-5.3 3.1-1.3-.3-2-1.3-2-2.5Z" />
+          <path d="M10.4 21.6c.1-5.8-.2-11.6.2-17.4 2.2 1.6 5.6 3.2 6.1 6.6" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+function Stamp({ pending }: { pending: boolean }) {
+  return (
+    <span className="rec-stamp" aria-hidden="true">
+      <span className="rec-stamp-text">{pending ? "sent for approval" : "on the list!"}</span>
+      <svg viewBox="0 0 120 10" preserveAspectRatio="none">
+        <path pathLength={1} d="M2 6.5C20 2.5 38 8.8 58 5.2S94 1.6 118 5.8" />
+      </svg>
+    </span>
+  );
+}
+
+function Entry({ rec, phase, flying }: { rec: Rec; phase?: Phase; flying?: boolean }) {
+  const party = phase === "party";
+  return (
+    <li className="rec-slot" data-rec-id={rec.id} data-phase={phase} data-flying={flying || undefined}>
+      <div className="rec">
+        <span className="rec-face-slot">
+          <Avatar id={rec.avatar} className="rec-face-sm" />
+          {party && !rec.track && <Notes />}
+        </span>
+        <div className="rec-body">
+          {party && <Stamp pending={Boolean(rec.pending)} />}
+          <p className="rec-by">
+            <span className="rec-name">{rec.name}</span>
+            {rec.tagline && <span className="rec-tag">{rec.tagline}</span>}
+          </p>
+          {rec.track && (
+            <a
+              className="rec-track"
+              href={rec.track.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor-label="Open in Spotify"
+              aria-label={`${rec.track.title} by ${rec.track.artists}, opens in Spotify`}
+            >
+              <span className="rec-sleeve">
+                <svg className="rec-disc" viewBox="0 0 56 56" aria-hidden="true">
+                  <circle cx="28" cy="28" r="27" />
+                  <circle cx="28" cy="28" r="9" />
+                  <circle cx="28" cy="28" r="1.8" />
+                  <path className="rec-disc-shine" d="M28 7.5A20.5 20.5 0 0 1 48.5 28" />
+                </svg>
+                <Cover src={rec.track.artwork} size={56} />
+                {party && <Notes />}
+              </span>
+              <span className="rec-track-text">
+                <span className="rec-title">{rec.track.title}</span>
+                <span className="rec-artists">{rec.track.artists}</span>
+              </span>
+              <SiSpotify className="rec-spotify" aria-hidden="true" />
+            </a>
+          )}
+          {rec.note && <p className="rec-note">{rec.note}</p>}
+          <p className="rec-when">
+            <time dateTime={rec.at}>{ago(rec.at)}</time>
+            {rec.pending && <span> · waiting for approval, only you can see it</span>}
+          </p>
+        </div>
       </div>
     </li>
   );
@@ -219,7 +264,9 @@ export function SongRecs() {
   const [profile, setProfile] = useState<Profile>({ name: "", avatar: AVATAR_IDS[0], tagline: "" });
   const [editingProfile, setEditingProfile] = useState(true);
   const [mine, setMine] = useState<Rec[]>([]);
-  const [newId, setNewId] = useState<number | null>(null);
+  const [landing, setLanding] = useState<Landing | null>(null);
+  const [added, setAdded] = useState(false);
+  const flightFrom = useRef<FlightSource | null>(null);
 
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -237,6 +284,83 @@ export function SongRecs() {
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // The page scrolls through Lenis, which takes over a plain scrollIntoView.
+  const { lenis } = useLenisInstance();
+  const lenisRef = useRef(lenis);
+  useEffect(() => {
+    lenisRef.current = lenis;
+  }, [lenis]);
+
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), ADDED_MS);
+    return () => clearTimeout(timer);
+  }, [added]);
+
+  // The new entry's moment. It starts once the list is on screen (on a phone the list is below the
+  // form, so the page scrolls there first), and the record only flies when nothing had to scroll.
+  const landingKey = landing?.key;
+  const landingId = landing?.id;
+  useEffect(() => {
+    if (landingKey === undefined || landingId === undefined) return;
+    const list = listRef.current;
+    const slot = list?.querySelector<HTMLElement>(`[data-rec-id="${landingId}"]`);
+    if (!list || !slot) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let cancelFlight: (() => void) | undefined;
+    let observer: IntersectionObserver | undefined;
+    let started = false;
+    const update = (next: Partial<Landing> | null) =>
+      setLanding((current) => (current?.key === landingKey ? (next ? { ...current, ...next } : null) : current));
+
+    const start = (scrolled: boolean) => {
+      if (started) return;
+      started = true;
+      observer?.disconnect();
+      playSound("added", { force: true });
+
+      const source = scrolled ? null : flightFrom.current;
+      flightFrom.current = null;
+      const landOn = slot.querySelector<HTMLElement>(source?.kind === "record" ? ".rec-sleeve .rec-cover" : ".rec-note");
+      const box = landOn?.getBoundingClientRect();
+      const target = box && (source?.kind === "note" ? new DOMRect(box.left, box.top, 44, 44) : box);
+      const canFly =
+        !reduce &&
+        source &&
+        target &&
+        window.matchMedia("(min-width: 1024px)").matches &&
+        target.top >= 0 &&
+        target.bottom <= window.innerHeight;
+
+      update({ phase: "open", flying: Boolean(canFly) });
+      if (canFly) cancelFlight = fly(source, target, LAND_MS, () => update({ flying: false }));
+      timers.push(setTimeout(() => update({ phase: "party", flying: false }), LAND_MS));
+      timers.push(setTimeout(() => update(null), LAND_MS + PARTY_MS));
+    };
+
+    const top = slot.getBoundingClientRect().top;
+    if (top >= 0 && top < window.innerHeight - 160) {
+      start(false);
+    } else {
+      const smooth = lenisRef.current;
+      if (smooth) smooth.scrollTo(list, { offset: -24, duration: reduce ? 0 : 0.9, easing: LENIS_EXPO_EASING, immediate: reduce });
+      else list.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && start(true), {
+        rootMargin: "0px 0px -35% 0px",
+      });
+      observer.observe(slot);
+      timers.push(setTimeout(() => start(true), 1500));
+    }
+
+    return () => {
+      timers.forEach(clearTimeout);
+      observer?.disconnect();
+      cancelFlight?.();
+    };
+  }, [landingKey, landingId]);
 
   // What this browser remembers: the visitor's profile and anything they posted in the last hour.
   useEffect(() => {
@@ -290,6 +414,8 @@ export function SongRecs() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (sending) return;
+    // Inside the press, so the browser lets the "added" sound play after the network wait.
+    primeSound(true);
     const name = profile.name.trim();
     const text = note.trim();
     if (!name) {
@@ -323,25 +449,24 @@ export function SongRecs() {
       }
 
       const rec = data.rec;
+      // Read where the cover sits before the form lets go of it.
+      flightFrom.current = readSource(formRef.current, rec.track?.artwork ?? null, Boolean(rec.track && track));
       const kept = { name: rec.name, avatar: rec.avatar, tagline: rec.tagline ?? "" };
       saveProfile(kept);
       saveMine(rec);
       setProfile(kept);
       setEditingProfile(false);
       setMine((current) => [rec, ...current]);
-      setNewId(rec.id);
+      setLanding({ id: rec.id, key: Date.now(), phase: "wait", flying: false });
+      setAdded(true);
       setTrack(null);
       setNote("");
       trackEvent("song_rec_posted", { with_song: Boolean(rec.track), with_note: Boolean(rec.note) });
       notify(
         rec.pending ? "Got it" : "It’s on the list",
         rec.pending ? "It shows for everyone once it’s approved." : rec.track ? "Thanks for the song." : "Thanks for the note.",
-        "success"
-      );
-      // On a phone the list sits below the form, so bring the new entry into view.
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      requestAnimationFrame(() =>
-        listRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" })
+        // The marimba is the sound of this moment.
+        "none"
       );
     } catch {
       setError("That didn’t go through. Check your connection and try again.");
@@ -356,7 +481,7 @@ export function SongRecs() {
 
   return (
     <div className="recs" ref={root}>
-      <form className="rec-form" onSubmit={submit} noValidate aria-labelledby={`${ids}-form-title`}>
+      <form ref={formRef} className="rec-form" onSubmit={submit} noValidate aria-labelledby={`${ids}-form-title`}>
         <h3 id={`${ids}-form-title`} className="rec-heading">
           Add yours
         </h3>
@@ -550,8 +675,29 @@ export function SongRecs() {
         </div>
 
         <div className="rec-send">
-          <button type="submit" className="btn-primary about-cta" disabled={sending}>
-            {sending ? "Adding…" : "Add it to the list"}
+          <button
+            type="submit"
+            className="btn-primary about-cta rec-submit"
+            disabled={sending}
+            data-state={sending ? "sending" : added ? "added" : undefined}
+          >
+            {sending ? (
+              <>
+                <svg className="rec-submit-disc" viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.6" />
+                  <circle cx="8" cy="8" r="2.2" />
+                  <path d="M8 3.4A4.6 4.6 0 0 1 12.6 8" />
+                </svg>
+                Adding…
+              </>
+            ) : added ? (
+              <>
+                <Check aria-hidden="true" />
+                Added
+              </>
+            ) : (
+              "Add it to the list"
+            )}
           </button>
           <p className="rec-fine">Shows publicly with your name and face. No sign-up.</p>
         </div>
@@ -602,7 +748,12 @@ export function SongRecs() {
         {shown.length > 0 && (
           <ol className="rec-list">
             {shown.map((rec) => (
-              <Entry key={rec.id} rec={rec} isNew={rec.id === newId} />
+              <Entry
+                key={rec.id}
+                rec={rec}
+                phase={landing?.id === rec.id ? landing.phase : undefined}
+                flying={landing?.id === rec.id && landing.flying}
+              />
             ))}
           </ol>
         )}

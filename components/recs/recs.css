@@ -359,7 +359,15 @@ html .rec-small-btn {
   gap: 14px;
 }
 
+.rec-face-slot {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+
 .rec-body {
+  position: relative;
   display: block;
   min-width: 0;
 }
@@ -433,6 +441,14 @@ html .rec-small-btn {
   fill: var(--paper);
 }
 
+/* A glint on the grooves, so a turning record reads as turning. */
+.rec-disc-shine {
+  fill: none;
+  stroke: oklch(1 0 0 / 0.28);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
 .rec-track:hover .rec-disc,
 .rec-track:focus-visible .rec-disc {
   transform: translateX(15px) rotate(90deg);
@@ -460,14 +476,254 @@ html .rec-small-btn {
   color: var(--text-secondary);
 }
 
-.rec[data-new] {
-  animation: rec-in 560ms var(--m-ease-out) backwards;
+/* ━━━ A new song lands ━━━
+   wait: folded shut above the list, so the entries below don't move yet.
+   open: its row opens and pushes the others down while the record flies in.
+   party: the record spins out of its sleeve, notes drift up, and a hand-written "on the list!" */
+.rec-slot {
+  display: grid;
+  grid-template-rows: 1fr;
 }
 
-@keyframes rec-in {
+.rec-slot > .rec {
+  min-height: 0;
+}
+
+.rec-slot[data-phase="wait"] > .rec,
+.rec-slot[data-phase="open"] > .rec {
+  overflow: hidden;
+}
+
+.rec-slot[data-phase="wait"] {
+  grid-template-rows: 0fr;
+  /* The list's gap would still open above an empty row. */
+  margin-bottom: -34px;
+  opacity: 0;
+}
+
+.rec-slot[data-phase="open"] {
+  transition:
+    grid-template-rows 600ms var(--m-ease-out),
+    margin-bottom 600ms var(--m-ease-out),
+    opacity 320ms var(--m-ease-out);
+}
+
+/* The real sleeve waits under the flying copy, which lands exactly on it. */
+.rec-slot[data-flying] .rec-sleeve {
+  visibility: hidden;
+}
+
+.rec-flyer {
+  position: fixed;
+  z-index: 9000;
+  display: block;
+  border-radius: 6px;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: transform;
+  box-shadow: 0 16px 30px -12px oklch(0.2 0.02 70 / 0.5);
+}
+
+/* A note with no song flies as a folded scrap of lined paper. */
+.rec-flyer[data-kind="note"] {
+  border-radius: 3px 10px 3px 3px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 10px,
+    color-mix(in oklch, currentColor 26%, transparent) 10px 11.5px
+  );
+  background-position: 0 6px;
+}
+
+.rec-slot[data-phase="party"] .rec-disc {
+  animation: rec-spin 1500ms var(--m-ease-out) both;
+}
+
+@keyframes rec-spin {
+  0% {
+    transform: none;
+  }
+
+  20% {
+    transform: translateX(15px) rotate(110deg);
+  }
+
+  76% {
+    transform: translateX(15px) rotate(560deg);
+  }
+
+  100% {
+    transform: translateX(0) rotate(720deg);
+  }
+}
+
+.rec-notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rec-notes svg {
+  --x: 0px;
+  --r: 0deg;
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 17px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--text-primary);
+  opacity: 0;
+  animation: rec-float 1500ms var(--m-ease-out) forwards;
+}
+
+.rec-notes .rec-notes-head {
+  fill: currentColor;
+  stroke: none;
+}
+
+.rec-notes svg:nth-child(1) {
+  --x: -30px;
+  --r: -16deg;
+}
+
+.rec-notes svg:nth-child(2) {
+  --x: 8px;
+  --r: 12deg;
+  color: var(--warm-signal);
+  animation-delay: 150ms;
+}
+
+.rec-notes svg:nth-child(3) {
+  --x: 38px;
+  --r: 20deg;
+  animation-delay: 300ms;
+}
+
+@keyframes rec-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.55);
+  }
+
+  22% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--x)), -70px) rotate(var(--r)) scale(1);
+  }
+}
+
+/* Written in by hand in the margin beside the entry, then gone. */
+.rec-stamp {
+  position: absolute;
+  top: -14px;
+  right: 4px;
+  z-index: 1;
+  display: grid;
+  justify-items: stretch;
+  font-family: var(--font-hand), "Segoe Print", "Bradley Hand", cursive;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--warm-signal);
+  rotate: -5deg;
+  pointer-events: none;
+  animation: rec-stamp-out 420ms var(--m-ease-in) 2700ms forwards;
+}
+
+.rec-stamp-text {
+  clip-path: inset(-20% 100% -20% 0);
+  animation: rec-write 560ms var(--m-ease-out) forwards;
+}
+
+.rec-stamp svg {
+  width: 100%;
+  height: 10px;
+  margin-top: 2px;
+  overflow: visible;
+}
+
+.rec-stamp path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: rec-underline 420ms var(--m-ease-out) 480ms forwards;
+}
+
+@keyframes rec-write {
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+
+@keyframes rec-underline {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rec-stamp-out {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* ━━━ The button while it sends, and once it has ━━━ */
+.rec-submit svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.rec-submit-disc {
+  animation: rec-turn 900ms linear infinite;
+}
+
+.rec-submit-disc circle:first-child {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.rec-submit-disc circle:nth-child(2) {
+  fill: currentColor;
+}
+
+.rec-submit-disc path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+@keyframes rec-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.rec-submit[data-state="added"] svg {
+  animation: rec-tick 420ms var(--m-ease-out) both;
+}
+
+@keyframes rec-tick {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    scale: 0.4;
+    rotate: -30deg;
   }
 }
 
@@ -560,8 +816,29 @@ html .rec-more {
     transition: none;
   }
 
-  .rec[data-new],
-  .rec-skel {
+  .rec-skel,
+  .rec-submit-disc,
+  .rec-submit[data-state="added"] svg,
+  .rec-slot[data-phase="party"] .rec-disc {
+    animation: none;
+  }
+
+  .rec-slot[data-phase] {
+    transition: none;
+  }
+
+  .rec-notes {
+    display: none;
+  }
+
+  /* The note is simply there, then fades. */
+  .rec-stamp-text {
+    clip-path: none;
+    animation: none;
+  }
+
+  .rec-stamp path {
+    stroke-dashoffset: 0;
     animation: none;
   }
 
