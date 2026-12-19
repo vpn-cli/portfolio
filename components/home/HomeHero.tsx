@@ -305,12 +305,12 @@ export function HomeHero() {
               <span className="home-portrait-back" aria-hidden="true" />
               <span className="home-portrait-frame">
                 <Image
-                  src="/images/moi-original.jpeg"
-                  alt={`Portrait of ${siteConfig.name}`}
+                  src="/images/vipin-hat.jpg"
+                  alt={`${siteConfig.name} in a straw hat, grinning and making peace signs with both hands`}
                   fill
                   priority
                   sizes="(min-width: 1024px) 32vw, 88vw"
-                  className="object-cover object-[50%_62%]"
+                  className="object-cover"
                 />
               </span>
             </TransitionLink>

@@ -30,13 +30,9 @@ for (const [slug, source] of Object.entries(POSTERS)) {
     .toFile(join(OUT, `${slug}.jpg`));
 }
 
-// The hero shows the portrait in a 4:5 frame with object-position 50% 62% (HomeHero, home.css).
-const portrait = join(ROOT, "public/images/moi-original.jpeg");
-const { width, height } = await sharp(portrait).metadata();
-const frameHeight = Math.round(width * (5 / 4));
-const top = Math.round((height - frameHeight) * 0.62);
-await sharp(portrait)
-  .extract({ left: 0, top, width, height: frameHeight })
+// The hero shows the portrait in a 4:5 frame (HomeHero, home.css), and scripts/process-photos.mjs
+// already cuts the photo to 4:5.
+await sharp(join(ROOT, "public/images/vipin-hat.jpg"))
   .resize({ width: 480 })
   .jpeg({ quality: 84, mozjpeg: true })
   .toFile(join(OUT, "portrait.jpg"));
