@@ -7,7 +7,7 @@ import { useLenisInstance } from "./SmoothScrollProvider";
 import { siteConfig } from "@/content/site";
 import { gsap } from "gsap";
 import { IntroLoader } from "./IntroLoader";
-import { markPageRevealed } from "@/lib/page-reveal";
+import { markPageRevealed, whenRevealIs } from "@/lib/page-reveal";
 import { playSound } from "@/components/feedback/sound";
 import {
   trackEvent,
@@ -18,6 +18,8 @@ import {
 
 const LENIS_CURVE = "cubic-bezier(0.16, 1, 0.3, 1)";
 export const MIN_VISIBLE: number = 0.48;
+// The longest the curtain waits for the page underneath to get ready once it has arrived.
+const MAX_HOLD_MS = 2000;
 
 const isDebugEnabled = () => {
   if (typeof window === "undefined") return false;
@@ -180,6 +182,7 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const minVisibleTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const stopHoldRef = useRef<() => void>(() => {});
 
   const curtainTweensRef = useRef<gsap.core.Animation[]>([]);
   const revealAnimationsRef = useRef<Animation[]>([]);
@@ -248,6 +251,7 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
       clearTimeout(minVisibleTimeoutRef.current);
       minVisibleTimeoutRef.current = null;
     }
+    stopHoldRef.current();
 
     cancelCurtainAnimations();
 
@@ -278,6 +282,7 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
   const completeWipeOut = () => {
     if (wipeOutStartedRef.current) return;
     wipeOutStartedRef.current = true;
+    stopHoldRef.current();
 
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -361,6 +366,18 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     });
   };
 
+  // The page has arrived but may still be getting something ready, as the home page builds its 3D
+  // stage. The curtain stays down until it has, so that it lifts in one smooth motion instead of
+  // stalling, and the limit on waiting for the page to arrive gives way to the one on this wait.
+  const liftWhenReady = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    stopHoldRef.current();
+    stopHoldRef.current = whenRevealIs("ready", completeWipeOut, MAX_HOLD_MS);
+  };
+
   const checkTriggerWipeOut = () => {
     if (wipeOutStartedRef.current) return;
     if (!routeCommittedRef.current || !wipeInDoneRef.current) return;
@@ -375,13 +392,13 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
 
     if (remaining <= 0 || currentMinVisible === 0) {
       markTransition("MIN_VISIBLE elapsed");
-      completeWipeOut();
+      liftWhenReady();
     } else {
       if (minVisibleTimeoutRef.current) clearTimeout(minVisibleTimeoutRef.current);
       minVisibleTimeoutRef.current = setTimeout(() => {
         if (!isTransitioningRef.current || wipeOutStartedRef.current) return;
         markTransition("MIN_VISIBLE elapsed");
-        completeWipeOut();
+        liftWhenReady();
       }, remaining * 1000);
     }
   };
@@ -406,6 +423,7 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (minVisibleTimeoutRef.current) clearTimeout(minVisibleTimeoutRef.current);
+      stopHoldRef.current();
       revealAnimationsRef.current.forEach((anim) => {
         try {
           anim.cancel();
