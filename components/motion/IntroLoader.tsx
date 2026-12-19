@@ -5,7 +5,13 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import type Lenis from "lenis";
 import { markPageRevealed, whenRevealIs } from "@/lib/page-reveal";
-import { playOnArrival, prepareSound } from "@/components/feedback/sound";
+import {
+  isSoundEnabled,
+  isSoundLive,
+  playOnArrival,
+  prepareSound,
+  primeSound,
+} from "@/components/feedback/sound";
 import "./loader.css";
 
 gsap.registerPlugin(useGSAP);
@@ -32,8 +38,9 @@ const FAILSAFE_MS = 9000;
 
 const SEEN_KEY = "portfolio-intro-seen";
 
-// When the browser holds the arrival sound back, it plays with the visitor's first press if that
-// comes within this long (ms); later than that it would no longer belong to the page arriving.
+// The intro asks for a press before it lifts whenever the browser would keep the arrival sound back.
+// If it lifts without one (reduced motion, or its failsafe), the sound plays with the visitor's first
+// press if that comes within this long (ms); later than that it no longer belongs to the page arriving.
 const ARRIVAL_WAIT_MS = 10000;
 
 export function IntroLoader({
@@ -50,6 +57,7 @@ export function IntroLoader({
   const capRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLParagraphElement>(null);
   const wordRef = useRef<HTMLSpanElement>(null);
+  const promptRef = useRef<HTMLParagraphElement>(null);
   const runningRef = useRef(true);
   const lenisRef = useRef<Lenis | null>(lenis);
   const onRevealRef = useRef(onReveal);
@@ -68,7 +76,8 @@ export function IntroLoader({
       const cap = capRef.current;
       const line = lineRef.current;
       const word = wordRef.current;
-      if (!root || !panel || !cap || !line || !word) return;
+      const prompt = promptRef.current;
+      if (!root || !panel || !cap || !line || !word || !prompt) return;
 
       let revealed = false;
       const reveal = () => {
@@ -131,10 +140,46 @@ export function IntroLoader({
         clearTimeout(failsafe);
         const exit = gsap.timeline({ onComplete: finish });
         exit.to(line, { yPercent: -70, autoAlpha: 0, duration: 0.42, ease: "power2.in" }, 0);
+        exit.to(prompt, { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, 0);
         exit.to(panel, { yPercent: -100, duration: 0.95, ease: "power4.inOut" }, 0);
         exit.fromTo(cap, { scaleY: 1 }, { scaleY: 0, duration: 0.95, ease: "power2.inOut" }, 0);
         exit.call(reveal, [], 0.32);
         current = exit;
+      });
+
+      // A browser keeps a page silent until the visitor presses something. While that press is still
+      // to come, the intro asks for it after the last word, and lifts on it, so the curtain and the
+      // page's sound go together. It doesn't ask when the sound could play anyway, when the visitor
+      // has turned sounds off, or in a browser driven by a test.
+      let stopAsking = () => {};
+      const mustAsk = () =>
+        isSoundEnabled() && !isSoundLive() && !navigator.userActivation?.hasBeenActive && !navigator.webdriver;
+
+      const enter = contextSafe!(() => {
+        if (!mustAsk()) return leave();
+        clearTimeout(failsafe);
+        prompt.textContent = window.matchMedia("(pointer: coarse)").matches
+          ? "Tap anywhere to enter"
+          : "Click anywhere to enter";
+        root.dataset.waiting = "";
+        current = gsap.fromTo(prompt, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: "power2.out" });
+
+        const go = () => {
+          stopAsking();
+          primeSound();
+          leave();
+        };
+        const onKey = (event: KeyboardEvent) => {
+          if (event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.key === "Enter" || event.key.length === 1) go();
+        };
+        root.addEventListener("click", go);
+        window.addEventListener("keydown", onKey);
+        stopAsking = () => {
+          root.removeEventListener("click", go);
+          window.removeEventListener("keydown", onKey);
+          delete root.dataset.waiting;
+        };
       });
 
       // Each word gets its full time even if the page stalls: a stall holds a word longer instead of
@@ -146,20 +191,21 @@ export function IntroLoader({
         const last = index === GREETINGS.length - 1;
         if (last) prepareSound();
         current = last
-          ? gsap.delayedCall(LAST_WORD_S, after("ready", LATEST_EXIT_MS, leave))
+          ? gsap.delayedCall(LAST_WORD_S, after("ready", LATEST_EXIT_MS, enter))
           : gsap.delayedCall(WORD_S, () => greet(index + 1));
       });
 
       // A reload in the same visit: just the first word, then away.
       if (seen) prepareSound();
       current = seen
-        ? gsap.delayedCall(0.32, after("ready", LATEST_EXIT_MS, leave))
+        ? gsap.delayedCall(0.32, after("ready", LATEST_EXIT_MS, enter))
         : gsap.delayedCall(0.42, after("built", LATEST_EXIT_MS - GREETINGS_MS, () => greet(1)));
 
       const stop = () => {
         current?.kill();
         cancelAnimationFrame(frame);
         stopWaiting();
+        stopAsking();
       };
       const failsafe = setTimeout(() => {
         stop();
@@ -175,6 +221,7 @@ export function IntroLoader({
       return () => {
         cancelAnimationFrame(frame);
         stopWaiting();
+        stopAsking();
         clearTimeout(failsafe);
         skipRef.current = null;
       };
@@ -193,6 +240,7 @@ export function IntroLoader({
             </span>
           </span>
         </p>
+        <p ref={promptRef} className="intro-prompt" />
         <div ref={capRef} className="intro-cap" />
       </div>
     </div>

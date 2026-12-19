@@ -723,6 +723,11 @@ export function primeSound(force = false) {
   if (isSoundEnabled() || force) liveEngine();
 }
 
+/** Whether the browser is letting the page make sound right now. */
+export function isSoundLive() {
+  return (engine?.ctx as AudioContext | undefined)?.state === "running";
+}
+
 /** Builds the engine ahead of a sound that must be on time, at a moment when nothing is moving. */
 export function prepareSound() {
   if (isSoundEnabled()) liveEngine(false);
