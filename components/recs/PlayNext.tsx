@@ -46,7 +46,7 @@ export function PlayNext() {
 
   return (
     <div className="pn" ref={root}>
-      <h4 className="pn-title">What should I play next?</h4>
+      <h4 className="pn-title">Got any recommendations?</h4>
 
       {picks.status === "loading" && (
         <div className="pn-list" aria-hidden="true">
