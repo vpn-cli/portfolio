@@ -79,6 +79,44 @@ export function HomeHero() {
     return hold.ready;
   }, []);
 
+  // The stage's code, about 250 KB, is fetched once the portrait has painted, so that it doesn't hold
+  // up the page's main picture on a slow connection. A portrait slower than a second doesn't hold up
+  // the stage, and the intro covers the page for longer than either. A hidden page paints nothing, so
+  // there it is fetched straight away.
+  const [painted, setPainted] = useState(false);
+  useEffect(() => {
+    if (document.hidden) {
+      setPainted(true);
+      return;
+    }
+    let live = true;
+    let frame = 0;
+    let timer = 0;
+    // The frame after the portrait is ready is the one that paints it.
+    const afterPaint = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => (timer = window.setTimeout(() => live && setPainted(true))));
+    };
+    const giveUp = window.setTimeout(afterPaint, 1000);
+    const portrait = portraitRef.current?.querySelector("img");
+    (portrait ? portrait.decode() : Promise.resolve())
+      .catch(() => {})
+      .then(() => {
+        if (!live) return;
+        clearTimeout(giveUp);
+        afterPaint();
+      });
+    const handleVisibility = () => document.hidden && setPainted(true);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      live = false;
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      clearTimeout(giveUp);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
+
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     setStill(query.matches);
@@ -328,15 +366,17 @@ export function HomeHero() {
             </TransitionLink>
           </div>
           <div ref={stageRef} className="home-stage" aria-hidden="true">
-            <RoleScene
-              role={ROLES[role].id}
-              still={still}
-              running={running}
-              wordEnds={wordEnds}
-              typed={typed}
-              onBuilt={() => stageHold.current.built()}
-              onReady={() => stageHold.current.ready()}
-            />
+            {painted && (
+              <RoleScene
+                role={ROLES[role].id}
+                still={still}
+                running={running}
+                wordEnds={wordEnds}
+                typed={typed}
+                onBuilt={() => stageHold.current.built()}
+                onReady={() => stageHold.current.ready()}
+              />
+            )}
           </div>
         </figure>
       </div>
