@@ -171,12 +171,13 @@ export function initPostHog(): void {
       autocapture: true,
       rageclick: true,
       enable_heatmaps: true,
-      person_profiles: "identified_only",
+      // Every visitor gets a profile in People, anonymous until they say who they are.
+      person_profiles: "always",
       respect_dnt: true,
       disable_session_recording: !ENABLE_REPLAY,
+      // Every session is recorded unless sampling is set in the PostHog project's replay settings.
       session_recording: ENABLE_REPLAY
         ? {
-          sampleRate: 0.2,
           maskAllInputs: true,
         }
         : undefined,
