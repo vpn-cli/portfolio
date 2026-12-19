@@ -36,6 +36,7 @@ export const SOUND_NAMES = [
   "complete",
   "record",
   "added", // a song lands on the list: a marimba run, timed to the record's flight
+  "landing", // the intro lifting off the first page: a slow marimba phrase over a deep bass
 ] as const;
 
 export type SoundName = (typeof SOUND_NAMES)[number];
@@ -51,13 +52,22 @@ export interface SoundOptions {
 
 export const SOUND_STORAGE_KEY = "portfolio-sound";
 
-let enabled = true;
+// Read from the visitor's choice the first time it is needed: the intro can lift before the provider
+// has read it.
+let enabled: boolean | null = null;
 
 export function setSoundEnabled(value: boolean) {
   enabled = value;
 }
 
 export function isSoundEnabled() {
+  if (enabled === null) {
+    try {
+      enabled = localStorage.getItem(SOUND_STORAGE_KEY) !== "off";
+    } catch {
+      return true;
+    }
+  }
   return enabled;
 }
 
@@ -324,6 +334,83 @@ function glow(e: Engine, out: AudioNode, at: number, freqs: number[], { length, 
   }
 }
 
+/** A path to `out` placed left or right of centre. */
+function placed(e: Engine, out: AudioNode, pan: number): AudioNode {
+  if (pan === 0 || typeof e.ctx.createStereoPanner !== "function") return out;
+  const panner = e.ctx.createStereoPanner();
+  panner.pan.value = pan;
+  panner.connect(out);
+  return panner;
+}
+
+/**
+ * A concert marimba bar under a soft yarn mallet. The fundamental is struck, then swells a little as the
+ * resonator tube under the bar takes it up. Above it are the two overtones a marimba is tuned to, two
+ * octaves up and three octaves and a third up, which fade first, and the soft thump of the felt. Low bars
+ * ring longest and sit to the left, as if heard from the player's side. `linger` lets a note ring on.
+ */
+function marimba(e: Engine, out: AudioNode, at: number, freq: number, level: number, pan?: number, linger = 1) {
+  const f = freq * drift(0.0015);
+  const ring = 2.4 * Math.sqrt(146.83 / f) * linger; // D3 rings for 2.4s, D5 for 1.2s
+  const side = placed(e, out, pan ?? Math.max(-0.3, Math.min(0.3, Math.log2(f / D4) * 0.2)));
+
+  const bar = e.ctx.createOscillator();
+  bar.frequency.value = f;
+  const strike = e.ctx.createGain();
+  strike.gain.value = 0;
+  envelope(strike.gain, at, level * 0.7, 0.004, ring * 0.6);
+  const tube = e.ctx.createGain();
+  tube.gain.value = 0;
+  envelope(tube.gain, at, level * 0.45, 0.045, ring);
+  bar.connect(strike).connect(side);
+  bar.connect(tube).connect(side);
+  bar.start(at);
+  bar.stop(at + ring * 1.25 + 0.05);
+
+  tone(e, side, at, f * 3.99, level * 0.16, ring * 0.3);
+  if (f * 10.08 < 9000) tone(e, side, at, f * 10.08, level * 0.035, ring * 0.08);
+  air(e, side, at, Math.min(f * 2.2, 2400), 0.9, 0.018, level * 0.5);
+}
+
+/**
+ * A deep, soft swell of bass. A low note settles onto its pitch, bright for a moment and then only
+ * warm, as a filter closes over its harmonics: those harmonics are what a laptop or a phone can play,
+ * so the bass is still heard there. An octave under it is for headphones and bigger speakers.
+ */
+function bloom(e: Engine, out: AudioNode, at: number, freq: number, level: number, length: number) {
+  const real = new Float32Array([0, 0, 0, 0, 0]);
+  const imag = new Float32Array([0, 1, 0.3, 0.12, 0.05]);
+  const body = e.ctx.createOscillator();
+  body.setPeriodicWave(e.ctx.createPeriodicWave(real, imag));
+  body.frequency.setValueAtTime(freq * 1.05, at);
+  body.frequency.exponentialRampToValueAtTime(freq, at + 0.22);
+  const warmth = e.ctx.createBiquadFilter();
+  warmth.type = "lowpass";
+  warmth.Q.value = 0.4;
+  warmth.frequency.setValueAtTime(1100, at);
+  warmth.frequency.exponentialRampToValueAtTime(150, at + 1.6);
+  const amp = e.ctx.createGain();
+  amp.gain.value = 0;
+  envelope(amp.gain, at, level, 0.05, length);
+  body.connect(warmth).connect(amp).connect(out);
+
+  const sub = e.ctx.createOscillator();
+  sub.frequency.value = freq / 2;
+  const subAmp = e.ctx.createGain();
+  subAmp.gain.value = 0;
+  envelope(subAmp.gain, at, level * 0.55, 0.14, length * 1.1);
+  sub.connect(subAmp).connect(out);
+
+  const end = at + length * 1.4;
+  body.start(at);
+  sub.start(at);
+  body.stop(end);
+  sub.stop(end);
+}
+
+/** A touch late or early and a touch soft or firm, the way a player's hands are. */
+const human = (at: number, level: number): [number, number] => [at + (Math.random() - 0.5) * 0.016, level * drift(0.06)];
+
 /** The two clicks of a lamp's pull cord: down, and back up. */
 function pullCord(e: Engine, out: AudioNode, at: number) {
   air(e, out, at, 2800, 3, 0.012, 0.32);
@@ -560,6 +647,28 @@ const RECIPES: Record<SoundName, Recipe> = {
       chime(e, out, at + 0.82, note(10), 0.03, 1.5);
     },
   },
+  landing: {
+    room: 0.4,
+    // Timed to the intro's curtain, which is a third of the way up when this starts and clears 0.63s
+    // later. Under it, a deep D blooms, a low bar is struck and an open D chord is rolled upwards. Once
+    // the page is clear, four slow notes fall A, F#, E and settle on D, doubled an octave down.
+    play: (e, out, at) => {
+      bloom(e, voice(e, 0, 0.05), at, note(-10), 0.27, 4.4);
+      marimba(e, out, at, note(-10), 0.07, 0);
+      const strike = (t: number, n: number, level: number, linger = 1) => {
+        const [when, firm] = human(at + t, level);
+        marimba(e, out, when, note(n), firm, undefined, linger);
+      };
+      // D3, A3, D4, F#4, rolled.
+      [-5, -2, 0, 2].forEach((n, i) => strike(0.06 + i * 0.075, n, 0.085 - i * 0.008));
+      // A5, F#5, E5, then D5 over D4, left to ring.
+      strike(0.63, 8, 0.042);
+      strike(0.9, 7, 0.058);
+      strike(1.17, 6, 0.054);
+      strike(1.6, 5, 0.07, 1.6);
+      marimba(e, out, at + 1.607, note(0), 0.045, undefined, 1.4);
+    },
+  },
   record: {
     room: 0.3,
     play: (e, out, at) => {
@@ -582,7 +691,8 @@ function perform(e: Engine, name: SoundName, at: number, { x, step = 0 }: SoundO
 let engine: Engine | null = null;
 const lastPlayed = new Map<SoundName, number>();
 
-function liveEngine(): Engine | null {
+/** The engine, built on first use. `wake` asks the browser to start audio, which only works in a gesture. */
+function liveEngine(wake = true): Engine | null {
   if (typeof window === "undefined") return null;
   if (!engine) {
     const Ctor =
@@ -596,17 +706,47 @@ function liveEngine(): Engine | null {
     }
   }
   const ctx = engine.ctx as AudioContext;
-  if (ctx.state !== "running") void ctx.resume().catch(() => {});
+  if (wake && ctx.state !== "running") void ctx.resume().catch(() => {});
   return engine;
 }
 
 /** Browsers hold audio until the visitor does something. Call this from any gesture. */
 export function primeSound(force = false) {
-  if (enabled || force) liveEngine();
+  if (isSoundEnabled() || force) liveEngine();
+}
+
+/** Builds the engine ahead of a sound that must be on time, at a moment when nothing is moving. */
+export function prepareSound() {
+  if (isSoundEnabled()) liveEngine(false);
+}
+
+/**
+ * Plays a sound as the page arrives. A browser lets a page make sound by itself only once the visitor
+ * has pressed something on the site, so on a first visit it can't be heard yet. Then it waits for the
+ * visitor's first press and plays with it, if that comes within `waitMs`.
+ */
+export function playOnArrival(name: SoundName, waitMs: number) {
+  if (!isSoundEnabled()) return;
+  const e = liveEngine(false);
+  if (!e) return;
+  const ctx = e.ctx as AudioContext;
+  const until = performance.now() + waitMs;
+  const hear = () => {
+    if (ctx.state !== "running") return false;
+    stop();
+    if (isSoundEnabled() && performance.now() <= until) perform(e, name, ctx.currentTime + 0.004, {});
+    return true;
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    ctx.removeEventListener("statechange", hear);
+  };
+  const timer = setTimeout(stop, waitMs);
+  if (!hear()) ctx.addEventListener("statechange", hear);
 }
 
 export function playSound(name: SoundName, options: SoundOptions = {}) {
-  if (!enabled && !options.force) return;
+  if (!isSoundEnabled() && !options.force) return;
   const e = liveEngine();
   if (!e) return;
   const now = e.ctx.currentTime;

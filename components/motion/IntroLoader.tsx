@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import type Lenis from "lenis";
 import { markPageRevealed, whenRevealIs } from "@/lib/page-reveal";
+import { playOnArrival, prepareSound } from "@/components/feedback/sound";
 import "./loader.css";
 
 gsap.registerPlugin(useGSAP);
@@ -30,6 +31,10 @@ const LATEST_EXIT_MS = 5000;
 const FAILSAFE_MS = 9000;
 
 const SEEN_KEY = "portfolio-intro-seen";
+
+// When the browser holds the arrival sound back, it plays with the visitor's first press if that
+// comes within this long (ms); later than that it would no longer belong to the page arriving.
+const ARRIVAL_WAIT_MS = 10000;
 
 export function IntroLoader({
   lenis,
@@ -79,6 +84,7 @@ export function IntroLoader({
         }
         onRevealRef.current();
         markPageRevealed();
+        playOnArrival("landing", ARRIVAL_WAIT_MS);
       };
 
       const finish = () => {
@@ -133,16 +139,19 @@ export function IntroLoader({
 
       // Each word gets its full time even if the page stalls: a stall holds a word longer instead of
       // skipping the ones that were due.
+      // The sound of the page arriving is made ready while the last word holds still.
       const greet = contextSafe!((index: number) => {
         word.textContent = GREETINGS[index].text;
         word.lang = GREETINGS[index].lang;
-        current =
-          index === GREETINGS.length - 1
-            ? gsap.delayedCall(LAST_WORD_S, after("ready", LATEST_EXIT_MS, leave))
-            : gsap.delayedCall(WORD_S, () => greet(index + 1));
+        const last = index === GREETINGS.length - 1;
+        if (last) prepareSound();
+        current = last
+          ? gsap.delayedCall(LAST_WORD_S, after("ready", LATEST_EXIT_MS, leave))
+          : gsap.delayedCall(WORD_S, () => greet(index + 1));
       });
 
       // A reload in the same visit: just the first word, then away.
+      if (seen) prepareSound();
       current = seen
         ? gsap.delayedCall(0.32, after("ready", LATEST_EXIT_MS, leave))
         : gsap.delayedCall(0.42, after("built", LATEST_EXIT_MS - GREETINGS_MS, () => greet(1)));
