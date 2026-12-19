@@ -40,6 +40,7 @@ next-env.d.ts
 /public/comparisons/
 /shots/
 /art-source/
+/photo-source/
 lighthouse-*.json
 .taste-skill/
 verification-screenshots/
