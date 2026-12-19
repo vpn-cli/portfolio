@@ -353,6 +353,89 @@ html .rec-small-btn {
   margin-top: 26px;
 }
 
+/* The list scrolls in its own frame so it can hold any number of picks. Its top and bottom
+   edges fade out only while there is more of the list beyond them. */
+@property --rec-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --rec-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.rec-pane-frame {
+  margin-top: 4px;
+  border-radius: 22px;
+}
+
+.rec-pane-frame:has(> .rec-pane:focus-visible) {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.rec-pane {
+  --rec-fade-top: 0px;
+  --rec-fade-end: 0px;
+  max-height: min(72svh, 660px);
+  overflow-y: auto;
+  /* Room above the first entry for its stamp and the notes that float off its record */
+  padding: 22px 12px 28px 0;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--text-primary) 24%, transparent) transparent;
+  scrollbar-gutter: stable;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--rec-fade-top),
+    #000 calc(100% - var(--rec-fade-end)),
+    transparent
+  );
+  transition:
+    --rec-fade-top 260ms var(--m-ease-out),
+    --rec-fade-end 260ms var(--m-ease-out);
+}
+
+.rec-pane[data-top="false"] {
+  --rec-fade-top: 44px;
+}
+
+.rec-pane[data-end="false"] {
+  --rec-fade-end: 88px;
+}
+
+.rec-pane .rec-list {
+  margin-top: 0;
+}
+
+/* Beside the form, the list ends where the form ends: its frame adds nothing to the row's
+   height (contain: size) and grows into whatever the form leaves. */
+@media (min-width: 1024px) {
+  .rec-wall {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .rec-pane-frame {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 460px;
+    contain: size;
+  }
+
+  .rec-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
 .rec {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);

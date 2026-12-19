@@ -257,6 +257,60 @@ function Entry({ rec, phase, flying }: { rec: Rec; phase?: Phase; flying?: boole
   );
 }
 
+// The list scrolls inside its own frame, so it can hold any number of picks without pushing the
+// rest of the page down. The edges fade only where there is more to see. Lenis leaves wheel
+// scrolling inside it alone (data-lenis-prevent); once it reaches an end, the page carries on.
+function ListPane({
+  paneRef,
+  labelledBy,
+  count,
+  children,
+}: {
+  paneRef: React.RefObject<HTMLDivElement | null>;
+  labelledBy: string;
+  count: number;
+  children: React.ReactNode;
+}) {
+  const [atTop, setAtTop] = useState(true);
+  const [atEnd, setAtEnd] = useState(true);
+
+  const measure = useCallback(() => {
+    const pane = paneRef.current;
+    if (!pane) return;
+    setAtTop(pane.scrollTop <= 2);
+    setAtEnd(pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 2);
+  }, [paneRef]);
+
+  useEffect(() => {
+    const pane = paneRef.current;
+    if (!pane) return;
+    measure();
+    // Entries open, load and change height after mount; the fades follow.
+    const resize = new ResizeObserver(measure);
+    resize.observe(pane);
+    if (pane.firstElementChild) resize.observe(pane.firstElementChild);
+    return () => resize.disconnect();
+  }, [paneRef, measure, count]);
+
+  return (
+    <div className="rec-pane-frame">
+      <div
+        ref={paneRef}
+        className="rec-pane"
+        role="region"
+        aria-labelledby={labelledBy}
+        tabIndex={0}
+        data-lenis-prevent
+        data-top={atTop}
+        data-end={atEnd}
+        onScroll={measure}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function SongRecs() {
   const root = useRef<HTMLDivElement>(null);
   const { feed, load, more, loadingMore } = useFeed(root);
@@ -284,6 +338,7 @@ export function SongRecs() {
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // The page scrolls through Lenis, which takes over a plain scrollIntoView.
   const { lenis } = useLenisInstance();
@@ -341,10 +396,18 @@ export function SongRecs() {
       timers.push(setTimeout(() => update(null), LAND_MS + PARTY_MS));
     };
 
-    const top = slot.getBoundingClientRect().top;
-    if (top >= 0 && top < window.innerHeight - 160) {
-      start(false);
-    } else {
+    // The new entry goes in at the top of the list's own scroll, so a visitor who had scrolled
+    // down it is brought back up first. Anything that had to scroll means no flight.
+    const pane = paneRef.current;
+    const paneMoved = Boolean(pane && pane.scrollTop > 4);
+    if (pane && paneMoved) pane.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+
+    const settle = () => {
+      const top = slot.getBoundingClientRect().top;
+      if (top >= 0 && top < window.innerHeight - 160) {
+        start(paneMoved);
+        return;
+      }
       const smooth = lenisRef.current;
       if (smooth) smooth.scrollTo(list, { offset: -24, duration: reduce ? 0 : 0.9, easing: LENIS_EXPO_EASING, immediate: reduce });
       else list.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
@@ -353,7 +416,9 @@ export function SongRecs() {
       });
       observer.observe(slot);
       timers.push(setTimeout(() => start(true), 1500));
-    }
+    };
+    if (paneMoved && !reduce) timers.push(setTimeout(settle, 450));
+    else settle();
 
     return () => {
       timers.forEach(clearTimeout);
@@ -707,7 +772,9 @@ export function SongRecs() {
       </form>
 
       <div className="rec-wall" ref={listRef}>
-        <h3 className="rec-heading">The list so far</h3>
+        <h3 id={`${ids}-list-title`} className="rec-heading">
+          The list so far
+        </h3>
 
         {(feed.status === "idle" || feed.status === "loading") && shown.length === 0 && (
           <div className="rec-list" aria-busy="true">
@@ -746,22 +813,24 @@ export function SongRecs() {
         )}
 
         {shown.length > 0 && (
-          <ol className="rec-list">
-            {shown.map((rec) => (
-              <Entry
-                key={rec.id}
-                rec={rec}
-                phase={landing?.id === rec.id ? landing.phase : undefined}
-                flying={landing?.id === rec.id && landing.flying}
-              />
-            ))}
-          </ol>
-        )}
+          <ListPane paneRef={paneRef} labelledBy={`${ids}-list-title`} count={shown.length}>
+            <ol className="rec-list">
+              {shown.map((rec) => (
+                <Entry
+                  key={rec.id}
+                  rec={rec}
+                  phase={landing?.id === rec.id ? landing.phase : undefined}
+                  flying={landing?.id === rec.id && landing.flying}
+                />
+              ))}
+            </ol>
 
-        {feed.next !== null && (
-          <button type="button" className="btn-secondary rec-more" onClick={() => void more()} disabled={loadingMore}>
-            {loadingMore ? "Loading…" : "Show more"}
-          </button>
+            {feed.next !== null && (
+              <button type="button" className="btn-secondary rec-more" onClick={() => void more()} disabled={loadingMore}>
+                {loadingMore ? "Loading…" : "Show more"}
+              </button>
+            )}
+          </ListPane>
         )}
       </div>
     </div>
