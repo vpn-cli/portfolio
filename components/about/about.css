@@ -8,6 +8,187 @@
   margin-top: var(--about-gap);
 }
 
+/* ━━━ Experience: each job on its own colour field, its figures set large ━━━
+   The fields stay the same in both themes, like the contact panel's marigold. */
+.xp-list {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(40px, 5vw, 56px);
+}
+
+.xp-card {
+  --xp-num: clamp(3.25rem, 6vw, 5.75rem);
+  display: grid;
+  gap: clamp(32px, 4vw, 52px);
+  padding: clamp(26px, 4.4vw, 60px);
+  border-radius: 28px;
+  color: var(--xp-ink);
+  background-color: var(--paper);
+}
+
+@media (min-width: 640px) {
+  .xp-card {
+    border-radius: 36px;
+  }
+}
+
+.xp-card[data-tone="ink"] {
+  --paper: oklch(0.235 0.022 70);
+  --xp-ink: oklch(0.955 0.014 84);
+  --xp-ink-2: oklch(0.79 0.022 80);
+  --xp-mark: oklch(0.83 0.145 82);
+  color-scheme: dark;
+}
+
+.xp-card[data-tone="coral"] {
+  --paper: oklch(0.72 0.158 36);
+  --xp-ink: oklch(0.2 0.03 40);
+  --xp-ink-2: oklch(0.3 0.05 38);
+  --xp-mark: oklch(0.2 0.03 40);
+  color-scheme: light;
+}
+
+html.dark .xp-card[data-tone="coral"].paper-grain::before {
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+}
+
+.xp-head {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .xp-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 40px;
+  }
+
+  .xp-type {
+    grid-column: 1 / -1;
+  }
+}
+
+/* What the company makes, written in by hand over the name. */
+.xp-type {
+  display: inline-grid;
+  justify-self: start;
+  max-width: none;
+  margin: 0 0 4px;
+  font-family: var(--font-hand), "Segoe Print", "Bradley Hand", cursive;
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--xp-mark);
+  rotate: -2deg;
+  transform-origin: left bottom;
+}
+
+.xp-type svg {
+  width: 100%;
+  height: 10px;
+  margin-top: 3px;
+  overflow: visible;
+}
+
+.xp-type path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.xp-company {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7vw, 6.25rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.xp-role {
+  max-width: none;
+  margin-top: 14px;
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.xp-period {
+  max-width: none;
+  font-size: 17px;
+  color: var(--xp-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A bullet with no figure of its own leads, as a statement. */
+.xp-lead {
+  max-width: 34ch;
+  font-size: clamp(1.3125rem, 2.3vw, 2rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.xp-figures {
+  display: grid;
+  gap: 36px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .xp-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .xp-figures[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.xp-figure {
+  display: grid;
+  grid-template-rows: var(--xp-num) auto;
+  gap: 14px;
+  align-content: start;
+}
+
+.xp-num {
+  align-self: end;
+  font-family: var(--font-display);
+  font-size: var(--xp-num);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  color: var(--xp-mark);
+  white-space: nowrap;
+}
+
+/* "WCAG 2.1" is a standard, not a count: smaller, on the same line as the others. */
+.xp-num-long {
+  font-size: calc(var(--xp-num) * 0.6);
+  letter-spacing: -0.035em;
+}
+
+.xp-text {
+  max-width: 36ch;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.xp-stack {
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--xp-ink-2);
+}
+
 /* ━━━ The desk: a statement in the middle, with the portrait and drawings lying around it ━━━ */
 .desk {
   position: relative;

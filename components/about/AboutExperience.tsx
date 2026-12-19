@@ -1,8 +1,18 @@
 import { experiences } from "@/content/experience";
+import { hand } from "@/components/surfaces/hand";
+import { CountUp } from "./CountUp";
+
+// Each job on its own colour, the way the home page gives each project one: the most recent on ink,
+// the one before on coral. The figures a bullet already states are set large, with the bullet under them.
+const TONES = ["ink", "coral"] as const;
 
 export function AboutExperience() {
   return (
-    <section aria-labelledby="experience-heading" data-story="about-experience" className="about-section">
+    <section
+      aria-labelledby="experience-heading"
+      data-story="about-experience"
+      className={`about-section ${hand.variable}`}
+    >
       <h2
         id="experience-heading"
         data-sr="rise"
@@ -11,52 +21,58 @@ export function AboutExperience() {
         <span>Experience</span>
       </h2>
 
-      <div className="mt-12 space-y-6 sm:mt-14">
-        {experiences.map((exp) => (
-          <article
-            key={exp.company}
-            data-sr
-            className="grid gap-x-12 gap-y-8 rounded-[28px] bg-[var(--surface-tile)] p-6 sm:rounded-[36px] sm:p-10 lg:grid-cols-12 lg:p-12"
-          >
-            <div className="lg:col-span-5">
-              <h3 className="text-[clamp(1.625rem,2.6vw,2.375rem)] font-normal leading-[1.05] tracking-[-0.035em] text-[var(--text-primary)]">
-                {exp.company}
-              </h3>
-              <p className="mt-3 text-[18px] font-medium text-[var(--text-primary)]">{exp.role}</p>
-              <ul aria-label="Dates and team" className="mt-5 flex flex-wrap gap-2">
-                <li className="pill pill-canvas">
+      <div className="xp-list">
+        {experiences.map((exp, i) => {
+          const figures = exp.highlights.filter((h) => h.figure);
+          const lines = exp.highlights.filter((h) => !h.figure);
+          return (
+            <article
+              key={exp.company}
+              data-sr
+              className="xp-card paper-grain"
+              data-tone={TONES[i % TONES.length]}
+            >
+              <header className="xp-head">
+                <p className="xp-type">
+                  <span>{exp.type}</span>
+                  <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M2 7C16 1 28 11 44 6S74 1 90 6s30 5 46 0 32-5 62 1" />
+                  </svg>
+                </p>
+                <div className="xp-title">
+                  <h3 className="xp-company">{exp.company}</h3>
+                  <p className="xp-role">{exp.role}</p>
+                </div>
+                <p className="xp-period">
                   <time>{exp.period}</time>
-                </li>
-                <li className="pill pill-canvas">{exp.type}</li>
-              </ul>
-            </div>
+                </p>
+              </header>
 
-            <div className="lg:col-span-7">
-              <ul className="space-y-3.5">
-                {exp.highlights.map((h) => (
-                  <li
-                    key={h}
-                    className="flex items-start gap-3.5 text-[18px] leading-[1.55] text-[var(--text-primary)]"
-                  >
-                    <span
-                      className="mt-[0.6em] h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--warm-signal)]"
-                      aria-hidden="true"
+              {lines.map((h) => (
+                <p key={h.text} className="xp-lead">
+                  {h.text}
+                </p>
+              ))}
+
+              <ul className="xp-figures" data-count={figures.length}>
+                {figures.map((h) => (
+                  <li key={h.text} className="xp-figure">
+                    <CountUp
+                      value={h.figure!}
+                      className={`xp-num${h.figure!.length > 4 ? " xp-num-long" : ""}`}
                     />
-                    <span>{h}</span>
+                    <p className="xp-text">{h.text}</p>
                   </li>
                 ))}
               </ul>
 
-              <ul aria-label={`Stack at ${exp.company}`} className="mt-8 flex flex-wrap gap-2">
-                {exp.stack.map((tool) => (
-                  <li key={tool} className="pill pill-canvas">
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </article>
-        ))}
+              <p className="xp-stack">
+                <span className="sr-only">Stack: </span>
+                {exp.stack.join(" · ")}
+              </p>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
