@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import { Clay, clayExtrude, easeInOut, isFinished, progress, useAge } from "./kit";
+import { Clay, easeInOut, isFinished, progress, useAge } from "./kit";
+import { CANVAS_SIZE } from "./shapes";
+import { useShapes } from "./useShapes";
 
 const ART = "/art/clove-valorant-square.webp";
 const PIXELS = 640;
-const CANVAS_SIZE = 2.5;
 
 const PINK = "#ff4f8b";
 const ORANGE = "#ff7a1a";
@@ -99,20 +99,6 @@ function usePainting() {
   return { texture: painting.texture, paint };
 }
 
-function buildPalette() {
-  const shape = new THREE.Shape();
-  shape.moveTo(-1.28, 0.02);
-  shape.bezierCurveTo(-1.28, 0.78, -0.62, 1.14, 0.12, 1.14);
-  shape.bezierCurveTo(0.86, 1.14, 1.36, 0.72, 1.36, 0.12);
-  shape.bezierCurveTo(1.36, -0.26, 1.06, -0.34, 0.9, -0.46);
-  shape.bezierCurveTo(0.68, -0.64, 0.8, -1.06, 0.18, -1.06);
-  shape.bezierCurveTo(-0.66, -1.06, -1.28, -0.66, -1.28, 0.02);
-  const hole = new THREE.Path();
-  hole.absellipse(0.93, 0.08, 0.2, 0.16, 0, Math.PI * 2, true, 0.3);
-  shape.holes.push(hole);
-  return clayExtrude(shape, 0.14, 0.085);
-}
-
 const PAINT: { color: string; position: [number, number]; size: number }[] = [
   { color: PINK, position: [-0.92, 0.02], size: 0.25 },
   { color: ORANGE, position: [-0.68, 0.56], size: 0.27 },
@@ -120,9 +106,6 @@ const PAINT: { color: string; position: [number, number]; size: number }[] = [
   { color: TEAL, position: [0.48, 0.78], size: 0.26 },
   { color: VIOLET, position: [0.94, 0.5], size: 0.2 },
 ];
-
-const turned = (points: [number, number][]) =>
-  new THREE.LatheGeometry(new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(48), 40);
 
 // Drops of paint that jump off the canvas when the picture is done: x, y, size, colour, delay.
 const DROPS: [number, number, number, string, number][] = [
@@ -141,41 +124,8 @@ export function Easel({ active }: { active: boolean }) {
   const palette = useRef<THREE.Group>(null);
   const drops = useRef<(THREE.Mesh | null)[]>([]);
 
-  const geometry = useMemo(
-    () => ({
-      palette: buildPalette(),
-      smile: new THREE.TubeGeometry(
-        new THREE.CatmullRomCurve3(
-          [
-            [-0.34, -0.2],
-            [-0.2, -0.38],
-            [0, -0.45],
-            [0.2, -0.38],
-            [0.34, -0.2],
-          ].map(([x, y]) => new THREE.Vector3(x, y, 0.17))
-        ),
-        48,
-        0.05,
-        14
-      ),
-      bristles: turned([
-        [0, 0],
-        [0.05, 0.05],
-        [0.15, 0.22],
-        [0.14, 0.38],
-        [0.1, 0.48],
-      ]),
-      handle: turned([
-        [0.085, 0.68],
-        [0.135, 0.9],
-        [0.115, 1.25],
-        [0.072, 1.75],
-        [0.056, 2.1],
-        [0, 2.2],
-      ]),
-    }),
-    []
-  );
+  // Built by a worker (see useShapes.ts).
+  const shapes = useShapes().easel;
 
   useFrame(() => {
     if (!active) return;
@@ -224,22 +174,22 @@ export function Easel({ active }: { active: boolean }) {
   return (
     <group rotation={[0, 0.2, 0]} position={[-0.05, -0.1, 0]} scale={0.96}>
       <group ref={canvas} position={[0, 0.5, 0]}>
-        <RoundedBox args={[CANVAS_SIZE + 0.1, CANVAS_SIZE + 0.1, 0.2]} radius={0.06} smoothness={6} castShadow receiveShadow>
+        <mesh geometry={shapes.frame} castShadow receiveShadow>
           <Clay color="#fffaf0" roughness={0.7} clearcoat={0} />
-        </RoundedBox>
+        </mesh>
         <mesh position={[0, 0, 0.103]} receiveShadow>
           <planeGeometry args={[CANVAS_SIZE, CANVAS_SIZE]} />
           <meshBasicMaterial map={texture} toneMapped={false} />
         </mesh>
         <group ref={brush} rotation={[0.55, 0, -0.55]}>
-          <mesh geometry={geometry.bristles} castShadow>
+          <mesh geometry={shapes.bristles} castShadow>
             <Clay color={PINK} roughness={0.3} clearcoat={0.9} />
           </mesh>
           <mesh position={[0, 0.57, 0]} castShadow>
             <cylinderGeometry args={[0.094, 0.105, 0.26, 40]} />
             <meshPhysicalMaterial color="#fff1d6" metalness={0.7} roughness={0.25} />
           </mesh>
-          <mesh geometry={geometry.handle} castShadow>
+          <mesh geometry={shapes.handle} castShadow>
             <Clay color={YELLOW} roughness={0.2} clearcoat={1} />
           </mesh>
         </group>
@@ -259,9 +209,9 @@ export function Easel({ active }: { active: boolean }) {
       ))}
 
       {/* The easel */}
-      <RoundedBox args={[3, 0.16, 0.4]} radius={0.07} smoothness={6} position={[0, -0.9, 0.1]} castShadow>
+      <mesh geometry={shapes.ledge} position={[0, -0.9, 0.1]} castShadow>
         <Clay color={WOOD} clearcoat={0.5} />
-      </RoundedBox>
+      </mesh>
       {[-1, 1].map((side) => (
         <mesh key={side} position={[side * 1.0, -0.4, -0.2]} rotation={[0, 0, side * 0.14]} castShadow>
           <capsuleGeometry args={[0.085, 3.9, 12, 24]} />
@@ -271,7 +221,7 @@ export function Easel({ active }: { active: boolean }) {
 
       {/* A cheerful palette with fresh paint */}
       <group ref={palette} position={[-1.3, -1.3, 0.9]} rotation={[-0.2, 0.1, 0.14]} scale={0.6}>
-        <mesh geometry={geometry.palette} castShadow receiveShadow>
+        <mesh geometry={shapes.palette} castShadow receiveShadow>
           <Clay color="#fff3dc" roughness={0.35} clearcoat={0.7} />
         </mesh>
         {PAINT.map((blob) => (
@@ -286,7 +236,7 @@ export function Easel({ active }: { active: boolean }) {
             <Clay color="#23211f" roughness={0.1} clearcoat={1} />
           </mesh>
         ))}
-        <mesh geometry={geometry.smile}>
+        <mesh geometry={shapes.smile}>
           <Clay color="#23211f" roughness={0.2} clearcoat={0.8} />
         </mesh>
       </group>

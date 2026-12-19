@@ -3,14 +3,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import {
-  Clay,
-  clayExtrude,
-  easeInOut,
-  isFinished,
-  progress,
-  useAge,
-} from "./kit";
+import { Clay, easeInOut, isFinished, progress, useAge } from "./kit";
+import { useShapes } from "./useShapes";
 
 const PINK = "#ff86b3";
 const TANGERINE = "#ff6a2b";
@@ -18,62 +12,8 @@ const FOREST = "#0f8f63";
 const SUNSHINE = "#ffc81f";
 const ULTRAMARINE = "#2b49ff";
 
-const SIZE = 0.98;
-const BEVEL = 0.07;
 // Distance from the middle of the composition to the middle of each piece.
 const STEP = 0.55;
-
-function roundedRect(width: number, height: number, radius: number) {
-  const x = width / 2 - radius;
-  const y = height / 2 - radius;
-  const shape = new THREE.Shape();
-  shape.absarc(x, y, radius, 0, Math.PI / 2, false);
-  shape.absarc(-x, y, radius, Math.PI / 2, Math.PI, false);
-  shape.absarc(-x, -y, radius, Math.PI, Math.PI * 1.5, false);
-  shape.absarc(x, -y, radius, Math.PI * 1.5, Math.PI * 2, false);
-  shape.closePath();
-  return shape;
-}
-
-function buildShapes() {
-  const inner = SIZE - BEVEL * 2;
-  const half = inner / 2;
-
-  const circle = new THREE.Shape(
-    Array.from({ length: 96 }, (_, i) => {
-      const angle = (i / 96) * Math.PI * 2;
-      return new THREE.Vector2(Math.cos(angle) * half, Math.sin(angle) * half);
-    })
-  );
-
-  const quarter = new THREE.Shape();
-  quarter.moveTo(-half, -half);
-  quarter.lineTo(half, -half);
-  quarter.absarc(-half, -half, inner, 0, Math.PI / 2, false);
-  quarter.closePath();
-
-  const arch = new THREE.Shape();
-  arch.moveTo(-half, -half);
-  arch.lineTo(half, -half);
-  arch.absarc(0, 0, half, 0, Math.PI, false);
-  arch.closePath();
-
-  const arrow = new THREE.Shape();
-  arrow.moveTo(0, 0);
-  arrow.lineTo(0.02, -1.02);
-  arrow.lineTo(0.28, -0.74);
-  arrow.lineTo(0.66, -0.74);
-  arrow.closePath();
-
-  return {
-    square: clayExtrude(roundedRect(inner, inner, 0.14), 0.26, BEVEL),
-    circle: clayExtrude(circle, 0.26, BEVEL),
-    quarter: clayExtrude(quarter, 0.26, BEVEL),
-    arch: clayExtrude(arch, 0.26, BEVEL),
-    arrow: clayExtrude(arrow, 0.1, 0.065),
-    tag: clayExtrude(roundedRect(1.04, 0.3, 0.15), 0.06, 0.05),
-  };
-}
 
 function buildLabel() {
   const canvas = document.createElement("canvas");
@@ -94,7 +34,8 @@ function buildLabel() {
 
 export function DesignKit({ active }: { active: boolean }) {
   const age = useAge(active);
-  const shapes = useMemo(buildShapes, []);
+  // Built by a worker (see useShapes.ts).
+  const shapes = useShapes().designKit;
   const label = useMemo(buildLabel, []);
   useEffect(() => () => label.dispose(), [label]);
 

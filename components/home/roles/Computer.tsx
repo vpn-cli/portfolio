@@ -2,10 +2,10 @@
 
 import { useContext, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Clay, COBALT, CORAL, CREAM, INK, MARIGOLD, progress, TypedContext, useAge } from "./kit";
 import type { Typed } from "./roles";
+import { useShapes } from "./useShapes";
 
 const WIDTH = 640;
 const HEIGHT = 460;
@@ -100,6 +100,7 @@ const KEYS = (() => {
 
 function Keyboard() {
   const typed = useContext(TypedContext);
+  const shapes = useShapes().computer;
   const keys = useRef<(THREE.Mesh | null)[]>([]);
   // The keys come in two widths and four colours, so they share two shapes and four finishes rather
   // than each having its own, which leaves three.js far less to set up for each frame.
@@ -138,9 +139,9 @@ function Keyboard() {
 
   return (
     <group position={[0, -1.14, 1.05]} rotation={[0.16, 0, 0]}>
-      <RoundedBox args={[2.36, 0.17, 1.02]} radius={0.08} smoothness={6} castShadow receiveShadow>
+      <mesh geometry={shapes.keyboard} castShadow receiveShadow>
         <Clay color={CREAM} />
-      </RoundedBox>
+      </mesh>
       {KEYS.map((key, index) => (
         <mesh
           key={index}
@@ -160,6 +161,7 @@ function Keyboard() {
 export function Computer({ active }: { active: boolean }) {
   const age = useAge(active);
   const typed = useContext(TypedContext);
+  const shapes = useShapes().computer;
   const body = useRef<THREE.Group>(null);
 
   const screen = useMemo(() => {
@@ -189,31 +191,31 @@ export function Computer({ active }: { active: boolean }) {
   return (
     <group rotation={[0.1, 0.36, 0]} scale={0.96}>
       <group ref={body}>
-        <RoundedBox args={[2.24, 1.86, 1.3]} radius={0.26} smoothness={10} castShadow>
+        <mesh geometry={shapes.shell} castShadow>
           <Clay color={CREAM} />
-        </RoundedBox>
-        <RoundedBox args={[1.66, 1.46, 0.9]} radius={0.22} smoothness={8} position={[0, 0.02, -0.5]} castShadow>
+        </mesh>
+        <mesh geometry={shapes.back} position={[0, 0.02, -0.5]} castShadow>
           <Clay color="#ecd9b8" />
-        </RoundedBox>
-        <RoundedBox args={[1.84, 1.34, 0.14]} radius={0.065} smoothness={8} position={[0, 0.13, 0.62]}>
+        </mesh>
+        <mesh geometry={shapes.bezel} position={[0, 0.13, 0.62]}>
           <Clay color={INK} roughness={0.35} clearcoat={0.6} />
-        </RoundedBox>
+        </mesh>
         <mesh position={[0, 0.13, 0.696]}>
           <planeGeometry args={[1.64, 1.16]} />
           <meshBasicMaterial map={screen.texture} toneMapped={false} />
         </mesh>
-        <RoundedBox args={[0.5, 0.05, 0.05]} radius={0.02} smoothness={4} position={[0.52, -0.73, 0.645]}>
+        <mesh geometry={shapes.slot} position={[0.52, -0.73, 0.645]}>
           <Clay color={INK} />
-        </RoundedBox>
+        </mesh>
         {[CORAL, MARIGOLD, COBALT].map((color, index) => (
           <mesh key={color} position={[-0.8 + index * 0.17, -0.73, 0.645]} scale={[1, 1, 0.5]}>
             <sphereGeometry args={[0.055, 20, 20]} />
             <Clay color={color} clearcoat={1} roughness={0.2} />
           </mesh>
         ))}
-        <RoundedBox args={[1.3, 0.22, 0.98]} radius={0.09} smoothness={6} position={[0, -1, -0.05]} castShadow>
+        <mesh geometry={shapes.stand} position={[0, -1, -0.05]} castShadow>
           <Clay color="#ecd9b8" />
-        </RoundedBox>
+        </mesh>
       </group>
       <Keyboard />
     </group>

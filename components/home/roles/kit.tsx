@@ -81,20 +81,6 @@ export function Pop({ active, children }: { active: boolean; children: React.Rea
   );
 }
 
-// A flat shape with soft, rounded edges, like cut clay.
-export function clayExtrude(shape: THREE.Shape, depth: number, bevel: number) {
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: true,
-    bevelSize: bevel,
-    bevelThickness: bevel,
-    bevelSegments: 8,
-    curveSegments: 56,
-  });
-  geometry.translate(0, 0, -depth / 2);
-  return geometry;
-}
-
 export function Clay({
   color,
   roughness = 0.5,

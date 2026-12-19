@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { Warmup } from "@/components/three/Warmup";
 import type { RoleId, Typed } from "./roles";
 import { Pop, StillContext, TypedContext } from "./kit";
+import { ShapesProvider, useBuildShapes } from "./useShapes";
 import { MiniVipin } from "./MiniVipin";
 import { Computer } from "./Computer";
 import { Easel } from "./Easel";
@@ -125,6 +126,7 @@ export default function RoleScene({
 }) {
   const [visible, setVisible] = useState(true);
   const [warm, setWarm] = useState(false);
+  const shapes = useBuildShapes();
 
   useEffect(() => {
     const handleVisibility = () => setVisible(!document.hidden);
@@ -161,27 +163,34 @@ export default function RoleScene({
         <orthographicCamera attach="shadow-camera" args={[-3.4, 3.4, 3.4, -3.4, 0.1, 20]} />
       </directionalLight>
 
-      <StillContext.Provider value={still}>
-        <TypedContext.Provider value={typed}>
-          <Lean still={still}>
-            {PROPS.map(({ id, Prop, position, scale, reach }) => (
-              <Place key={id} position={position} scale={scale} reach={reach} wordEnd={wordEnds[id]}>
-                <Pop active={id === role}>
-                  <Prop active={id === role} />
-                </Pop>
-              </Place>
-            ))}
-          </Lean>
-        </TypedContext.Provider>
-      </StillContext.Provider>
+      <ShapesProvider value={shapes}>
+        <StillContext.Provider value={still}>
+          <TypedContext.Provider value={typed}>
+            <Lean still={still}>
+              {/* The props are shown once a worker has built their shapes (see useShapes.ts). */}
+              {shapes &&
+                PROPS.map(({ id, Prop, position, scale, reach }) => (
+                  <Place key={id} position={position} scale={scale} reach={reach} wordEnd={wordEnds[id]}>
+                    <Pop active={id === role}>
+                      <Prop active={id === role} />
+                    </Pop>
+                  </Place>
+                ))}
+            </Lean>
+          </TypedContext.Provider>
+        </StillContext.Provider>
+      </ShapesProvider>
 
-      <Warmup
-        onBuilt={onBuilt}
-        onWarm={() => {
-          setWarm(true);
-          onReady?.();
-        }}
-      />
+      {/* Waits for the props, so that they are readied with the rest of the stage. */}
+      {shapes && (
+        <Warmup
+          onBuilt={onBuilt}
+          onWarm={() => {
+            setWarm(true);
+            onReady?.();
+          }}
+        />
+      )}
     </Canvas>
   );
 }
