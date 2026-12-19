@@ -1,6 +1,6 @@
 import posthog from "posthog-js";
 
-export const ENABLE_REPLAY = false;
+export const ENABLE_REPLAY = true;
 
 export type OutboundDestination =
   | "github"
