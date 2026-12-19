@@ -9,16 +9,17 @@ This document describes the analytics implementation, event taxonomy, data priva
    - All events fired prior to PostHog initialization are queued in-memory and flushed automatically upon initialization.
    - All event captures are fire-and-forget; never awaited inside UI click handlers.
    - Internal navigation clicks (`nav_click`) are deferred via `queueMicrotask` until after route transition wipe animations begin.
-   - First Load JS impact is minimal. Session replay is on (`ENABLE_REPLAY = true`) for 20% of sessions (`sampleRate: 0.2`), with every input masked (`maskAllInputs: true`); the recorder loads after PostHog, through `/ingest/static`. Recordings also need "Record user sessions" switched on in the PostHog project settings. Mochi is a WebGL canvas, so replays show the page around it but not the canvas.
+   - First Load JS impact is minimal. Session replay is on (`ENABLE_REPLAY = true`) for every session, with every input masked (`maskAllInputs: true`); the recorder loads after PostHog, through `/ingest/static`. The code sets no sample rate, so sampling is controlled from the PostHog project's Session replay settings (none by default). The free tier covers 5,000 recordings a month. Recordings also need "Record user sessions" switched on in the PostHog project settings. Mochi is a WebGL canvas, so replays show the page around it but not the canvas.
 
 2. **Data Privacy & Bot Hygiene**:
    - `respect_dnt: true` honors visitor Do Not Track preferences.
-   - `person_profiles: "identified_only"` ensures anonymous visitor activity is not linked to persistent identities.
+   - `person_profiles: "always"`: every visitor gets a profile in PostHog's People list (all their visits, first referrer, location, device), tied to an anonymous id kept in their browser. Nobody is named unless they identify themselves.
    - Obvious bot visits (`navigator.webdriver === true`) set `is_bot_suspect: true` and are skipped from tracking.
+   - **Owner visits**: opening any page with `?me=1` marks that browser as Vipin's (`localStorage` key `portfolio:me`). From then on neither PostHog nor Vercel Web Analytics records it (`lib/owner-visit.ts`, `components/providers/VercelAnalytics.tsx`). `?me=0` undoes it. The switch is removed from the address bar once read.
    - Zero IP addresses, cookies, or personal identifiers are stored in the database.
    - Localhost and non-production tracking are suppressed unless `NEXT_PUBLIC_POSTHOG_DEBUG=true`.
    - **Footer Privacy Disclosure**: The homepage footer explicitly discloses *"This site uses privacy-friendly analytics."*
-   - **PostHog IP Handling & Anonymization**: PostHog by default uses client IP for geographic enrichment (`$geoip_country_name`, etc.) and attaches `$ip`. To discard raw IP data entirely upon ingestion, enable the **"Discard client IP data"** toggle in the PostHog Cloud dashboard under *Project Settings > Privacy*. Our application database ([Neon PostgreSQL](file:///d:/Projects/portfolio/lib/db)) stores zero IP addresses or personal identifiers.
+   - **PostHog IP Handling & Anonymization**: PostHog by default uses client IP for geographic enrichment (`$geoip_country_name`, etc.) and attaches `$ip`. That toggle, **"Discard client IP data"** under *Project Settings > Privacy*, is currently off, so PostHog stores `$ip` on each event. Switching it on drops the IP after GeoIP enrichment. Our application database ([Neon PostgreSQL](file:///d:/Projects/portfolio/lib/db)) stores zero IP addresses or personal identifiers.
 
 3. **Ingest Reverse Proxy**:
    - Routed via Next.js `/ingest` rewrite to avoid ad-blockers and protect client analytics data flow.
