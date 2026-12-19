@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { useTheme } from "@/components/motion/ThemeProvider";
 import { trackEvent, deferUntilIdle } from "@/lib/analytics";
 import { MASCOT } from "@/content/story";
+import MascotPoster from "./MascotPoster";
+import { Warmup } from "./Warmup";
 
 interface HeartParticle {
   id: number;
@@ -928,6 +930,8 @@ export default function MascotScene({ talking, wave, blush, onReact, loadStartTi
 
   const [inView, setInView] = useState(true);
   const [isDocVisible, setIsDocVisible] = useState(true);
+  // The drawing stays up until the scene is ready to draw without holding up the page.
+  const [warm, setWarm] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   // States
@@ -1646,7 +1650,7 @@ export default function MascotScene({ talking, wave, blush, onReact, loadStartTi
         <Canvas
           camera={{ position: [0, 0.05, 3.8], fov: 40 }}
           dpr={[1, 1.5]}
-          frameloop={isDocVisible && inView ? "demand" : "never"}
+          frameloop={warm && isDocVisible && inView ? "demand" : "never"}
           gl={{
             antialias: true,
             powerPreference: "high-performance",
@@ -1695,8 +1699,15 @@ export default function MascotScene({ talking, wave, blush, onReact, loadStartTi
             sleepZs={sleepZs}
             patSpinTrigger={patSpinTrigger}
           />
+
+          <Warmup onWarm={() => setWarm(true)} />
         </Canvas>
       </div>
+      {!warm && (
+        <div className="pointer-events-none absolute inset-0">
+          <MascotPoster />
+        </div>
+      )}
     </div>
   );
 }
