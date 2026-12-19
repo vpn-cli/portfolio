@@ -8,6 +8,7 @@ import { siteConfig } from "@/content/site";
 import { gsap } from "gsap";
 import { IntroLoader } from "./IntroLoader";
 import { markPageRevealed } from "@/lib/page-reveal";
+import { playSound } from "@/components/feedback/sound";
 import {
   trackEvent,
   OutboundDestination,
@@ -63,6 +64,16 @@ export function getRouteLabel(path: string): string {
   }
 
   return "Loading";
+}
+
+// Each page has its own chord when the curtain lifts off it.
+function pageNote(path: string): number {
+  const clean = normalizePath(path);
+  if (clean === "" || clean === "/") return 0;
+  if (clean.startsWith("/work/")) return 1;
+  if (clean === "/projects" || clean === "/work") return 2;
+  if (clean === "/about") return 3;
+  return 4;
 }
 
 // A link to one section of a page: the curtain names the section, not the page it is on.
@@ -286,8 +297,11 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
       return;
     }
 
+    const arriving = targetPathRef.current;
+
     requestAnimationFrame(() => {
       markTransition("wipe-out start");
+      if (arriving) playSound("page-in", { step: pageNote(arriving) });
 
       const activeLenis = lenisRef.current;
       const targetHash = targetHashRef.current;
@@ -410,13 +424,15 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
       return;
     }
 
+    const targetPath = normalizePath(href);
+    const currentPath = normalizePath(pathname);
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // No curtain to hear, only the arrival.
+      if (targetPath !== currentPath) playSound("page-in", { step: pageNote(targetPath) });
       router.push(href);
       return;
     }
-
-    const targetPath = normalizePath(href);
-    const currentPath = normalizePath(pathname);
 
     if (targetPath === currentPath) {
       router.push(href);
@@ -463,6 +479,8 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     if (label) {
       label.textContent = getCurtainLabel(href);
     }
+
+    playSound("page-out");
 
     timeoutRef.current = setTimeout(() => {
       if (isTransitioningRef.current && !wipeOutStartedRef.current) {

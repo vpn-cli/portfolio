@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { playSound } from "@/components/feedback/sound";
 
 type Theme = "dark" | "light";
 
@@ -82,6 +83,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     trackEvent("theme_toggle", { to: next });
+    // Dusk going dark, dawn going light.
+    playSound(next === "dark" ? "theme-dark" : "theme-light");
     setTheme(next);
   };
 

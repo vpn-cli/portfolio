@@ -1,11 +1,53 @@
-// Small UI sounds, synthesised with the Web Audio API so there are no files to load.
+// Interface sounds, synthesised with the Web Audio API so there are no files to load.
 // Off until the visitor turns them on; the choice is kept in localStorage.
+//
+// Every tuned sound comes from D major pentatonic, so any two of them, together or one after the
+// other, agree. Notes are a soft wooden bar (a mallet) or a music-box tine, movement is filtered
+// air, and everything plays in one small room, so the site sounds like a single instrument.
 
-export type SoundName = "tap" | "toggle-on" | "toggle-off" | "pop";
+export const SOUND_NAMES = [
+  "tap", // any press: a soft wooden tick
+  "select", // one option of several: a note that climbs with the option's place
+  "deselect",
+  "expand",
+  "collapse",
+  "open", // a picture lifting off the page
+  "close",
+  "next",
+  "prev",
+  "play",
+  "pause",
+  "page-out", // the curtain rising over the page
+  "page-in", // the curtain lifting off the next one; each page has its own chord
+  "theme-dark",
+  "theme-light",
+  "sound-on",
+  "sound-off",
+  "success",
+  "copy",
+  "notice",
+  "error",
+  "grab",
+  "drop",
+  "key",
+  "key-miss",
+  "key-space",
+  "key-back",
+  "complete",
+  "record",
+] as const;
+
+export type SoundName = (typeof SOUND_NAMES)[number];
+
+export interface SoundOptions {
+  /** Where it happened across the screen, from 0 at the left edge to 1 at the right. */
+  x?: number;
+  /** Its place in a row of options or pages, which picks the note. */
+  step?: number;
+}
 
 export const SOUND_STORAGE_KEY = "portfolio-sound";
 
-let audioContext: AudioContext | null = null;
 let enabled = false;
 
 export function setSoundEnabled(value: boolean) {
@@ -16,88 +58,553 @@ export function isSoundEnabled() {
   return enabled;
 }
 
-function getContext(): AudioContext | null {
+export function isSoundName(value: string): value is SoundName {
+  return (SOUND_NAMES as readonly string[]).includes(value);
+}
+
+/* Tuning */
+
+const D4 = 293.66;
+const PENTATONIC = [0, 2, 4, 7, 9];
+
+/** The nth note of D major pentatonic counted from D4: 5 is D5, -5 is D3. */
+function note(n: number) {
+  const octave = Math.floor(n / 5);
+  const degree = ((n % 5) + 5) % 5;
+  return D4 * Math.pow(2, octave + PENTATONIC[degree] / 12);
+}
+
+/** A little drift, so a sound heard twenty times in a row is never quite the same twice. */
+const drift = (amount: number) => 1 + (Math.random() * 2 - 1) * amount;
+
+/* Engine */
+
+interface Engine {
+  ctx: BaseAudioContext;
+  dry: AudioNode;
+  room: AudioNode;
+  noise: AudioBuffer;
+}
+
+function whiteNoise(ctx: BaseAudioContext) {
+  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
+/** A small, warm room: stereo noise that fades out and darkens as it fades. */
+function roomImpulse(ctx: BaseAudioContext, seconds: number) {
+  const rate = ctx.sampleRate;
+  const length = Math.floor(rate * seconds);
+  const impulse = ctx.createBuffer(2, length, rate);
+  const preDelay = Math.floor(rate * 0.012);
+  for (let channel = 0; channel < 2; channel++) {
+    const data = impulse.getChannelData(channel);
+    let low = 0;
+    for (let i = preDelay; i < length; i++) {
+      const t = i / length;
+      const smoothing = 0.2 + 0.7 * t;
+      low = low * smoothing + (Math.random() * 2 - 1) * (1 - smoothing);
+      data[i] = low * Math.pow(1 - t, 2.6);
+    }
+  }
+  return impulse;
+}
+
+function buildEngine(ctx: BaseAudioContext): Engine {
+  // A limiter, so a burst of quick presses never gets loud. Its automatic make-up gain is
+  // taken back by the master level.
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -6;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.1;
+  const master = ctx.createGain();
+  master.gain.value = 0.68;
+  limiter.connect(master).connect(ctx.destination);
+
+  const dry = ctx.createGain();
+  dry.connect(limiter);
+
+  const reverb = ctx.createConvolver();
+  reverb.buffer = roomImpulse(ctx, 1.8);
+  const darken = ctx.createBiquadFilter();
+  darken.type = "lowpass";
+  darken.frequency.value = 5200;
+  const room = ctx.createGain();
+  room.connect(reverb).connect(darken).connect(limiter);
+
+  return { ctx, dry, room, noise: whiteNoise(ctx) };
+}
+
+/** One sound's way out: placed left or right, with some of it sent to the room. */
+function voice(e: Engine, pan: number, room: number): AudioNode {
+  const input = e.ctx.createGain();
+  let tail: AudioNode = input;
+  if (pan !== 0 && typeof e.ctx.createStereoPanner === "function") {
+    const panner = e.ctx.createStereoPanner();
+    panner.pan.value = pan;
+    input.connect(panner);
+    tail = panner;
+  }
+  tail.connect(e.dry);
+  if (room > 0) {
+    const send = e.ctx.createGain();
+    send.gain.value = room;
+    tail.connect(send).connect(e.room);
+  }
+  return input;
+}
+
+/* Instruments */
+
+function envelope(param: AudioParam, at: number, peak: number, attack: number, decay: number) {
+  param.setValueAtTime(0, at);
+  param.linearRampToValueAtTime(peak, at + attack);
+  param.setTargetAtTime(0, at + attack, decay / 5);
+}
+
+/** A rise to a peak and a fall back to silence, as a gain curve. */
+function swell(peak: number, level: number) {
+  const curve = new Float32Array(48);
+  for (let i = 0; i < curve.length; i++) {
+    const t = i / (curve.length - 1);
+    const shape =
+      t < peak
+        ? Math.sin(((t / peak) * Math.PI) / 2)
+        : Math.cos((((t - peak) / (1 - peak)) * Math.PI) / 2);
+    curve[i] = level * shape * shape;
+  }
+  return curve;
+}
+
+function tone(
+  e: Engine,
+  out: AudioNode,
+  at: number,
+  freq: number,
+  level: number,
+  decay: number,
+  glideTo?: number
+) {
+  const osc = e.ctx.createOscillator();
+  osc.frequency.setValueAtTime(freq, at);
+  if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, at + decay);
+  const amp = e.ctx.createGain();
+  amp.gain.value = 0;
+  envelope(amp.gain, at, level, 0.003, decay);
+  osc.connect(amp).connect(out);
+  osc.start(at);
+  osc.stop(at + decay * 1.25 + 0.01);
+}
+
+/** A short breath of filtered noise: a tick, a click, a key. */
+function air(
+  e: Engine,
+  out: AudioNode,
+  at: number,
+  freq: number,
+  q: number,
+  length: number,
+  level: number
+) {
+  const source = e.ctx.createBufferSource();
+  source.buffer = e.noise;
+  const filter = e.ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  const amp = e.ctx.createGain();
+  amp.gain.value = 0;
+  envelope(amp.gain, at, level, 0.001, length);
+  source.connect(filter).connect(amp).connect(out);
+  source.start(at, Math.random() * 0.8, length * 1.3);
+}
+
+interface Sweep {
+  from: number;
+  to: number;
+  length: number;
+  level: number;
+  q?: number;
+  peak?: number;
+  pan?: [number, number];
+}
+
+/** Air moving past: noise through a band-pass that sweeps while it swells and falls away. */
+function swish(e: Engine, out: AudioNode, at: number, { from, to, length, level, q = 0.8, peak = 0.5, pan }: Sweep) {
+  const source = e.ctx.createBufferSource();
+  source.buffer = e.noise;
+  source.loop = true;
+  const filter = e.ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.Q.value = q;
+  filter.frequency.setValueAtTime(from, at);
+  filter.frequency.exponentialRampToValueAtTime(to, at + length);
+  const amp = e.ctx.createGain();
+  amp.gain.value = 0;
+  amp.gain.setValueCurveAtTime(swell(peak, level), at, length);
+  source.connect(filter).connect(amp);
+  let tail: AudioNode = amp;
+  if (pan && typeof e.ctx.createStereoPanner === "function") {
+    const panner = e.ctx.createStereoPanner();
+    panner.pan.setValueAtTime(pan[0], at);
+    panner.pan.linearRampToValueAtTime(pan[1], at + length);
+    amp.connect(panner);
+    tail = panner;
+  }
+  tail.connect(out);
+  source.start(at, Math.random() * 0.5);
+  source.stop(at + length + 0.02);
+}
+
+/** A struck wooden bar: a round note, a faint ring two octaves up and the felt of the mallet. */
+function mallet(e: Engine, out: AudioNode, at: number, freq: number, level: number, decay = 0.4) {
+  const f = freq * drift(0.002);
+  tone(e, out, at, f, level, decay);
+  tone(e, out, at, f * 3.99, level * 0.14, decay * 0.2);
+  air(e, out, at, Math.min(f * 5, 7000), 1.4, 0.012, level * 0.6);
+}
+
+/** A music-box tine: bright at the strike, pure as it rings. */
+function chime(e: Engine, out: AudioNode, at: number, freq: number, level: number, decay = 1.2, ratio = 4, brightness = 1.4) {
+  const carrier = e.ctx.createOscillator();
+  carrier.frequency.value = freq;
+  const modulator = e.ctx.createOscillator();
+  modulator.frequency.value = freq * ratio;
+  const depth = e.ctx.createGain();
+  depth.gain.setValueAtTime(freq * brightness, at);
+  depth.gain.setTargetAtTime(0, at, decay / 8);
+  modulator.connect(depth).connect(carrier.frequency);
+  const amp = e.ctx.createGain();
+  amp.gain.value = 0;
+  envelope(amp.gain, at, level, 0.002, decay);
+  carrier.connect(amp).connect(out);
+  const end = at + decay * 1.25 + 0.01;
+  carrier.start(at);
+  modulator.start(at);
+  carrier.stop(end);
+  modulator.stop(end);
+}
+
+interface Light {
+  length: number;
+  level: number;
+  from: number;
+  to: number;
+  peak?: number;
+}
+
+/** A held chord under a filter that opens or closes, like the light changing in a room. */
+function glow(e: Engine, out: AudioNode, at: number, freqs: number[], { length, level, from, to, peak = 0.4 }: Light) {
+  const filter = e.ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.Q.value = 0.5;
+  filter.frequency.setValueAtTime(from, at);
+  filter.frequency.exponentialRampToValueAtTime(to, at + length);
+  const amp = e.ctx.createGain();
+  amp.gain.value = 0;
+  amp.gain.setValueCurveAtTime(swell(peak, level), at, length);
+  filter.connect(amp).connect(out);
+  for (const freq of freqs) {
+    for (const cents of [-7, 7]) {
+      const osc = e.ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      osc.detune.value = cents;
+      osc.connect(filter);
+      osc.start(at);
+      osc.stop(at + length + 0.02);
+    }
+  }
+}
+
+/** The two clicks of a lamp's pull cord: down, and back up. */
+function pullCord(e: Engine, out: AudioNode, at: number) {
+  air(e, out, at, 2800, 3, 0.012, 0.32);
+  air(e, out, at + 0.055, 1800, 3, 0.016, 0.26);
+}
+
+/* Sounds */
+
+interface Recipe {
+  /** How much of it goes to the room. */
+  room: number;
+  play: (e: Engine, out: AudioNode, at: number, step: number) => void;
+}
+
+const RECIPES: Record<SoundName, Recipe> = {
+  tap: {
+    room: 0.05,
+    play: (e, out, at) => {
+      air(e, out, at, 2300 * drift(0.1), 2.6, 0.016, 0.34 * drift(0.12));
+      tone(e, out, at, 1250 * drift(0.05), 0.028, 0.022, 760);
+    },
+  },
+  select: {
+    room: 0.14,
+    play: (e, out, at, step) => {
+      air(e, out, at, 2600, 2.6, 0.012, 0.2);
+      mallet(e, out, at + 0.004, note(5 + (step % 7)), 0.12, 0.42);
+    },
+  },
+  deselect: {
+    room: 0.1,
+    play: (e, out, at) => {
+      air(e, out, at, 2200, 2.6, 0.012, 0.18);
+      mallet(e, out, at + 0.004, note(2), 0.09, 0.24);
+    },
+  },
+  expand: {
+    room: 0.12,
+    play: (e, out, at) => {
+      swish(e, out, at, { from: 700, to: 2800, length: 0.16, level: 0.07, q: 0.9, peak: 0.6 });
+      mallet(e, out, at + 0.05, note(8), 0.07, 0.32);
+    },
+  },
+  collapse: {
+    room: 0.1,
+    play: (e, out, at) => {
+      swish(e, out, at, { from: 2600, to: 650, length: 0.14, level: 0.06, q: 0.9, peak: 0.35 });
+      mallet(e, out, at + 0.035, note(5), 0.06, 0.26);
+    },
+  },
+  open: {
+    room: 0.24,
+    play: (e, out, at) => {
+      swish(e, out, at, { from: 420, to: 2600, length: 0.34, level: 0.08, q: 0.7, peak: 0.6 });
+      mallet(e, out, at + 0.06, note(0), 0.1, 0.7);
+      chime(e, out, at + 0.12, note(10), 0.035, 1.3);
+    },
+  },
+  close: {
+    room: 0.16,
+    play: (e, out, at) => {
+      swish(e, out, at, { from: 2400, to: 420, length: 0.28, level: 0.07, q: 0.7, peak: 0.3 });
+      mallet(e, out, at + 0.1, note(3), 0.07, 0.35);
+      mallet(e, out, at + 0.17, note(0), 0.08, 0.5);
+    },
+  },
+  next: {
+    room: 0.1,
+    play: (e, out, at) => {
+      swish(e, out, at, { from: 900, to: 2600, length: 0.16, level: 0.06, pan: [-0.4, 0.45] });
+      mallet(e, out, at + 0.05, note(7), 0.07, 0.28);
+    },
+  },
+  prev: {
+    room: 0.1,
+    play: (e, out, at) => {
+      swish(e, out, at, { from: 2600, to: 900, length: 0.16, level: 0.06, pan: [0.4, -0.45] });
+      mallet(e, out, at + 0.05, note(6), 0.07, 0.28);
+    },
+  },
+  play: {
+    room: 0.14,
+    play: (e, out, at) => {
+      mallet(e, out, at, note(3), 0.09, 0.3);
+      mallet(e, out, at + 0.07, note(5), 0.1, 0.45);
+    },
+  },
+  pause: {
+    room: 0.1,
+    play: (e, out, at) => {
+      mallet(e, out, at, note(5), 0.08, 0.22);
+      mallet(e, out, at + 0.06, note(3), 0.07, 0.32);
+    },
+  },
+  "page-out": {
+    room: 0.2,
+    play: (e, out, at) => {
+      swish(e, out, at, { from: 220, to: 1400, length: 0.62, level: 0.11, q: 0.55, peak: 0.7 });
+      glow(e, out, at, [note(-5), note(-2)], { length: 0.7, level: 0.022, from: 260, to: 900, peak: 0.75 });
+    },
+  },
+  "page-in": {
+    room: 0.32,
+    play: (e, out, at, step) => {
+      swish(e, out, at, { from: 1500, to: 300, length: 0.72, level: 0.06, q: 0.55, peak: 0.22 });
+      const root = 5 + (step % 5);
+      chime(e, out, at + 0.14, note(root), 0.04, 1.4);
+      chime(e, out, at + 0.21, note(root + 2), 0.032, 1.5);
+    },
+  },
+  "theme-dark": {
+    room: 0.26,
+    play: (e, out, at) => {
+      pullCord(e, out, at);
+      mallet(e, out, at + 0.04, note(8), 0.09, 0.5);
+      mallet(e, out, at + 0.12, note(7), 0.08, 0.55);
+      mallet(e, out, at + 0.2, note(5), 0.09, 0.9);
+      glow(e, out, at + 0.04, [note(-5), note(-2)], { length: 1.1, level: 0.02, from: 1400, to: 200, peak: 0.15 });
+    },
+  },
+  "theme-light": {
+    room: 0.26,
+    play: (e, out, at) => {
+      pullCord(e, out, at);
+      mallet(e, out, at + 0.04, note(5), 0.08, 0.45);
+      mallet(e, out, at + 0.11, note(7), 0.08, 0.45);
+      mallet(e, out, at + 0.18, note(8), 0.09, 0.55);
+      chime(e, out, at + 0.26, note(10), 0.035, 1.4);
+      glow(e, out, at + 0.04, [note(0), note(3)], { length: 1, level: 0.016, from: 240, to: 2600, peak: 0.45 });
+    },
+  },
+  "sound-on": {
+    room: 0.26,
+    play: (e, out, at) => {
+      chime(e, out, at, note(5), 0.045, 0.9);
+      chime(e, out, at + 0.08, note(8), 0.045, 0.9);
+      chime(e, out, at + 0.16, note(10), 0.055, 1.4);
+    },
+  },
+  "sound-off": {
+    room: 0.14,
+    play: (e, out, at) => {
+      mallet(e, out, at, note(8), 0.08, 0.24);
+      mallet(e, out, at + 0.08, note(5), 0.07, 0.4);
+    },
+  },
+  success: {
+    room: 0.24,
+    play: (e, out, at) => {
+      chime(e, out, at, note(8), 0.045, 1);
+      chime(e, out, at + 0.09, note(10), 0.055, 1.4);
+    },
+  },
+  copy: {
+    room: 0.22,
+    play: (e, out, at) => {
+      air(e, out, at, 3400, 3, 0.01, 0.22);
+      chime(e, out, at + 0.01, note(12), 0.03, 0.7, 3.5, 1);
+      chime(e, out, at + 0.07, note(13), 0.024, 0.8, 3.5, 1);
+    },
+  },
+  notice: {
+    room: 0.14,
+    play: (e, out, at) => {
+      mallet(e, out, at, note(8), 0.07, 0.32);
+    },
+  },
+  error: {
+    room: 0.1,
+    play: (e, out, at) => {
+      // F4 and E♭4 sit outside the scale on purpose: the one sound that should not resolve.
+      mallet(e, out, at, 349.23, 0.09, 0.2);
+      mallet(e, out, at + 0.11, 311.13, 0.09, 0.4);
+    },
+  },
+  grab: {
+    room: 0.05,
+    play: (e, out, at) => {
+      air(e, out, at, 2000, 2.5, 0.01, 0.16);
+      swish(e, out, at, { from: 1200, to: 3400, length: 0.09, level: 0.05, q: 1.1, peak: 0.4 });
+    },
+  },
+  drop: {
+    room: 0.08,
+    play: (e, out, at) => {
+      tone(e, out, at, 170, 0.1, 0.08, 105);
+      air(e, out, at + 0.005, 900, 0.9, 0.05, 0.14);
+    },
+  },
+  key: {
+    room: 0.03,
+    play: (e, out, at) => {
+      air(e, out, at, 1500 * drift(0.15), 1.3, 0.02, 0.26 * drift(0.15));
+      tone(e, out, at, 330 * drift(0.06), 0.045, 0.03, 190);
+    },
+  },
+  "key-miss": {
+    room: 0.03,
+    play: (e, out, at) => {
+      air(e, out, at, 700 * drift(0.1), 1, 0.028, 0.26);
+      tone(e, out, at, 150, 0.08, 0.05, 95);
+    },
+  },
+  "key-space": {
+    room: 0.04,
+    play: (e, out, at) => {
+      air(e, out, at, 1000 * drift(0.1), 1.1, 0.03, 0.3);
+      tone(e, out, at, 230, 0.06, 0.045, 130);
+    },
+  },
+  "key-back": {
+    room: 0.02,
+    play: (e, out, at) => {
+      air(e, out, at, 2800 * drift(0.1), 2, 0.012, 0.18);
+    },
+  },
+  complete: {
+    room: 0.26,
+    play: (e, out, at) => {
+      [5, 7, 8].forEach((n, i) => mallet(e, out, at + i * 0.07, note(n), 0.08, 0.5));
+      chime(e, out, at + 0.21, note(10), 0.045, 1.3);
+    },
+  },
+  record: {
+    room: 0.3,
+    play: (e, out, at) => {
+      [5, 7, 8, 10].forEach((n, i) => mallet(e, out, at + i * 0.06, note(n), 0.08, 0.5));
+      chime(e, out, at + 0.24, note(10), 0.045, 1.4);
+      chime(e, out, at + 0.32, note(13), 0.03, 1.2);
+      chime(e, out, at + 0.4, note(12), 0.026, 1.4);
+    },
+  },
+};
+
+function perform(e: Engine, name: SoundName, at: number, { x, step = 0 }: SoundOptions) {
+  const recipe = RECIPES[name];
+  const pan = x === undefined ? 0 : (Math.min(1, Math.max(0, x)) * 2 - 1) * 0.5;
+  recipe.play(e, voice(e, pan, recipe.room), at, Math.max(0, Math.round(step)));
+}
+
+/* Playing */
+
+let engine: Engine | null = null;
+const lastPlayed = new Map<SoundName, number>();
+
+function liveEngine(): Engine | null {
   if (typeof window === "undefined") return null;
-  if (!audioContext) {
+  if (!engine) {
     const Ctor =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
-    audioContext = new Ctor();
+    try {
+      engine = buildEngine(new Ctor({ latencyHint: "interactive" }));
+    } catch {
+      return null;
+    }
   }
-  if (audioContext.state === "suspended") {
-    void audioContext.resume();
-  }
-  return audioContext;
+  const ctx = engine.ctx as AudioContext;
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
+  return engine;
 }
 
-function tone(
-  ctx: AudioContext,
-  out: AudioNode,
-  at: number,
-  from: number,
-  to: number,
-  length: number,
-  volume: number
-) {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(from, at);
-  osc.frequency.exponentialRampToValueAtTime(to, at + length);
-  gain.gain.setValueAtTime(0.0001, at);
-  gain.gain.exponentialRampToValueAtTime(volume, at + 0.005);
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-  osc.connect(gain).connect(out);
-  osc.start(at);
-  osc.stop(at + length + 0.02);
+/** Browsers hold audio until the visitor does something. Call this from any gesture. */
+export function primeSound() {
+  if (enabled) liveEngine();
 }
 
-function tick(ctx: AudioContext, out: AudioNode, at: number, centre: number, volume: number) {
-  const length = Math.floor(ctx.sampleRate * 0.014);
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i++) {
-    const decay = 1 - i / length;
-    data[i] = (Math.random() * 2 - 1) * decay * decay * decay;
-  }
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  const filter = ctx.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = centre;
-  filter.Q.value = 1.4;
-  const gain = ctx.createGain();
-  gain.gain.value = volume;
-  source.connect(filter).connect(gain).connect(out);
-  source.start(at);
-}
-
-export function playSound(name: SoundName) {
+export function playSound(name: SoundName, options: SoundOptions = {}) {
   if (!enabled) return;
-  const ctx = getContext();
-  if (!ctx) return;
+  const e = liveEngine();
+  if (!e) return;
+  const now = e.ctx.currentTime;
+  // The same sound twice within a blink is one press heard twice: keep the first.
+  const gap = name.startsWith("key") ? 0.012 : 0.04;
+  if (now - (lastPlayed.get(name) ?? -1) < gap) return;
+  lastPlayed.set(name, now);
+  perform(e, name, now + 0.004, options);
+}
 
-  const now = ctx.currentTime + 0.002;
-  const out = ctx.createGain();
-  out.gain.value = 0.8;
-  out.connect(ctx.destination);
-
-  switch (name) {
-    case "tap":
-      tick(ctx, out, now, 3400, 0.32);
-      tone(ctx, out, now, 860, 560, 0.035, 0.022);
-      break;
-    case "toggle-on":
-      tone(ctx, out, now, 660, 700, 0.07, 0.035);
-      tone(ctx, out, now + 0.065, 990, 1040, 0.09, 0.035);
-      break;
-    case "toggle-off":
-      tone(ctx, out, now, 990, 940, 0.07, 0.03);
-      tone(ctx, out, now + 0.065, 660, 620, 0.09, 0.03);
-      break;
-    case "pop":
-      tone(ctx, out, now, 480, 820, 0.08, 0.04);
-      break;
-  }
+/** Renders one sound offline, to check its level and length without a speaker. */
+export function renderSound(name: SoundName, options: SoundOptions = {}, seconds = 2.5) {
+  const rate = 44100;
+  const ctx = new OfflineAudioContext(2, Math.ceil(rate * seconds), rate);
+  perform(buildEngine(ctx), name, 0.01, options);
+  return ctx.startRendering();
 }

@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RotateCcw, Share } from "lucide-react";
 import { notify } from "@/components/feedback/notify";
+import { playSound } from "@/components/feedback/sound";
 import { trackEvent } from "@/lib/analytics";
 import {
   DURATIONS,
@@ -176,6 +177,7 @@ export function TypingTest({ titleId, startWith }: { titleId: string; startWith?
     setHeld(mainRef.current?.offsetHeight ?? 0);
     setResult({ wpm, accuracy, duration: length, best: Math.max(before, wpm), newBest: before > 0 && wpm > before, run });
     setPhase("done");
+    playSound(before > 0 && wpm > before ? "record" : "complete");
     trackEvent("typing_test_done", { seconds: length, wpm, accuracy, beat: wpm > VIPIN_BEST_WPM });
     window.dispatchEvent(new CustomEvent<TypingResultDetail>(TYPING_RESULT_EVENT, { detail: { wpm } }));
   }, []);
@@ -228,15 +230,22 @@ export function TypingTest({ titleId, startWith }: { titleId: string; startWith?
     if (state.start === 0 && value !== "") start();
 
     // Count what was added: each new letter is right or wrong against the word, and so is the space.
+    // A wrong letter sounds duller than a right one.
     if (entry.length > before.length && entry.startsWith(before)) {
+      let missed = false;
       for (let index = before.length; index < entry.length; index++) {
         state.keys++;
         if (entry[index] === target[index]) state.right++;
+        else missed = true;
       }
+      if (space === -1) playSound(missed ? "key-miss" : "key");
+    } else if (entry.length < before.length && space === -1) {
+      playSound("key-back");
     }
 
     if (space !== -1) {
       if (entry === "") return;
+      playSound("key-space");
       state.keys++;
       if (entry === target) state.right++;
       state.typed = [...state.typed, entry];
@@ -421,8 +430,8 @@ function Results({
   const share = async () => {
     const text = shareText(result.duration, result.wpm);
     trackEvent("typing_result_shared", { seconds: result.duration, wpm: result.wpm, beat: result.wpm > VIPIN_BEST_WPM });
-    if (await copyText(text)) notify("Copied", "Your result and its link, ready to paste.");
-    else notify("Couldn’t copy it, so here it is", text);
+    if (await copyText(text)) notify("Copied", "Your result and its link, ready to paste.", "copy");
+    else notify("Couldn’t copy it, so here it is", text, "error");
   };
 
   return (

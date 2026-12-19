@@ -84,6 +84,7 @@ export function AboutGallery() {
               }}
               type="button"
               data-cursor-label="View"
+              data-sound="custom"
               aria-label={`View ${art.title} larger`}
               onClick={() => open(index)}
               className="gallery-piece-btn select-none"

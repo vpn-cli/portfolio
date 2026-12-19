@@ -20,7 +20,7 @@ export function ResumeDownloadButton({ className = "" }: { className?: string })
           location: "about_resume",
           label: "Download Résumé",
         });
-        notify("Résumé downloading");
+        notify("Résumé downloading", undefined, "success");
       }}
       className={`btn-primary ${className}`}
     >

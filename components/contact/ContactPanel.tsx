@@ -45,10 +45,10 @@ export function ContactPanel({ location }: { location: "home_contact" | "about_c
     try {
       await navigator.clipboard.writeText(siteConfig.email);
       setCopied(true);
-      notify("Email copied", siteConfig.email);
+      notify("Email copied", siteConfig.email, "copy");
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      notify("Couldn’t copy the email", "Select the address and copy it instead.");
+      notify("Couldn’t copy the email", "Select the address and copy it instead.", "error");
     }
   };
 

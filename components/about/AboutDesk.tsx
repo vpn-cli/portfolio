@@ -153,10 +153,13 @@ export function AboutDesk() {
               gsap.to(this.target, { scale: 1.05, duration: 0.25, ease: "power3.out" });
               // Draggable raises the inner card; its print has to come up with it.
               prints.forEach((other) => gsap.set(other, { zIndex: other === print ? 2 : 1 }));
-              playSound("tap");
+              playSound("grab");
             },
             onRelease() {
               gsap.to(this.target, { scale: 1, duration: 0.5, ease: "back.out(2.4)" });
+            },
+            onDragEnd() {
+              playSound("drop");
             },
           })
         );
@@ -228,6 +231,7 @@ export function AboutDesk() {
               }}
               type="button"
               className="desk-print-hit"
+              data-sound="custom"
               data-cursor-label="Drag or click"
               aria-label={`View ${print.title} larger`}
               onPointerDown={(event) => {

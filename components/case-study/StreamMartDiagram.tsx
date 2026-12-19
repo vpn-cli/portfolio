@@ -406,6 +406,7 @@ export function StreamMartDiagram() {
           <button
             type="button"
             onClick={handlePrev}
+            data-sound="prev"
             className="w-11 h-11 rounded-full bg-[var(--surface-tile-elevated)] hover:bg-[var(--surface-tile-hover)] active:scale-95 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
             aria-label="Previous step"
           >
@@ -414,6 +415,7 @@ export function StreamMartDiagram() {
           <button
             type="button"
             onClick={handleTogglePlay}
+            data-sound={isPlaying ? "pause" : "play"}
             className="w-11 h-11 rounded-full bg-[var(--surface-tile-elevated)] hover:bg-[var(--surface-tile-hover)] active:scale-95 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
             aria-label={isPlaying ? "Pause simulation" : "Play simulation"}
           >
@@ -426,6 +428,7 @@ export function StreamMartDiagram() {
           <button
             type="button"
             onClick={handleNext}
+            data-sound="next"
             className="w-11 h-11 rounded-full bg-[var(--surface-tile-elevated)] hover:bg-[var(--surface-tile-hover)] active:scale-95 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
             aria-label="Next step"
           >

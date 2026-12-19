@@ -8,6 +8,7 @@ import type { Artwork } from "@/content/artworks";
 import { useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import { trackEvent } from "@/lib/analytics";
 import { MOTION, registerGSAPPlugins } from "@/lib/motion";
+import { playSound } from "@/components/feedback/sound";
 import { hand } from "@/components/surfaces/hand";
 
 export interface ViewerPiece {
@@ -331,6 +332,7 @@ function ViewerDialog({ set, onIndex, onClosed, viewed }: ViewerDialogProps) {
     const print = prints.current.get(state.set.pieces[state.set.index].key);
     if (!ready || state.opened || !root || !print) return;
     state.opened = true;
+    playSound("open");
 
     registerGSAPPlugins();
     take(state.set.index);
@@ -398,6 +400,7 @@ function ViewerDialog({ set, onIndex, onClosed, viewed }: ViewerDialogProps) {
     const print = prints.current.get(all[last].key);
     if (state.closing || !root || !print) return;
     state.closing = true;
+    playSound("close");
     state.opening?.kill();
     setLeaving(true);
     setSettled(false);
@@ -430,6 +433,7 @@ function ViewerDialog({ set, onIndex, onClosed, viewed }: ViewerDialogProps) {
       const state = live.current;
       const total = state.set.pieces.length;
       if (state.closing || total < 2) return;
+      playSound(step > 0 ? "next" : "prev");
       state.opening?.progress(1);
       setStepped(true);
       setNudge(0);
@@ -655,6 +659,7 @@ function ViewerDialog({ set, onIndex, onClosed, viewed }: ViewerDialogProps) {
         ref={closeRef}
         type="button"
         className="viewer-sticker"
+        data-sound="custom"
         aria-label="Close"
         style={{ top: frame.pad, right: frame.pad, "--tilt": "8deg", "--order": 0 } as React.CSSProperties}
         onClick={close}
@@ -667,6 +672,7 @@ function ViewerDialog({ set, onIndex, onClosed, viewed }: ViewerDialogProps) {
           <button
             type="button"
             className="viewer-sticker"
+            data-sound="custom"
             aria-label="Previous picture"
             style={{ left: prevLeft, top: navTop(-1), "--tilt": "-7deg", "--order": 1 } as React.CSSProperties}
             onClick={() => go(-1)}
@@ -680,6 +686,7 @@ function ViewerDialog({ set, onIndex, onClosed, viewed }: ViewerDialogProps) {
           <button
             type="button"
             className="viewer-sticker"
+            data-sound="custom"
             aria-label="Next picture"
             style={{ left: nextLeft, top: navTop(1), "--tilt": "6deg", "--order": 2 } as React.CSSProperties}
             onClick={() => go(1)}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SiSpotify } from "react-icons/si";
 import { notify } from "@/components/feedback/notify";
+import { playSound } from "@/components/feedback/sound";
 import { trackEvent } from "@/lib/analytics";
 import {
   AVATAR_IDS,
@@ -96,7 +97,7 @@ function useFeed(anchor: React.RefObject<HTMLElement | null>) {
       const data = (await res.json()) as RecFeed;
       setFeed((current) => ({ ...current, items: [...current.items, ...data.items], next: data.next }));
     } catch {
-      notify("Couldn’t load more", "Try again in a moment.");
+      notify("Couldn’t load more", "Try again in a moment.", "error");
     } finally {
       setLoadingMore(false);
     }
@@ -227,6 +228,9 @@ export function SongRecs() {
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (error) playSound("error");
+  }, [error]);
 
   const { results, searching, problem } = useSongSearch(query);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -331,7 +335,8 @@ export function SongRecs() {
       trackEvent("song_rec_posted", { with_song: Boolean(rec.track), with_note: Boolean(rec.note) });
       notify(
         rec.pending ? "Got it" : "It’s on the list",
-        rec.pending ? "It shows for everyone once it’s approved." : rec.track ? "Thanks for the song." : "Thanks for the note."
+        rec.pending ? "It shows for everyone once it’s approved." : rec.track ? "Thanks for the song." : "Thanks for the note.",
+        "success"
       );
       // On a phone the list sits below the form, so bring the new entry into view.
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

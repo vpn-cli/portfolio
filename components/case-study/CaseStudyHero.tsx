@@ -127,6 +127,7 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
                 <button
                   type="button"
                   onClick={togglePlayback}
+                  data-sound={isPlaying ? "pause" : "play"}
                   className="cs-frame-play"
                   aria-label={isPlaying ? "Pause video" : "Play video"}
                 >
@@ -177,6 +178,7 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
             <button
               type="button"
               onClick={togglePlayback}
+              data-sound={isPlaying ? "pause" : "play"}
               className="cs-frame-play"
               aria-label={isPlaying ? "Pause video" : "Play video"}
             >

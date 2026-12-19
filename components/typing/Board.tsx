@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { notify } from "@/components/feedback/notify";
+import { playSound } from "@/components/feedback/sound";
 import { Avatar, avatarLabel } from "@/components/recs/avatars";
 import { readProfile, saveProfile, type Profile } from "@/components/recs/profile";
 import { trackEvent } from "@/lib/analytics";
@@ -86,6 +87,9 @@ export function Board({ duration, result }: { duration: Duration; result: BoardR
   }, []);
 
   useEffect(() => setError(null), [result]);
+  useEffect(() => {
+    if (error) playSound("error");
+  }, [error]);
 
   const joining = result !== null && result.wpm > VIPIN_BEST_WPM && result.run !== posted;
   const entries = board[duration];
@@ -131,7 +135,8 @@ export function Board({ duration, result }: { duration: Duration; result: BoardR
         trackEvent("typing_score_posted", { seconds: entry.seconds, wpm: entry.wpm, pending: Boolean(entry.pending) });
         notify(
           entry.pending ? "Got it" : "You’re on the board",
-          entry.pending ? "It shows for everyone once it’s approved." : "Enjoy it while it lasts."
+          entry.pending ? "It shows for everyone once it’s approved." : "Enjoy it while it lasts.",
+          "success"
         );
       } else {
         notify(

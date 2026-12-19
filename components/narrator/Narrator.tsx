@@ -331,7 +331,7 @@ export function Narrator() {
                       <ArrowRight aria-hidden="true" />
                     </TransitionLink>
                   ) : (
-                    <button type="button" className="story-next" data-press onClick={goOn}>
+                    <button type="button" className="story-next" data-press data-sound="next" onClick={goOn}>
                       Next
                       <ArrowDown aria-hidden="true" />
                     </button>
@@ -349,6 +349,7 @@ export function Narrator() {
                   <button
                     type="button"
                     className="story-icon"
+                    data-sound="close"
                     aria-label="Stop the story"
                     title="Stop the story"
                     onClick={() => setQuietMode(true)}

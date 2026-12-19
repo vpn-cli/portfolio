@@ -5,7 +5,6 @@ import { AnimatePresence, m } from "motion/react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/motion/ThemeProvider";
 import { notify } from "./notify";
-import { playSound } from "./sound";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, toggleTheme } = useTheme();
@@ -14,9 +13,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const isDark = mounted && theme === "dark";
 
   const handleClick = () => {
+    // The theme change makes its own sound, so the toast stays quiet.
     toggleTheme();
-    playSound(isDark ? "toggle-on" : "toggle-off");
-    notify(isDark ? "Light theme" : "Dark theme");
+    notify(isDark ? "Light theme" : "Dark theme", undefined, "none");
   };
 
   return (

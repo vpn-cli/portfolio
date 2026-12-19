@@ -353,6 +353,7 @@ export function HomeHero() {
             <button
               type="button"
               className="home-role-btn home-role-pause"
+              data-sound={playing ? "pause" : "play"}
               aria-label={playing ? "Stop changing the headline" : "Keep changing the headline"}
               onClick={() => setPlaying((current) => !current)}
             >

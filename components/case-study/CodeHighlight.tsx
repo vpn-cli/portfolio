@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { playSound } from "@/components/feedback/sound";
 
 interface CodeHighlightProps {
   filename: string;
@@ -25,9 +26,10 @@ export function CodeHighlight({
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
+      playSound("copy");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // fallback
+      playSound("error");
     }
   };
 
@@ -40,6 +42,7 @@ export function CodeHighlight({
         <button
           type="button"
           onClick={handleCopy}
+          data-sound="custom"
           className="btn-secondary cs-code-copy"
           aria-label="Copy code to clipboard"
         >

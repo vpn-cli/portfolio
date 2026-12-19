@@ -119,6 +119,8 @@ export function StreamMartDiagram({ active = true }: StreamMartDiagramProps) {
                   setCurrentStep(idx);
                 }}
                 aria-current={isCurrent ? "step" : undefined}
+                data-sound={isCurrent ? "tap" : "select"}
+                data-sound-step={idx}
                 className={`relative w-full text-left grid grid-cols-[24px_minmax(0,1fr)] @lg:grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-xl px-0 py-2 pr-3 transition-colors duration-[var(--m-t-hover)] ${
                   isCurrent ? "bg-[var(--surface-tile)]" : "hover:bg-[var(--surface-tile)]/60"
                 }`}
