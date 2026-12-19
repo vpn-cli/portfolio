@@ -1,6 +1,7 @@
-// Makes the pictures the link preview cards use (lib/og/images). The cards are drawn by next/og,
+// Makes the pictures the link previews use: lib/og/images for the cards next/og draws, and the home
+// page's app/opengraph-image.jpg, which is the photo alone. The cards are drawn by next/og,
 // which reads JPEG and PNG but not WebP, so each picture is a JPEG copy of one the site already shows:
-// the poster frame of each case study's hero clip, and the home page portrait cut to its 4:5 frame.
+// the poster frame of each case study's hero clip, and the home page portrait.
 //
 //   node scripts/og-images.mjs
 //
@@ -30,11 +31,13 @@ for (const [slug, source] of Object.entries(POSTERS)) {
     .toFile(join(OUT, `${slug}.jpg`));
 }
 
-// The hero shows the portrait in a 4:5 frame (HomeHero, home.css), and scripts/process-photos.mjs
-// already cuts the photo to 4:5.
+// The home page's preview is the hero portrait alone, cut to 1200 × 630 around the face. WhatsApp shows
+// a square from the middle of it, so the face sits at the centre. The box is in the 1280 × 1600 photo:
+// the whole hat across, crown to chin.
 await sharp(join(ROOT, "public/images/vipin-hat.jpg"))
-  .resize({ width: 480 })
+  .extract({ left: 0, top: 124, width: 1130, height: 593 })
+  .resize(1200, 630)
   .jpeg({ quality: 84, mozjpeg: true })
-  .toFile(join(OUT, "portrait.jpg"));
+  .toFile(join(ROOT, "app", "opengraph-image.jpg"));
 
-console.log(`Pictures written to ${OUT}`);
+console.log(`Pictures written to ${OUT} and app/opengraph-image.jpg`);
