@@ -18,12 +18,14 @@ const inter = Inter({
   display: "swap",
 });
 
+const title = `${siteConfig.name} · ${siteConfig.tagline}`;
+
 export const metadata: Metadata = {
-  title: `${siteConfig.name} | ${siteConfig.role}`,
+  title,
   description: siteConfig.summary,
   metadataBase: new URL(siteConfig.url),
   openGraph: {
-    title: `${siteConfig.name} | ${siteConfig.role}`,
+    title,
     description: siteConfig.summary,
     siteName: siteConfig.name,
     locale: "en_US",
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.role}`,
+    title,
     description: siteConfig.summary,
   },
 };

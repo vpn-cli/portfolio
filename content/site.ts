@@ -42,7 +42,8 @@ export const siteConfig = {
   firstName: "Vipin",
   // Where the site is deployed: metadataBase, the sitemap and links people share use it.
   url: SITE_URL,
-  role: "Full-Stack Developer & Backend Systems Engineer",
+  // After the name in the browser tab, search results and link previews. The About page's headline.
+  tagline: "Backend first, design on the side",
   city: "New Delhi",
   country: "India",
   avatar: "/avatar.jpg",
@@ -53,7 +54,7 @@ export const siteConfig = {
   bio: "I build full-stack web applications and the backend systems behind them, mostly with Next.js, Node.js, and PostgreSQL.",
   // For search results and link previews, where the hero's pills aren't there to say it.
   summary:
-    "Vipin Kaushik, a student at IIT Kharagpur, builds full-stack web applications and the backend systems behind them, mostly with Next.js, Node.js, and PostgreSQL.",
+    "I build web apps and the backends behind them, and draw when I’m away from the code. Graduating from IIT Kharagpur in April 2027 and looking for SDE roles.",
   story: "I focus on distributed systems, real-time data streaming, and scalable web architectures built with modern web standards.",
   whatIDoNow: "Today I build full-stack applications with Next.js, TypeScript, and Node.js, backed by PostgreSQL and event-driven Kafka message queues.",
   whatIDoBest: {
