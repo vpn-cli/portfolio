@@ -37,7 +37,13 @@ export async function ogPicture(name: string) {
 
 // next/og doesn't read oklch(), so the site's colours are here in hex, each worked out from the token
 // named beside it. Change the token and this together.
-//
+export const WARM = {
+  paper: "#f1eadd", // --paper, components/surfaces/paper.css
+  ink: "#1d1710", // --text-primary in .warm-scope
+  amber: "#f1b12b", // --amber, components/home/home.css
+  amberWord: "#c17501", // --role-word for "vipin"
+};
+
 // components/projects/project-themes.css
 export const PROJECT_THEMES: Record<string, { field: string; ink: string; inkSoft: string; title: string; chip: string; dot: string }> = {
   appforge: { field: "#1c133c", ink: "#f4f4fd", inkSoft: "#c6c4e0", title: "#c0a2ff", chip: "#2e2455", dot: "#a997ff" },
