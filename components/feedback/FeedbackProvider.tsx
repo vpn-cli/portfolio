@@ -27,7 +27,7 @@ interface SoundContextValue {
 }
 
 const SoundContext = createContext<SoundContextValue>({
-  soundOn: false,
+  soundOn: true,
   toggleSound: () => {},
 });
 
@@ -40,15 +40,16 @@ function across(el: Element) {
 }
 
 export function FeedbackProvider({ children }: { children: React.ReactNode }) {
-  const [soundOn, setSoundOn] = useState(false);
-  const soundOnRef = useRef(false);
+  // Sounds are on for everyone until a visitor turns them off; that choice is remembered.
+  const [soundOn, setSoundOn] = useState(true);
+  const soundOnRef = useRef(true);
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(SOUND_STORAGE_KEY) === "on") {
-        setSoundEnabled(true);
-        soundOnRef.current = true;
-        setSoundOn(true);
+      if (localStorage.getItem(SOUND_STORAGE_KEY) === "off") {
+        setSoundEnabled(false);
+        soundOnRef.current = false;
+        setSoundOn(false);
       }
     } catch {}
   }, []);

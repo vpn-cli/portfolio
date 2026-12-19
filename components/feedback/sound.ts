@@ -1,5 +1,5 @@
 // Interface sounds, synthesised with the Web Audio API so there are no files to load.
-// Off until the visitor turns them on; the choice is kept in localStorage.
+// On unless the visitor turns them off; the choice is kept in localStorage.
 //
 // Every tuned sound comes from D major pentatonic, so any two of them, together or one after the
 // other, agree. Notes are a soft wooden bar (a mallet) or a music-box tine, movement is filtered
@@ -35,6 +35,7 @@ export const SOUND_NAMES = [
   "key-back",
   "complete",
   "record",
+  "added", // a song lands on the list: a marimba run, timed to the record's flight
 ] as const;
 
 export type SoundName = (typeof SOUND_NAMES)[number];
@@ -44,11 +45,13 @@ export interface SoundOptions {
   x?: number;
   /** Its place in a row of options or pages, which picks the note. */
   step?: number;
+  /** Play even with sounds turned off. Kept for the one moment the visitor asked to be told about. */
+  force?: boolean;
 }
 
 export const SOUND_STORAGE_KEY = "portfolio-sound";
 
-let enabled = false;
+let enabled = true;
 
 export function setSoundEnabled(value: boolean) {
   enabled = value;
@@ -544,6 +547,19 @@ const RECIPES: Record<SoundName, Recipe> = {
       chime(e, out, at + 0.21, note(10), 0.045, 1.3);
     },
   },
+  added: {
+    room: 0.34,
+    // A marimba, timed to the song's flight onto the list: a low note as it lifts off, a run while it
+    // flies, a chord as it lands at 0.65s, and a tine as the record spins.
+    play: (e, out, at) => {
+      mallet(e, out, at, note(0), 0.075, 0.7);
+      [3, 5, 7].forEach((n, i) => mallet(e, out, at + 0.2 + i * 0.11, note(n), 0.055, 0.5));
+      mallet(e, out, at + 0.65, note(-5), 0.06, 1.1);
+      mallet(e, out, at + 0.65, note(5), 0.065, 1.1);
+      mallet(e, out, at + 0.665, note(8), 0.045, 0.9);
+      chime(e, out, at + 0.82, note(10), 0.03, 1.5);
+    },
+  },
   record: {
     room: 0.3,
     play: (e, out, at) => {
@@ -585,12 +601,12 @@ function liveEngine(): Engine | null {
 }
 
 /** Browsers hold audio until the visitor does something. Call this from any gesture. */
-export function primeSound() {
-  if (enabled) liveEngine();
+export function primeSound(force = false) {
+  if (enabled || force) liveEngine();
 }
 
 export function playSound(name: SoundName, options: SoundOptions = {}) {
-  if (!enabled) return;
+  if (!enabled && !options.force) return;
   const e = liveEngine();
   if (!e) return;
   const now = e.ctx.currentTime;
