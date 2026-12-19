@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
+import { Warmup } from "@/components/three/Warmup";
 import type { RoleId, Typed } from "./roles";
 import { Pop, StillContext, TypedContext } from "./kit";
 import { MiniVipin } from "./MiniVipin";
@@ -90,20 +91,40 @@ function Lean({ still, children }: { still: boolean; children: React.ReactNode }
   return <group ref={group}>{children}</group>;
 }
 
+// A soft studio built from light panels, so no image has to be downloaded. Kept apart so that the
+// stage re-rendering at each change of role doesn't hand drei new panels, which it would draw again
+// and three.js would blur into the lighting again.
+const Studio = memo(function Studio() {
+  return (
+    <Environment resolution={256} environmentIntensity={1.15}>
+      <Lightformer intensity={2.4} position={[0, 5, 3]} scale={[8, 4, 1]} color="#fff6e8" />
+      <Lightformer intensity={1.5} position={[-5, 1, 3]} scale={[3, 6, 1]} color="#ffffff" />
+      <Lightformer intensity={1.1} position={[5, 0, 2]} scale={[3, 6, 1]} color="#ffe9d6" />
+      <Lightformer intensity={1.3} position={[0, -5, 3]} scale={[9, 4, 1]} color="#fff0dc" />
+      <Lightformer intensity={1} position={[0, 0.5, 8]} scale={[8, 5, 1]} color="#ffffff" />
+    </Environment>
+  );
+});
+
 export default function RoleScene({
   role,
   still,
   running,
   wordEnds,
   typed,
+  onBuilt,
+  onReady,
 }: {
   role: RoleId;
   still: boolean;
   running: boolean;
   wordEnds: Partial<Record<RoleId, number>>;
   typed: { current: Typed };
+  onBuilt?: () => void;
+  onReady?: () => void;
 }) {
   const [visible, setVisible] = useState(true);
+  const [warm, setWarm] = useState(false);
 
   useEffect(() => {
     const handleVisibility = () => setVisible(!document.hidden);
@@ -116,7 +137,7 @@ export default function RoleScene({
       shadows
       dpr={[1, 1.75]}
       camera={{ position: [0, 0.35, 11.2], fov: 28 }}
-      frameloop={still ? "demand" : running && visible ? "always" : "never"}
+      frameloop={!warm ? "never" : still ? "demand" : running && visible ? "always" : "never"}
       gl={{
         antialias: true,
         alpha: true,
@@ -125,14 +146,7 @@ export default function RoleScene({
       }}
       style={{ pointerEvents: "none" }}
     >
-      {/* A soft studio built from light panels, so no image has to be downloaded. */}
-      <Environment resolution={256} environmentIntensity={1.15}>
-        <Lightformer intensity={2.4} position={[0, 5, 3]} scale={[8, 4, 1]} color="#fff6e8" />
-        <Lightformer intensity={1.5} position={[-5, 1, 3]} scale={[3, 6, 1]} color="#ffffff" />
-        <Lightformer intensity={1.1} position={[5, 0, 2]} scale={[3, 6, 1]} color="#ffe9d6" />
-        <Lightformer intensity={1.3} position={[0, -5, 3]} scale={[9, 4, 1]} color="#fff0dc" />
-        <Lightformer intensity={1} position={[0, 0.5, 8]} scale={[8, 5, 1]} color="#ffffff" />
-      </Environment>
+      <Studio />
       <ambientLight intensity={0.5} />
       <directionalLight
         position={[3, 5.5, 6]}
@@ -160,6 +174,14 @@ export default function RoleScene({
           </Lean>
         </TypedContext.Provider>
       </StillContext.Provider>
+
+      <Warmup
+        onBuilt={onBuilt}
+        onWarm={() => {
+          setWarm(true);
+          onReady?.();
+        }}
+      />
     </Canvas>
   );
 }

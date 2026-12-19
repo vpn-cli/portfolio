@@ -13,7 +13,7 @@ import { Magnetic } from "@/components/feedback/Magnetic";
 import { SoundToggle } from "@/components/feedback/SoundToggle";
 import { ThemeToggle } from "@/components/feedback/ThemeToggle";
 import { registerGSAPPlugins } from "@/lib/motion";
-import { whenPageRevealed } from "@/lib/page-reveal";
+import { holdReveal, whenPageRevealed } from "@/lib/page-reveal";
 import { trackEvent } from "@/lib/analytics";
 import { KEYSTROKES, ROLES, TYPED_BY, type RoleId, type Typed } from "./roles/roles";
 import { RoleMark } from "./roles/RoleMark";
@@ -70,6 +70,14 @@ export function HomeHero() {
   const [inView, setInView] = useState(true);
   const [still, setStill] = useState(false);
   const [wordEnds, setWordEnds] = useState<Partial<Record<RoleId, number>>>({});
+
+  // The 3D stage is built while the intro still covers the page, which waits for it.
+  const stageHold = useRef({ built: () => {}, ready: () => {} });
+  useEffect(() => {
+    const hold = holdReveal();
+    stageHold.current = hold;
+    return hold.ready;
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -316,9 +324,15 @@ export function HomeHero() {
             </TransitionLink>
           </div>
           <div ref={stageRef} className="home-stage" aria-hidden="true">
-            {revealed && (
-              <RoleScene role={ROLES[role].id} still={still} running={running} wordEnds={wordEnds} typed={typed} />
-            )}
+            <RoleScene
+              role={ROLES[role].id}
+              still={still}
+              running={running}
+              wordEnds={wordEnds}
+              typed={typed}
+              onBuilt={() => stageHold.current.built()}
+              onReady={() => stageHold.current.ready()}
+            />
           </div>
         </figure>
       </div>
