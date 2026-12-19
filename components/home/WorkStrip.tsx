@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { PROJECT_WORK_META } from "@/data/project-work-meta";
 import { TransitionLink } from "@/components/motion/RouteTransition";
+import { whenPageRevealed } from "@/lib/page-reveal";
 import "@/components/projects/project-themes.css";
 
 type Card = {
@@ -39,6 +40,24 @@ function toCard(project: (typeof siteConfig.projects)[number]): Card {
 function WorkCard({ card }: { card: Card }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  // A browser fetches a video's poster straight away, even below the fold, where it would compete with
+  // the hero for the first paint. Nobody can scroll while the intro or the curtain covers the page, so
+  // the poster is set once the page is on show, or sooner if the card is already in view (a link to
+  // #work, or a scroll position the browser put back).
+  const [poster, setPoster] = useState<string>();
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const show = () => setPoster(card.media.poster);
+    const near = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && show());
+    near.observe(video);
+    const stopWaiting = whenPageRevealed(show);
+    return () => {
+      near.disconnect();
+      stopWaiting();
+    };
+  }, [card.media.poster]);
+
   // The recording plays only while a mouse rests on the card; touch shows the still.
   const play = (event: React.PointerEvent) => {
     if (event.pointerType !== "mouse") return;
@@ -65,7 +84,7 @@ function WorkCard({ card }: { card: Card }) {
             loop
             playsInline
             preload="none"
-            poster={card.media.poster}
+            poster={poster}
             aria-hidden="true"
             tabIndex={-1}
           >
