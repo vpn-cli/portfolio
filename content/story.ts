@@ -93,7 +93,7 @@ const HOME: StoryChapter[] = [
     lines: [
       { text: `Hi, I’m ${MASCOT}. I live in this corner and I tell the story. You’re welcome.` },
       {
-        text: "It’s about Vipin from IIT Kharagpur, who builds backends and once drew a frog wizard. Yes, really.",
+        text: "It’s about Vipin from IIT Kharagpur, who builds backends and drew Clove from Valorant, because he loves Valorant. Of course he does.",
       },
     ],
   },
