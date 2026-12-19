@@ -1,4 +1,5 @@
 import posthog from "posthog-js";
+import { isOwnerBrowser } from "./owner-visit";
 
 export const ENABLE_REPLAY = true;
 
@@ -137,8 +138,8 @@ export function initPostHog(): void {
   initScheduled = true;
 
   const runInit = () => {
-    // Obvious bot hygiene: skip PostHog initialization entirely
-    if (isBotSuspect()) {
+    // Obvious bots and Vipin's own browsers: skip PostHog initialization entirely
+    if (isBotSuspect() || isOwnerBrowser()) {
       return;
     }
 
@@ -266,8 +267,8 @@ export function trackEvent<K extends keyof AnalyticsEvents>(
   name: K,
   properties: AnalyticsEvents[K]
 ): void {
-  // Obvious bot hygiene: ignore
-  if (isBotSuspect()) return;
+  // Obvious bots and Vipin's own browsers: ignore
+  if (isBotSuspect() || isOwnerBrowser()) return;
 
   const debug = isDebugEnabled();
   const prod = isProdEnv();
@@ -296,7 +297,7 @@ export function trackPageView(
   url: string,
   properties: Omit<AnalyticsEvents["$pageview"], "$current_url">
 ): void {
-  if (isBotSuspect()) return;
+  if (isBotSuspect() || isOwnerBrowser()) return;
 
   const debug = isDebugEnabled();
   const prod = isProdEnv();

@@ -9,7 +9,7 @@ import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Narrator } from "@/components/narrator/Narrator";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
-import { Analytics } from "@vercel/analytics/next";
+import { VercelAnalytics } from "@/components/providers/VercelAnalytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -74,7 +74,7 @@ export default function RootLayout({
             </SmoothScrollProvider>
           </ThemeProvider>
         </PostHogProvider>
-        <Analytics />
+        <VercelAnalytics />
       </body>
     </html>
   );
