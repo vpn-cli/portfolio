@@ -65,6 +65,17 @@ export function getRouteLabel(path: string): string {
   return "Loading";
 }
 
+// A link to one section of a page: the curtain names the section, not the page it is on.
+const SECTION_LABELS: Record<string, string> = {
+  "/about#songs": "Recommendations",
+};
+
+function getCurtainLabel(href: string): string {
+  const hashIndex = href.indexOf("#");
+  const section = hashIndex === -1 ? null : `${normalizePath(href)}${href.slice(hashIndex)}`;
+  return (section && SECTION_LABELS[section]) || getRouteLabel(href);
+}
+
 function animateVisiblePageReveals(
   revealAnimationsRef: React.MutableRefObject<Animation[]>,
   durationMs = 780
@@ -450,7 +461,7 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
     }
 
     if (label) {
-      label.textContent = getRouteLabel(href);
+      label.textContent = getCurtainLabel(href);
     }
 
     timeoutRef.current = setTimeout(() => {
