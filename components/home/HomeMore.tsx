@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Download } from "lucide-react";
 import {
@@ -38,6 +39,7 @@ import { PlayNext } from "@/components/recs/PlayNext";
 import { hand } from "@/components/surfaces/hand";
 import { TypingTest } from "@/components/typing/TypingTest";
 import { ContributionGraph } from "./ContributionGraph";
+import { useOnShow } from "@/lib/use-on-show";
 // Imported rather than linked, so a new preview gets a new URL and no cache keeps the old one.
 import resumePreview from "@/public/resume-preview.webp";
 
@@ -84,6 +86,9 @@ function CardGo() {
 }
 
 function ResumeCard() {
+  const sheet = useRef<HTMLDivElement>(null);
+  const onShow = useOnShow(sheet);
+
   return (
     <article data-sr className="more-card more-resume">
       <div className="more-card-head">
@@ -111,12 +116,10 @@ function ResumeCard() {
         <Download className="h-4 w-4" aria-hidden="true" />
         Download PDF
       </a>
-      <div className="more-sheet">
-        <Image
-          src={resumePreview}
-          alt="The first page of the résumé"
-          sizes="(min-width: 1100px) 30vw, 88vw"
-        />
+      <div ref={sheet} className="more-sheet">
+        {onShow && (
+          <Image src={resumePreview} alt="The first page of the résumé" sizes="(min-width: 1100px) 30vw, 88vw" />
+        )}
       </div>
     </article>
   );
