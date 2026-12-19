@@ -300,9 +300,13 @@ export function HomeHero() {
           </div>
         </div>
 
-        <figure data-reveal data-reveal-order="3" className="home-portrait">
+        {/* The portrait rises in, not the whole figure: a transform on the figure would make it the box
+            the 3D stage is placed in, and on wide screens the stage would jump when the rise ended. */}
+        <figure className="home-portrait">
           <div ref={portraitRef}>
             <TransitionLink
+              data-reveal
+              data-reveal-order="3"
               href="/about"
               trackLocation="home_portrait"
               trackLabel="About from portrait"
