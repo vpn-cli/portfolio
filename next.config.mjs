@@ -6,6 +6,11 @@ const nextConfig = {
   reactStrictMode: false, // Prevents double ticker initialization in development for GSAP / Lenis
   devIndicators: false,
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
+  // A shared typing result's link preview is drawn on request and reads its fonts from lib/og/fonts.
+  // The build can't follow those reads, so the files are shipped with the /typing routes by name.
+  outputFileTracingIncludes: {
+    '/typing/**': ['./lib/og/fonts/**'],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920],
