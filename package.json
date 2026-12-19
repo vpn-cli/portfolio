@@ -13,7 +13,7 @@
     "lint": "next lint",
     "spotify:connect": "node scripts/spotify-connect.mjs",
     "story:voice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/story-voice/generate.mjs",
-    "postinstall": "node scripts/add-si-linkedin.js"
+    "postinstall": "node scripts/add-si-linkedin.js && node scripts/patch-next-font.js"
   },
   "dependencies": {
     "@arcjet/next": "^1.15.0",
