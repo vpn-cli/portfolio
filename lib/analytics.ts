@@ -1,4 +1,4 @@
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
 import { isOwnerBrowser } from "./owner-visit";
 
 export const ENABLE_REPLAY = true;
@@ -103,6 +103,9 @@ interface QueuedEvent {
 }
 
 const eventQueue: QueuedEvent[] = [];
+// posthog-js is about 100 KB. It is fetched when analytics starts, at the same idle moment as before,
+// so it doesn't compete with the page's first paint, and visits that skip analytics never fetch it.
+let posthog: PostHog | null = null;
 let posthogLoaded = false;
 let initScheduled = false;
 
@@ -164,36 +167,39 @@ export function initPostHog(): void {
       return;
     }
 
-    posthog.init(key, {
-      api_host: "/ingest",
-      ui_host: host,
-      capture_pageview: false,
-      capture_pageleave: true,
-      autocapture: true,
-      rageclick: true,
-      enable_heatmaps: true,
-      // Every visitor gets a profile in People, anonymous until they say who they are.
-      person_profiles: "always",
-      respect_dnt: true,
-      disable_session_recording: !ENABLE_REPLAY,
-      // Every session is recorded unless sampling is set in the PostHog project's replay settings.
-      session_recording: ENABLE_REPLAY
-        ? {
-          maskAllInputs: true,
-        }
-        : undefined,
-      loaded: (ph) => {
-        posthogLoaded = true;
-        ph.register({
-          is_bot_suspect: false,
-        });
-        if (debug) {
-          ph.debug();
-          console.log("[PostHog] Loaded with debug mode active.");
-        }
-        flushQueue(ph);
-      },
-    });
+    void import("posthog-js").then(({ default: ph }) => {
+      posthog = ph;
+      ph.init(key, {
+        api_host: "/ingest",
+        ui_host: host,
+        capture_pageview: false,
+        capture_pageleave: true,
+        autocapture: true,
+        rageclick: true,
+        enable_heatmaps: true,
+        // Every visitor gets a profile in People, anonymous until they say who they are.
+        person_profiles: "always",
+        respect_dnt: true,
+        disable_session_recording: !ENABLE_REPLAY,
+        // Every session is recorded unless sampling is set in the PostHog project's replay settings.
+        session_recording: ENABLE_REPLAY
+          ? {
+            maskAllInputs: true,
+          }
+          : undefined,
+        loaded: (ph) => {
+          posthogLoaded = true;
+          ph.register({
+            is_bot_suspect: false,
+          });
+          if (debug) {
+            ph.debug();
+            console.log("[PostHog] Loaded with debug mode active.");
+          }
+          flushQueue(ph);
+        },
+      });
+    }).catch(() => {});
   };
 
   // Initialize PostHog after the page is interactive inside requestIdleCallback (fallback setTimeout 1500ms)
@@ -282,7 +288,7 @@ export function trackEvent<K extends keyof AnalyticsEvents>(
 
   recordDebugCapture(name, properties);
 
-  if (typeof window !== "undefined" && posthog.__loaded) {
+  if (typeof window !== "undefined" && posthog?.__loaded) {
     posthog.capture(name, properties);
   } else {
     // Queue event until PostHog finishes loading
@@ -315,7 +321,7 @@ export function trackPageView(
     return;
   }
 
-  if (typeof window !== "undefined" && posthog.__loaded) {
+  if (typeof window !== "undefined" && posthog?.__loaded) {
     posthog.capture("$pageview", payload);
   } else {
     eventQueue.push({ name: "$pageview", properties: payload });
