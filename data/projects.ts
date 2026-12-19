@@ -1783,8 +1783,9 @@ if (batchFailed) {
         symptom: "20-VU probe recorded 4,405 TCP ActiveOpens for 4,396 HTTP requests (141.57 opens/s).",
         cause: "Omitting an HTTP Agent in http-proxy-middleware defaulted to agent: false.",
         fix: "Configured persistent HTTP keep-alive agent, raising 50–100 VU ingress throughput past 370 req/s.",
-        commitHash: "51cc87c",
-        commitUrl: "https://github.com/vpn-cli/streammart/commit/51cc87c",
+        // 51cc87c only measured the problem; the keep-alive agent went in with 177b1aa.
+        commitHash: "177b1aa",
+        commitUrl: "https://github.com/vpn-cli/streammart/commit/177b1aa",
       },
       {
         title: "Kafka outage caused healthcheck failures during startup",
