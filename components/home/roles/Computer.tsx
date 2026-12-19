@@ -101,6 +101,30 @@ const KEYS = (() => {
 function Keyboard() {
   const typed = useContext(TypedContext);
   const keys = useRef<(THREE.Mesh | null)[]>([]);
+  // The keys come in two widths and four colours, so they share two shapes and four finishes rather
+  // than each having its own, which leaves three.js far less to set up for each frame.
+  const parts = useMemo(() => {
+    const shapes = new Map<number, THREE.BoxGeometry>();
+    const finishes = new Map<string, THREE.MeshPhysicalMaterial>();
+    return KEYS.map((key) => {
+      if (!shapes.has(key.width)) shapes.set(key.width, new THREE.BoxGeometry(key.width, 0.09, 0.155));
+      if (!finishes.has(key.color)) {
+        // As <Clay color={key.color} roughness={0.45} />.
+        finishes.set(
+          key.color,
+          new THREE.MeshPhysicalMaterial({ color: key.color, roughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.35 })
+        );
+      }
+      return { geometry: shapes.get(key.width)!, material: finishes.get(key.color)! };
+    });
+  }, []);
+  useEffect(
+    () => () => {
+      new Set(parts.map((part) => part.geometry)).forEach((geometry) => geometry.dispose());
+      new Set(parts.map((part) => part.material)).forEach((material) => material.dispose());
+    },
+    [parts]
+  );
 
   useFrame(() => {
     const { text } = typed.current;
@@ -124,11 +148,10 @@ function Keyboard() {
             keys.current[index] = mesh;
           }}
           position={[key.x, 0.125, key.z]}
+          geometry={parts[index].geometry}
+          material={parts[index].material}
           castShadow
-        >
-          <boxGeometry args={[key.width, 0.09, 0.155]} />
-          <Clay color={key.color} roughness={0.45} />
-        </mesh>
+        />
       ))}
     </group>
   );
