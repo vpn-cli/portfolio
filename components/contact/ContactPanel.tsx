@@ -64,26 +64,23 @@ export function ContactPanel({ location }: { location: "home_contact" | "about_c
           <span className="contact-face">
             <Image src={siteConfig.avatar} alt="" width={300} height={300} sizes="180px" />
           </span>
-          Say hello,
+          Got an idea?
         </span>
-        <span className="contact-line">I write back.</span>
+        <span className="contact-line">Let’s talk.</span>
       </h2>
 
       <div className="contact-middle">
-        <p className="contact-lead">
-          I graduate in April 2027 and I’m looking for software engineering roles. I’m also happy to talk about
-          backend systems or drawing.
-        </p>
+        <p className="contact-lead">Graduating from IIT Kharagpur in April 2027. Open to SDE roles.</p>
         <Magnetic strength={0.3}>
           <a
             href={MAIL_URL}
             data-press
             className="contact-round"
             onClick={() =>
-              trackEvent("outbound_click", { destination: "email", url: MAIL_URL, location, label: "Send an email" })
+              trackEvent("outbound_click", { destination: "email", url: MAIL_URL, location, label: "Email me" })
             }
           >
-            Send an email
+            Email me
             <ArrowUpRight className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
           </a>
         </Magnetic>

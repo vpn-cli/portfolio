@@ -42,6 +42,13 @@ html.dark .contact-panel.paper-grain::before {
   letter-spacing: -0.062em;
 }
 
+/* "Got an idea?" with the portrait is about 6.1em wide: on a phone it has to fit in one line. */
+@media (max-width: 639px) {
+  .contact-title {
+    font-size: clamp(2.75rem, 13vw, 17rem);
+  }
+}
+
 .contact-line {
   display: flex;
   align-items: center;
