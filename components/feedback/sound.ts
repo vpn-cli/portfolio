@@ -344,32 +344,31 @@ function placed(e: Engine, out: AudioNode, pan: number): AudioNode {
 }
 
 /**
- * A concert marimba bar under a soft yarn mallet. The fundamental is struck, then swells a little as the
- * resonator tube under the bar takes it up. Above it are the two overtones a marimba is tuned to, two
- * octaves up and three octaves and a third up, which fade first, and the soft thump of the felt. Low bars
- * ring longest and sit to the left, as if heard from the player's side. `linger` lets a note ring on.
+ * A marimba bar with a deep resonator, under a soft yarn mallet, kept clean. The strike is clear and
+ * falls away quickly, the overtone two octaves up gives it its wood and fades first, and what is left is
+ * the pure fundamental, held long by the tube under the bar. Low bars ring longest and sit to the left,
+ * as if heard from the player's side. `linger` lets a note ring on.
  */
 function marimba(e: Engine, out: AudioNode, at: number, freq: number, level: number, pan?: number, linger = 1) {
   const f = freq * drift(0.0015);
-  const ring = 2.4 * Math.sqrt(146.83 / f) * linger; // D3 rings for 2.4s, D5 for 1.2s
+  const ring = 4 * Math.pow(587.33 / f, 0.25) * linger; // D5 rings for 4s, D3 for 5.7s
   const side = placed(e, out, pan ?? Math.max(-0.3, Math.min(0.3, Math.log2(f / D4) * 0.2)));
 
   const bar = e.ctx.createOscillator();
   bar.frequency.value = f;
   const strike = e.ctx.createGain();
   strike.gain.value = 0;
-  envelope(strike.gain, at, level * 0.7, 0.004, ring * 0.6);
+  envelope(strike.gain, at, level * 0.75, 0.004, ring * 0.3);
   const tube = e.ctx.createGain();
   tube.gain.value = 0;
-  envelope(tube.gain, at, level * 0.45, 0.045, ring);
+  envelope(tube.gain, at, level * 0.42, 0.05, ring);
   bar.connect(strike).connect(side);
   bar.connect(tube).connect(side);
   bar.start(at);
   bar.stop(at + ring * 1.25 + 0.05);
 
-  tone(e, side, at, f * 3.99, level * 0.16, ring * 0.3);
-  if (f * 10.08 < 9000) tone(e, side, at, f * 10.08, level * 0.035, ring * 0.08);
-  air(e, side, at, Math.min(f * 2.2, 2400), 0.9, 0.018, level * 0.5);
+  tone(e, side, at, f * 3.99, level * 0.12, Math.min(ring * 0.18, 0.9));
+  air(e, side, at, Math.min(f * 1.5, 1800), 0.8, 0.014, level * 0.18);
 }
 
 /**
@@ -379,16 +378,16 @@ function marimba(e: Engine, out: AudioNode, at: number, freq: number, level: num
  */
 function bloom(e: Engine, out: AudioNode, at: number, freq: number, level: number, length: number) {
   const real = new Float32Array([0, 0, 0, 0, 0]);
-  const imag = new Float32Array([0, 1, 0.3, 0.12, 0.05]);
+  const imag = new Float32Array([0, 1, 0.22, 0.06, 0]);
   const body = e.ctx.createOscillator();
   body.setPeriodicWave(e.ctx.createPeriodicWave(real, imag));
-  body.frequency.setValueAtTime(freq * 1.05, at);
-  body.frequency.exponentialRampToValueAtTime(freq, at + 0.22);
+  body.frequency.setValueAtTime(freq * 1.03, at);
+  body.frequency.exponentialRampToValueAtTime(freq, at + 0.2);
   const warmth = e.ctx.createBiquadFilter();
   warmth.type = "lowpass";
   warmth.Q.value = 0.4;
-  warmth.frequency.setValueAtTime(1100, at);
-  warmth.frequency.exponentialRampToValueAtTime(150, at + 1.6);
+  warmth.frequency.setValueAtTime(800, at);
+  warmth.frequency.exponentialRampToValueAtTime(140, at + 1.4);
   const amp = e.ctx.createGain();
   amp.gain.value = 0;
   envelope(amp.gain, at, level, 0.05, length);
@@ -648,25 +647,34 @@ const RECIPES: Record<SoundName, Recipe> = {
     },
   },
   landing: {
-    room: 0.4,
+    room: 0.32,
     // Timed to the intro's curtain, which is a third of the way up when this starts and clears 0.63s
-    // later. Under it, a deep D blooms, a low bar is struck and an open D chord is rolled upwards. Once
-    // the page is clear, four slow notes fall A, F#, E and settle on D, doubled an octave down.
-    play: (e, out, at) => {
-      bloom(e, voice(e, 0, 0.05), at, note(-10), 0.27, 4.4);
-      marimba(e, out, at, note(-10), 0.07, 0);
+    // later. Under it, a deep D blooms and an open fifth, D and A, is rolled. Once the page is clear,
+    // an unhurried tune rises A, D, E, F#, breathes up to A, falls F#, E and lands on a long D over a
+    // second, softer bloom of bass. Every note rings on, so the tune hangs in the air as it goes.
+    play: (e, bed, at) => {
+      const bass = voice(e, 0, 0.05);
+      bloom(e, bass, at, note(-10), 0.27, 5.5);
+      marimba(e, bed, at, note(-10), 0.06, 0);
       const strike = (t: number, n: number, level: number, linger = 1) => {
         const [when, firm] = human(at + t, level);
-        marimba(e, out, when, note(n), firm, undefined, linger);
+        marimba(e, bed, when, note(n), firm, undefined, linger);
       };
-      // D3, A3, D4, F#4, rolled.
-      [-5, -2, 0, 2].forEach((n, i) => strike(0.06 + i * 0.075, n, 0.085 - i * 0.008));
-      // A5, F#5, E5, then D5 over D4, left to ring.
-      strike(0.63, 8, 0.042);
-      strike(0.9, 7, 0.058);
-      strike(1.17, 6, 0.054);
-      strike(1.6, 5, 0.07, 1.6);
-      marimba(e, out, at + 1.607, note(0), 0.045, undefined, 1.4);
+      strike(0.06, -5, 0.075);
+      strike(0.16, -2, 0.065);
+      [
+        [0.63, 3, 0.05],
+        [1.03, 5, 0.058],
+        [1.43, 6, 0.055],
+        [1.83, 7, 0.062],
+        [2.4, 8, 0.05],
+        [2.82, 7, 0.054],
+        [3.22, 6, 0.05],
+      ].forEach(([t, n, level]) => strike(t, n, level));
+      const home = 3.85;
+      strike(home, 5, 0.068, 1.4);
+      marimba(e, bed, at + home + 0.008, note(0), 0.048, undefined, 1.3);
+      bloom(e, bass, at + home, note(-10), 0.16, 5);
     },
   },
   record: {
