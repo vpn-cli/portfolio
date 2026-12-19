@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import type Lenis from "lenis";
-import { markPageRevealed } from "@/lib/page-reveal";
+import { markPageRevealed, whenRevealIs } from "@/lib/page-reveal";
 import "./loader.css";
 
 gsap.registerPlugin(useGSAP);
@@ -19,6 +19,15 @@ const GREETINGS = [
   { text: "Hallo", lang: "de" },
   { text: "नमस्ते", lang: "hi" },
 ];
+const WORD_S = 0.14;
+const LAST_WORD_S = 0.52;
+const GREETINGS_MS = ((GREETINGS.length - 2) * WORD_S + LAST_WORD_S) * 1000;
+
+// How long the intro may wait for the page underneath, the latest it may start to leave, and when it
+// leaves whatever it is doing (ms after the page began to load).
+const MAX_HOLD_MS = 2000;
+const LATEST_EXIT_MS = 5000;
+const FAILSAFE_MS = 9000;
 
 const SEEN_KEY = "portfolio-intro-seen";
 
@@ -48,7 +57,7 @@ export function IntroLoader({
   }, [lenis]);
 
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const root = rootRef.current;
       const panel = panelRef.current;
       const cap = capRef.current;
@@ -82,41 +91,82 @@ export function IntroLoader({
         return;
       }
 
+      // The failsafe in loader.css is for when scripts never run. If it has hidden the intro already,
+      // the page is on show: reveal it now. Otherwise this script takes over, with a failsafe of its own.
+      if (getComputedStyle(root).visibility === "hidden") {
+        finish();
+        return;
+      }
+      root.style.animation = "none";
+
       let seen = false;
       try {
         seen = sessionStorage.getItem(SEEN_KEY) === "1";
         sessionStorage.setItem(SEEN_KEY, "1");
       } catch {}
 
-      const tl = gsap.timeline({ onComplete: finish });
+      // The first word stays up while the page underneath builds what it needs (the home stage, in 3D)
+      // and the last until all of it is ready, so the words change and the panel lifts with nothing
+      // heavy running. Each wait ends by `latest`.
+      let current: gsap.core.Animation | undefined;
+      let frame = 0;
+      let stopWaiting = () => {};
+      // A step starts on a fresh frame: after a long task GSAP's clock is behind, and a step started
+      // then would jump ahead by the time lost.
+      const after = (stage: "built" | "ready", latest: number, next: () => void) => () => {
+        const wait = Math.min(MAX_HOLD_MS, latest - performance.now());
+        stopWaiting = whenRevealIs(stage, () => (frame = requestAnimationFrame(() => next())), wait);
+      };
 
-      if (seen) {
-        // A reload in the same visit: just the greeting, then away.
-        tl.to({}, { duration: 0.32 });
-      } else {
-        tl.to({}, { duration: 0.42 });
-        GREETINGS.slice(1).forEach((greeting, i) => {
-          const last = i === GREETINGS.length - 2;
-          tl.call(() => {
-            word.textContent = greeting.text;
-            word.lang = greeting.lang;
-          });
-          tl.to({}, { duration: last ? 0.52 : 0.14 });
-        });
-      }
+      let leaving = false;
+      const leave = contextSafe!(() => {
+        if (leaving) return;
+        leaving = true;
+        clearTimeout(failsafe);
+        const exit = gsap.timeline({ onComplete: finish });
+        exit.to(line, { yPercent: -70, autoAlpha: 0, duration: 0.42, ease: "power2.in" }, 0);
+        exit.to(panel, { yPercent: -100, duration: 0.95, ease: "power4.inOut" }, 0);
+        exit.fromTo(cap, { scaleY: 1 }, { scaleY: 0, duration: 0.95, ease: "power2.inOut" }, 0);
+        exit.call(reveal, [], 0.32);
+        current = exit;
+      });
 
-      tl.addLabel("exit");
-      tl.to(line, { yPercent: -70, autoAlpha: 0, duration: 0.42, ease: "power2.in" }, "exit");
-      tl.to(panel, { yPercent: -100, duration: 0.95, ease: "power4.inOut" }, "exit");
-      tl.fromTo(cap, { scaleY: 1 }, { scaleY: 0, duration: 0.95, ease: "power2.inOut" }, "exit");
-      tl.call(reveal, [], "exit+=0.32");
+      // Each word gets its full time even if the page stalls: a stall holds a word longer instead of
+      // skipping the ones that were due.
+      const greet = contextSafe!((index: number) => {
+        word.textContent = GREETINGS[index].text;
+        word.lang = GREETINGS[index].lang;
+        current =
+          index === GREETINGS.length - 1
+            ? gsap.delayedCall(LAST_WORD_S, after("ready", LATEST_EXIT_MS, leave))
+            : gsap.delayedCall(WORD_S, () => greet(index + 1));
+      });
+
+      // A reload in the same visit: just the first word, then away.
+      current = seen
+        ? gsap.delayedCall(0.32, after("ready", LATEST_EXIT_MS, leave))
+        : gsap.delayedCall(0.42, after("built", LATEST_EXIT_MS - GREETINGS_MS, () => greet(1)));
+
+      const stop = () => {
+        current?.kill();
+        cancelAnimationFrame(frame);
+        stopWaiting();
+      };
+      const failsafe = setTimeout(() => {
+        stop();
+        leave();
+      }, Math.max(0, FAILSAFE_MS - performance.now()));
 
       skipRef.current = () => {
-        tl.kill();
+        stop();
+        clearTimeout(failsafe);
         finish();
       };
 
       return () => {
+        cancelAnimationFrame(frame);
+        stopWaiting();
+        clearTimeout(failsafe);
         skipRef.current = null;
       };
     },
