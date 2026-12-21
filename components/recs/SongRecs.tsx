@@ -7,23 +7,16 @@ import { notify } from "@/components/feedback/notify";
 import { playSound, primeSound } from "@/components/feedback/sound";
 import { LENIS_EXPO_EASING, useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import { trackEvent } from "@/lib/analytics";
-import {
-  AVATAR_IDS,
-  REC_LIMITS,
-  normalizeQuery,
-  type Rec,
-  type RecFeed,
-  type TrackResult,
-} from "@/lib/recs-shared";
+import { AVATAR_IDS, REC_LIMITS, type Rec, type RecFeed, type TrackResult } from "@/lib/recs-shared";
 import { Avatar, avatarLabel } from "./avatars";
 import { fly, readSource, type FlightSource } from "./flight";
+import { Cover, ago, useSongSearch } from "./parts";
 import { readProfile, saveProfile, type Profile } from "./profile";
 import "./recs.css";
 
 const MINE_KEY = "recs:mine";
 // A visitor keeps seeing what they just posted while the shared list is still cached.
 const MINE_TTL_MS = 60 * 60 * 1000;
-const SEARCH_WAIT_MS = 280;
 // The form appears once on a page, so its ids are fixed. Ids from useId came out different on
 // the server and in the browser on the About page, which React reports as a hydration error.
 const ids = "song-pick";
@@ -53,17 +46,6 @@ function saveMine(rec: Rec) {
     const fresh = saved.filter((entry) => Date.now() - entry.savedAt < MINE_TTL_MS).slice(0, 4);
     localStorage.setItem(MINE_KEY, JSON.stringify([{ rec, savedAt: Date.now() }, ...fresh]));
   } catch {}
-}
-
-function ago(iso: string) {
-  const then = new Date(iso);
-  const minutes = Math.round((Date.now() - then.getTime()) / 60_000);
-  if (minutes < 1) return "just now";
-  const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  if (minutes < 60) return format.format(-minutes, "minute");
-  if (minutes < 60 * 24) return format.format(-Math.round(minutes / 60), "hour");
-  if (minutes < 60 * 24 * 30) return format.format(-Math.round(minutes / (60 * 24)), "day");
-  return then.toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" });
 }
 
 // The list loads when the section is close to the screen, not with the page.
@@ -115,69 +97,6 @@ function useFeed(anchor: React.RefObject<HTMLElement | null>) {
   }, [feed.next, loadingMore]);
 
   return { feed, load, more, loadingMore };
-}
-
-// Asks for songs once the visitor pauses typing, drops answers to anything they typed past,
-// and remembers what it has already asked.
-function useSongSearch(query: string) {
-  const [results, setResults] = useState<TrackResult[] | null>(null);
-  const [searching, setSearching] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const seen = useRef(new Map<string, TrackResult[]>());
-
-  useEffect(() => {
-    const key = normalizeQuery(query);
-    setProblem(null);
-    if (key.length < REC_LIMITS.queryMin) {
-      setResults(null);
-      setSearching(false);
-      return;
-    }
-    const known = seen.current.get(key);
-    if (known) {
-      setResults(known);
-      setSearching(false);
-      return;
-    }
-
-    setSearching(true);
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      let message = "Search didn’t work. Check your connection and try again.";
-      try {
-        const res = await fetch(`/api/recs/search?q=${encodeURIComponent(key)}`, { signal: controller.signal });
-        const data = (await res.json().catch(() => ({}))) as { tracks?: TrackResult[]; error?: string };
-        if (!res.ok || !data.tracks) {
-          if (data.error) message = data.error;
-          throw new Error();
-        }
-        seen.current.set(key, data.tracks);
-        setResults(data.tracks);
-        setSearching(false);
-      } catch {
-        if (controller.signal.aborted) return;
-        setResults(null);
-        setProblem(message);
-        setSearching(false);
-      }
-    }, SEARCH_WAIT_MS);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
-
-  return { results, searching, problem };
-}
-
-function Cover({ src, size }: { src: string | null; size: number }) {
-  return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className="rec-cover" src={src} alt="" width={size} height={size} loading="lazy" decoding="async" />
-  ) : (
-    <span className="rec-cover" data-empty="" style={{ width: size, height: size }} aria-hidden="true" />
-  );
 }
 
 // Three hand-drawn quavers that drift up off a record, or off the face of a note with no song.
