@@ -64,8 +64,33 @@ Spotify's own advice is at
 
 ## Moderation
 
-Picks show as soon as they are posted. Set `RECS_MODERATION=hold` to keep new ones hidden until you
-approve them. Either way:
+Picks show as soon as they are posted: visitors don't wait for approval, and the admin page is for
+looking after the list afterwards. Only if you set `RECS_MODERATION=hold` do new ones stay hidden until
+you approve them.
+
+### The admin page
+
+Open `/admin` and sign in with `ADMIN_KEY`. It lists every pick, newest first, 40 to a page, with
+filters for what is on the list and what is hidden. A Waiting filter and an Approve button appear only
+while a pick waits, which happens only with `RECS_MODERATION=hold`. Each pick can be:
+
+- **hidden** or **shown** again. A toast offers Undo for a few seconds.
+- **edited**: the face, name and line about them, the song (searched on Spotify, or removed) and the
+  note. The same rules as a visitor's post apply: lengths, no links, a song or a note.
+- **deleted**, after a second press to confirm. There is no undo for this one.
+
+A visitor's name and face belong to the visitor, not to one pick: editing them changes all their picks
+and their scores on the typing board, and the editor says so. If they post again from the same browser,
+what they type replaces the edit.
+
+Signing in leaves a cookie that lasts 30 days and is sent only to `/admin`. It holds an expiry and a
+signature made with `ADMIN_KEY`, so changing the key signs every browser out. Sign-in allows five
+tries in fifteen minutes from one address. The page opens without the intro and makes no sounds, and
+once signed in, the browser is left out of analytics, as `?me=1` does (`?me=0` undoes it).
+
+### With curl
+
+The same list and status change, for scripts:
 
 ```bash
 # everything posted, newest first, with its id and status
