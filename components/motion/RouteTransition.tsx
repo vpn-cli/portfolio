@@ -164,6 +164,12 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
 
   // First-load greeting: lets navigation cut it short.
   const introSkipRef = useRef<(() => void) | null>(null);
+  // The owner's page at /admin is a tool, not a visit: it opens with no greeting and no arrival
+  // sound. Decided on the first load, so leaving /admin for another page doesn't start one either.
+  const [greet] = useState(() => pathname !== "/admin" && !pathname.startsWith("/admin/"));
+  useEffect(() => {
+    if (!greet) markPageRevealed();
+  }, [greet]);
 
   // Route curtain refs
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -557,11 +563,13 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
         getPreviousPath: () => previousPathRef.current,
       }}
     >
-      <IntroLoader
-        lenis={lenis}
-        skipRef={introSkipRef}
-        onReveal={() => animateVisiblePageReveals(revealAnimationsRef, 820)}
-      />
+      {greet && (
+        <IntroLoader
+          lenis={lenis}
+          skipRef={introSkipRef}
+          onReveal={() => animateVisiblePageReveals(revealAnimationsRef, 820)}
+        />
+      )}
 
       {/* Route curtain: warm ink, the destination's name, curved edges */}
       <div
