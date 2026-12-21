@@ -19,7 +19,8 @@ export function cleanLine(value: string) {
   return value.normalize("NFKC").replace(INVISIBLE, " ").replace(/\s+/g, " ").trim();
 }
 
-const line = (max: number, what: string) =>
+/** A line of visitor text, tidied, then held to `max` characters with no links and no mashing. */
+export const line = (max: number, what: string) =>
   z
     .string()
     .max(max * 4, `${what} is too long.`)
