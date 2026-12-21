@@ -22,6 +22,13 @@ function readUrlOnce(): void {
   window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
 }
 
+/** Marks this browser as the owner's for good, as ?me=1 does. The admin page calls it once signed in. */
+export function markOwnerBrowser(): void {
+  try {
+    window.localStorage.setItem(KEY, "1");
+  } catch {}
+}
+
 export function isOwnerBrowser(): boolean {
   if (typeof window === "undefined") return false;
   readUrlOnce();

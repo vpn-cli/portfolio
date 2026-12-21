@@ -1,0 +1,407 @@
+/* The owner's page for the song picks (/admin). It sits on the About page's warm paper
+   (surfaces/paper.css) and reuses the list's pieces from recs/recs.css. This file adds the frame,
+   the filters, each pick's controls and the editor. As on the list, surfaces differ by a step in
+   tone. The only lines are focus rings and the outline a hidden pick leaves in place of its tile. */
+
+.adm {
+  min-height: 100dvh;
+  padding: clamp(28px, 6vw, 72px) clamp(16px, 4vw, 40px) 120px;
+}
+
+.adm-wrap {
+  max-width: 940px;
+  margin-inline: auto;
+}
+
+/* ━━━ Head ━━━ */
+.adm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+}
+
+.adm-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+.adm-lead {
+  max-width: 44ch;
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.adm-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ━━━ Which picks: all, on the list, waiting, hidden ━━━ */
+.adm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(32px, 5vw, 48px);
+}
+
+.adm-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-primary);
+  background-color: color-mix(in oklch, var(--text-primary) 7%, transparent);
+  transition: background-color var(--m-t-hover) var(--m-ease-out);
+}
+
+.adm-filter:hover {
+  background-color: color-mix(in oklch, var(--text-primary) 12%, transparent);
+}
+
+.adm-filter[aria-current="page"] {
+  color: var(--bg-canvas);
+  background-color: var(--text-primary);
+}
+
+.adm-filter-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.adm-filter[aria-current="page"] .adm-filter-count {
+  color: color-mix(in oklch, var(--bg-canvas) 72%, transparent);
+}
+
+/* ━━━ The picks ━━━ */
+.adm-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.adm-pick {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-areas:
+    "face body"
+    ". actions"
+    ". error";
+  column-gap: 16px;
+  padding: 20px;
+  border-radius: 26px;
+  background-color: var(--surface-tile);
+  scroll-margin-block: 24px;
+}
+
+/* Controls move beside the pick only where four buttons leave the pick a readable column. */
+@media (min-width: 900px) {
+  .adm-pick {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "face body actions"
+      ". error error";
+    column-gap: 20px;
+    padding: 24px;
+  }
+}
+
+.adm-pick > .rec-avatar {
+  grid-area: face;
+}
+
+.adm-pick-body {
+  grid-area: body;
+  min-width: 0;
+}
+
+.adm .adm-track {
+  gap: 14px;
+  max-width: 460px;
+  padding: 8px 16px 8px 8px;
+  background-color: var(--bg-canvas);
+}
+
+.adm .adm-track:hover {
+  background-color: color-mix(in oklch, var(--bg-canvas), var(--text-primary) 6%);
+}
+
+.adm-track .rec-cover {
+  border-radius: 5px;
+}
+
+.adm-track .rec-title {
+  font-size: 19px;
+}
+
+.adm-pick .rec-note {
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+.adm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: none;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.adm-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* The dot goes with the time, so a wrapped line never ends on it. */
+.adm-when {
+  display: inline-flex;
+  gap: 8px;
+}
+
+/* Waiting is the one state that asks for something, so it alone gets the signal colour. */
+.adm-pick[data-status="pending"] .adm-state {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.adm-pick[data-status="pending"] .adm-state::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--warm-signal);
+}
+
+/* A hidden pick is off the list: it loses its tile, keeps only the outline of where it was, and
+   goes quiet. */
+.adm-pick[data-status="hidden"] {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--text-primary) 13%, transparent);
+}
+
+.adm .adm-pick[data-status="hidden"] .adm-track {
+  background-color: var(--surface-tile);
+}
+
+.adm-pick[data-status="hidden"] :is(.rec-avatar, .rec-by, .adm-track, .rec-note) {
+  opacity: 0.55;
+}
+
+/* ━━━ Controls ━━━ */
+.adm-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.adm-confirm-text {
+  flex-basis: 100%;
+  max-width: none;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Wide enough for a waiting pick's four buttons on one line. */
+@media (min-width: 900px) {
+  .adm-actions {
+    align-self: start;
+    justify-content: flex-end;
+    max-width: 340px;
+    margin-top: 0;
+  }
+
+  .adm-confirm-text {
+    text-align: right;
+  }
+}
+
+/* Dark ink on the signal colour reads in both themes; white on it doesn't in the light one. */
+.adm .adm-danger {
+  font-weight: 600;
+  color: oklch(0.2 0.012 70);
+  background-color: var(--warm-signal);
+}
+
+.adm .adm-danger:hover {
+  background-color: color-mix(in oklch, var(--warm-signal), oklch(0.2 0.012 70) 14%);
+}
+
+.adm-pick > .rec-error {
+  grid-area: error;
+  margin-top: 12px;
+}
+
+/* ━━━ Editing a pick ━━━ */
+.adm-pick[data-mode="edit"] {
+  display: block;
+}
+
+.adm-edit {
+  display: grid;
+  gap: 22px;
+}
+
+.adm-edit-title {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* Faces keep their size on a wide editor and give a little on the narrowest phones. */
+.adm-edit .rec-faces {
+  grid-template-columns: repeat(6, minmax(0, 44px));
+  gap: 10px;
+}
+
+@media (min-width: 760px) {
+  .adm-edit .rec-faces {
+    grid-template-columns: repeat(12, minmax(0, 44px));
+  }
+}
+
+.adm-edit-pair {
+  display: grid;
+  gap: 22px;
+}
+
+@media (min-width: 760px) {
+  .adm-edit-pair {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 16px;
+  }
+}
+
+/* The note explains the fields above it, so it sits close under them. */
+.adm-edit-hint {
+  margin-top: -10px;
+}
+
+.adm-edit .rec-picked {
+  flex-wrap: wrap;
+}
+
+/* Where the song and its buttons don't fit on one line, the buttons move under it. */
+.adm-edit .rec-picked .rec-track-text {
+  min-width: 14ch;
+}
+
+.adm-song-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.adm-nosong {
+  flex: 1;
+  min-width: 14ch;
+  max-width: none;
+  padding-left: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.adm-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-search .rec-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm .adm-option {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+}
+
+.adm .adm-option:hover,
+.adm .adm-option:focus-visible {
+  background-color: var(--surface-tile);
+}
+
+/* ━━━ Around the list ━━━ */
+.adm-empty {
+  margin-top: 20px;
+}
+
+.adm-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+/* ━━━ Signing in ━━━ */
+.adm-gate {
+  display: grid;
+  place-items: center;
+}
+
+.adm-signin {
+  width: min(100%, 460px);
+}
+
+.adm-signin .adm-title {
+  font-size: clamp(2.5rem, 9vw, 3.5rem);
+}
+
+.adm-signin .adm-lead {
+  margin-top: 12px;
+  font-size: 16px;
+}
+
+/* The Undo in a toast. The toast is drawn outside the page, so this can't depend on .adm. */
+.adm-toast-undo {
+  flex: none;
+  margin-left: 4px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 9999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  background-color: color-mix(in oklch, currentColor 16%, transparent);
+  cursor: pointer;
+}
+
+.adm-toast-undo:hover {
+  background-color: color-mix(in oklch, currentColor 24%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-filter {
+    transition: none;
+  }
+}
