@@ -101,9 +101,9 @@ const HOME: StoryChapter[] = [
     id: "trouble",
     target: section("home-work"),
     lines: [
-      { text: "Every story needs some trouble. Vipin went and found three." },
+      { text: "Every story needs some trouble. Vipin went and found four." },
       {
-        text: "An AI that made things up, scores that couldn’t go missing, and a checkout that had to work with Kafka switched off. Relaxing.",
+        text: "An AI that made things up, scores that couldn’t go missing, a checkout that had to work with Kafka switched off, and sounds that all had to share one key. Relaxing.",
       },
     ],
   },
@@ -194,9 +194,9 @@ const ABOUT: StoryChapter[] = [
 
 const PROJECTS: StoryChapter[] = [
   {
-    id: "three",
+    id: "four",
     target: "[aria-labelledby='work-title']",
-    lines: [{ text: "Three projects, three kinds of trouble. Scroll, and I’ll tell you each one. Try to keep up." }],
+    lines: [{ text: "Four projects, four kinds of trouble. Scroll, and I’ll tell you each one. Try to keep up." }],
   },
   {
     id: "appforge",
@@ -223,9 +223,17 @@ const PROJECTS: StoryChapter[] = [
     ],
   },
   {
+    id: "woodnote",
+    target: "#woodnote",
+    lines: [
+      { text: "woodnote is the sounds this site makes, packed up so any site can have them. 39 sounds, and not one audio file." },
+      { text: "They all play in one key, so no two ever clash. I tried to sing along. We don’t talk about it.", blush: true },
+    ],
+  },
+  {
     id: "person",
     target: "[aria-labelledby='work-contact']",
-    lines: [{ text: "Three troubles, three endings. Now meet the person behind them. I’ll introduce you." }],
+    lines: [{ text: "Four troubles, four endings. Now meet the person behind them. I’ll introduce you." }],
     link: { href: "/about", label: "Meet Vipin" },
   },
 ];
@@ -241,6 +249,10 @@ const CASE_STUDY_OPENINGS: Record<string, { opening: string; next: { href: strin
   },
   "stream-mart": {
     opening: "This is the long version of StreamMart: how a checkout keeps working when Kafka doesn’t. Yes, that’s allowed.",
+    next: { href: "/work/woodnote", label: "Next story: woodnote" },
+  },
+  woodnote: {
+    opening: "This is the long version of woodnote: how the sounds on this site moved out and got a place of their own on npm. They grow up so fast.",
     next: { href: "/about", label: "Meet Vipin" },
   },
 };
