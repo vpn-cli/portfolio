@@ -15,7 +15,11 @@ import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 
 const URL = "https://vpn-cli.github.io/woodnote/";
-const VIEW = { width: 1200, height: 750 };
+// A narrow window, so the demo's one column fills the frame and reads at the size of a project card.
+const VIEW = { width: 960, height: 600 };
+// The stills are taken in a wider window, where the demo lays its controls out three across and a
+// whole group fits in one picture.
+const STILL_VIEW = { width: 1200, height: 750 };
 const OUT_W = 1600;
 const OUT_H = 1000;
 const FPS = 30;
@@ -111,12 +115,18 @@ const kit = (name) => page.locator("#kit button").filter({ hasText: name });
 const sound = (name) => page.locator("section:has(#every) button").filter({ hasText: new RegExp(`^${name}$`) });
 
 // ── Places ────────────────────────────────────────────────────────────────────
-const stageY = (await topOf("#tune")) - 90;
-const everyY = (await topOf("#every")) - 70;
-const markupY = Math.round(
-  await page.locator("h3", { hasText: "Presses and choices" }).evaluate((el) => el.getBoundingClientRect().top + scrollY)
-) - 44;
-const PARK = { x: 1010, y: 560 };
+const stageY = (await topOf("#tune")) - 60;
+const everyY = (await topOf("#every")) - 50;
+// The segmented control and the rating sit in different rows: scroll so both are in view.
+const markupY = await page.evaluate((height) => {
+  const top = (el) => el.getBoundingClientRect().top + scrollY;
+  const calendar = [...document.querySelectorAll("button")].find((b) => b.textContent.includes("Calendar"));
+  const star = document.querySelector('[aria-label="5 out of 5"]');
+  const first = Math.min(top(calendar), top(star));
+  const last = Math.max(top(calendar) + calendar.offsetHeight, top(star) + star.offsetHeight);
+  return Math.round((first + last) / 2 - height / 2);
+}, VIEW.height);
+const PARK = { x: 790, y: 528 };
 
 await page.evaluate((top) => window.scrollTo(0, top), stageY);
 await page.mouse.move(PARK.x, PARK.y);
@@ -197,10 +207,19 @@ async function still(name, y) {
 }
 // The pointer is the recorder's own, so the stills are taken without it.
 await page.evaluate(() => document.documentElement.lastElementChild.remove());
+// The page's layout changes with the window, so every place is measured again.
+await page.setViewportSize(STILL_VIEW);
+await page.waitForTimeout(500);
 await still("woodnote-hero", 0);
-await still("woodnote-kits", stageY);
-await still("woodnote-every-sound", everyY);
-await still("woodnote-markup", markupY);
+await still("woodnote-kits", (await topOf("#tune")) - 90);
+// Placed so that the list is alone in the picture, between the section before it and the one after.
+await still("woodnote-every-sound", (await topOf("#every")) - 122);
+await still(
+  "woodnote-markup",
+  Math.round(
+    await page.locator("h3", { hasText: "Presses and choices" }).evaluate((el) => el.getBoundingClientRect().top + scrollY)
+  ) - 44
+);
 await still("woodnote-own-sounds", (await topOf("#own")) - 90);
 await browser.close();
 
