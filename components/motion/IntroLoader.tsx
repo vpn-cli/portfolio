@@ -5,13 +5,7 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import type Lenis from "lenis";
 import { markPageRevealed, whenRevealIs } from "@/lib/page-reveal";
-import {
-  isSoundEnabled,
-  isSoundLive,
-  playOnArrival,
-  prepareSound,
-  primeSound,
-} from "@/components/feedback/sound";
+import { isSoundEnabled, isSoundUnlocked, playSound, prepareSound } from "@/components/feedback/sound";
 import "./loader.css";
 
 gsap.registerPlugin(useGSAP);
@@ -93,7 +87,7 @@ export function IntroLoader({
         }
         onRevealRef.current();
         markPageRevealed();
-        playOnArrival("landing", ARRIVAL_WAIT_MS);
+        playSound("landing", { waitMs: ARRIVAL_WAIT_MS });
       };
 
       const finish = () => {
@@ -153,7 +147,7 @@ export function IntroLoader({
       // has turned sounds off, or in a browser driven by a test.
       let stopAsking = () => {};
       const mustAsk = () =>
-        isSoundEnabled() && !isSoundLive() && !navigator.userActivation?.hasBeenActive && !navigator.webdriver;
+        isSoundEnabled() && !isSoundUnlocked() && !navigator.userActivation?.hasBeenActive && !navigator.webdriver;
 
       const enter = contextSafe!(() => {
         if (!mustAsk()) return leave();
@@ -166,7 +160,7 @@ export function IntroLoader({
 
         const go = () => {
           stopAsking();
-          primeSound();
+          prepareSound();
           leave();
         };
         const onKey = (event: KeyboardEvent) => {

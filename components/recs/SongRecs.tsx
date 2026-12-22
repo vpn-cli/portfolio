@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SiSpotify } from "react-icons/si";
 import { Check } from "lucide-react";
 import { notify } from "@/components/feedback/notify";
-import { playSound, primeSound } from "@/components/feedback/sound";
+import { playSound, prepareSound } from "@/components/feedback/sound";
 import { LENIS_EXPO_EASING, useLenisInstance } from "@/components/motion/SmoothScrollProvider";
 import { trackEvent } from "@/lib/analytics";
 import { AVATAR_IDS, REC_LIMITS, type Rec, type RecFeed, type TrackResult } from "@/lib/recs-shared";
@@ -399,7 +399,7 @@ export function SongRecs() {
     event.preventDefault();
     if (sending) return;
     // Inside the press, so the browser lets the "added" sound play after the network wait.
-    primeSound(true);
+    prepareSound(true);
     const name = profile.name.trim();
     const text = note.trim();
     if (!name) {
