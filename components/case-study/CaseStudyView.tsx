@@ -446,7 +446,9 @@ export function CaseStudyView({ project }: { project: CaseStudy }) {
               <div id="figures" className="cs-block">
                 <div className="cs-intro">
                   <p className="cs-hand">the figures</p>
-                  <h2 className="cs-h2">Measured system behavior across benchmarks and fault injections</h2>
+                  <h2 className="cs-h2">
+                    {project.figuresClaim ?? "Measured system behavior across benchmarks and fault injections"}
+                  </h2>
                 </div>
 
                 <CaseStudyFigures figures={project.figures} />

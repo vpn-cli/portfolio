@@ -161,6 +161,8 @@ export interface CaseStudy {
     caption: string;
   };
   problemVisualCaption?: string;
+  /** The heading over the figures, for a project whose figures aren't benchmarks. */
+  figuresClaim?: string;
   links: {
     demo?: string;
     repo?: string;
@@ -1810,5 +1812,529 @@ if (batchFailed) {
     image: "/projects/stream-mart.png",
     githubUrl: "https://github.com/vpn-cli/streammart",
     liveUrl: "https://github.com/vpn-cli/streammart#verified-benchmarks-full-drain-results-only",
+  },
+  {
+    slug: "woodnote",
+    title: "woodnote",
+    hookPitch:
+      "I turned this site's interface sounds into an npm package: 39 sounds made with the Web Audio API, all in one key, with no audio files and no dependencies.",
+    tagline:
+      "An npm package of interface sounds made with the Web Audio API: 39 sounds in one key, four kits, and no audio files to load.",
+    category: "Open Source & Web Audio",
+    year: "2026",
+    role: "Author & Maintainer",
+    timeline: "Dec 2026",
+    stack: [
+      "TypeScript",
+      "Web Audio API",
+      "React",
+      "Node.js test runner",
+      "Playwright",
+      "jsdom",
+      "GitHub Actions",
+      "npm",
+    ],
+    heroClip: {
+      mp4: "/projects/woodnote/woodnote-demo.mp4",
+      webm: "/projects/woodnote/woodnote-demo.webm",
+      poster: "/projects/woodnote/woodnote-demo-poster.webp",
+      caption:
+        "Recorded on the live demo: the bars are struck on each of the four kits, then sounds are played by name and from ordinary controls. This clip is silent; the demo is where to hear them.",
+    },
+    problemVisualCaption:
+      "The same sounds, first as two files inside this site, then as a package any page can install.",
+    figuresClaim: "What it adds to a page, how a press becomes a sound, and how a release ships",
+    links: {
+      demo: "https://vpn-cli.github.io/woodnote/",
+      repo: "https://github.com/vpn-cli/woodnote",
+      readme: "https://github.com/vpn-cli/woodnote#readme",
+    },
+    metrics: [
+      {
+        value: "39",
+        label: "Sounds, with no audio files",
+        howMeasured:
+          "SOUND_NAMES in the published package lists 39 names, and README.md describes each one. Every sound is made in the browser with the Web Audio API as it plays.",
+      },
+      {
+        value: "10.5 kB",
+        label: "Whole library, minified and gzipped",
+        howMeasured:
+          "README.md, measured with esbuild: playSound alone adds about 7 kB to a page, attachSounds with a sound switch 9 kB, and everything 10.5 kB. package.json lists no dependencies.",
+      },
+      {
+        value: "99",
+        label: "Tests passing in CI",
+        howMeasured:
+          "The GitHub Actions CI run on main at commit cc7599b: node --test reports 99 tests and 99 passed. One of them renders every sound in every kit in Chrome and checks that it makes sound, stays under full scale and has no broken samples.",
+      },
+    ],
+    situation: {
+      heading: "The sounds lived inside one site, and nothing else could use them",
+      summary:
+        "This portfolio's interface sounds started as part of its own source: an engine in one file and, in another, the rules for which press makes which sound. They worked here. To use them anywhere else meant copying the files and rewriting the parts that assumed this site.",
+      constraints: [
+        "The engine and the press rules were files in the portfolio, so another project could only copy them",
+        "Every note was fixed in D major, on one set of instruments",
+        "The visitor's sound setting was saved under this site's own storage key",
+        "A browser allows sound only after a visitor's first press, and a page the package has never seen can ask for sound at any time",
+      ],
+    },
+    task: {
+      heading: "Make it a package that works on a page I have never seen",
+      summary:
+        "Move the engine and the press rules into a package with no dependencies, let a page get its sounds from the markup it already has, add kits, keys and scales without changing how the defaults sound, and release it through CI so nothing reaches npm without approval.",
+      objectives: [
+        {
+          title: "Sounds from the markup",
+          target: "One call: attachSounds()",
+          detail:
+            "Pick each sound from what a control already tells screen readers (a tab, a switch, something that opens), so most pages need no sound code at all.",
+        },
+        {
+          title: "Small enough to add anywhere",
+          target: "10.5 kB, 0 dependencies",
+          detail:
+            "No audio files and nothing else to install. A bundler leaves out the React parts and the WAV export unless a page uses them.",
+        },
+        {
+          title: "Releases that wait for approval",
+          target: "Tested, then staged on npm",
+          detail:
+            "A GitHub release runs the tests and stages the version on npm through trusted publishing. It goes live only after it is approved on npmjs.com.",
+        },
+      ],
+    },
+    figures: [
+      {
+        id: "woodnote-sizes",
+        kind: "bar-comparison",
+        figureNumber: "Figure 1",
+        title: "What woodnote adds to a page, minified and gzipped",
+        caption:
+          "Measured with esbuild. The README said 19 kB until the commit that measured the sizes corrected it.",
+        source: "README.md · commit fa5f86b",
+        unit: "kB",
+        seriesLabels: ["Size added to a page, in kB"],
+        groups: [
+          {
+            label: "By what a page imports",
+            bars: [
+              {
+                label: "playSound alone",
+                value: 7,
+                displayValue: "about 7 kB",
+                note: "Play sounds by name from your own code",
+              },
+              {
+                label: "attachSounds with a sound switch",
+                value: 9,
+                displayValue: "9 kB",
+                note: "Every press on the page is heard, and visitors can turn sound off",
+              },
+              {
+                label: "Everything",
+                value: 10.5,
+                displayValue: "10.5 kB",
+                note: "No audio files and no dependencies on top of this",
+                highlight: true,
+              },
+              {
+                label: "What the README said before",
+                value: 19,
+                displayValue: "19 kB",
+                note: "Replaced by the measured sizes in fa5f86b",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "woodnote-press-flow",
+        kind: "flow-diagram",
+        figureNumber: "Figure 2",
+        title: "From a press to a sound",
+        caption:
+          "One call to attachSounds() sets this up for a whole page. Nothing in the page's markup has to name a sound.",
+        source: "src/attach.ts · src/cues.ts · src/tuning.ts · src/synth.ts",
+        lanes: [
+          {
+            stage: "1. Press",
+            component: "attachSounds()",
+            mechanism: "Listens on the document for presses, changes, arrow keys and slider moves",
+            guarantee: "A touch is heard only if it turns out to be a tap, not a scroll",
+          },
+          {
+            stage: "2. Cue",
+            component: "cueFor(element)",
+            mechanism: "Reads the role, aria-checked, aria-selected, aria-pressed, aria-expanded and data-sound",
+            guarantee: "The sound fits the control with no sound code in the page",
+            highlight: true,
+          },
+          {
+            stage: "3. Note",
+            component: "note(n)",
+            mechanism: "The nth note of the chosen pentatonic scale, counted from the key's root near D4",
+            guarantee: "Every tuned sound except error stays in one key",
+            highlight: true,
+          },
+          {
+            stage: "4. Sound",
+            component: "buildEngine()",
+            mechanism: "The kit's instruments, a room, and a limiter in front of the speakers",
+            guarantee: "A burst of quick presses never gets loud",
+          },
+        ],
+        branchNote: {
+          trigger: "A sound is asked for before the visitor's first press",
+          fallback: "It plays if audio starts within half a second, and is dropped otherwise",
+          outcome: "No pile of late sounds on the first press",
+        },
+      },
+      {
+        id: "woodnote-release-flow",
+        kind: "flow-diagram",
+        figureNumber: "Figure 3",
+        title: "From a tag to npm",
+        caption:
+          "The first version was published by hand, because npm can only trust a workflow for a package that already exists. Every release since has gone this way.",
+        source: ".github/workflows/release.yml · RELEASING.md",
+        lanes: [
+          {
+            stage: "1. Tag",
+            component: "npm version",
+            mechanism: "Commits and tags the new version; a GitHub release is published from the tag",
+            guarantee: "The release tag has to match package.json",
+          },
+          {
+            stage: "2. Test",
+            component: "typecheck + npm test",
+            mechanism: "The type check and all 99 tests, with the sounds rendered in Chrome on the runner",
+            guarantee: "A failing test stops the release",
+          },
+          {
+            stage: "3. Stage",
+            component: "npm stage publish",
+            mechanism: "npm trusted publishing from GitHub Actions, allowed to stage and nothing more",
+            guarantee: "No npm token is stored anywhere",
+            highlight: true,
+          },
+          {
+            stage: "4. Approve",
+            component: "Staged Packages on npmjs.com",
+            mechanism: "The staged version is checked and approved with a security key",
+            guarantee: "Nothing reaches npm without that approval",
+            highlight: true,
+          },
+        ],
+        branchNote: {
+          trigger: "The tag and package.json disagree",
+          fallback: "The job fails at its first check, before anything is built",
+          outcome: "Nothing is staged",
+        },
+      },
+    ],
+    result: {
+      heading: "On npm as woodnote, and this site now runs on it",
+      summary:
+        "The package is published on npm and GitHub Packages, with a live demo. This portfolio deleted its own copy of the engine and imports the package, so the sounds on this site are woodnote.",
+      outcomes: [
+        {
+          metric: "Where the sounds live",
+          before: "Files inside this portfolio: the engine, and 77 lines of rules for which press makes which sound",
+          after: "An npm package. The commit that moved this site onto it removed 949 lines and added 13",
+          source: "Portfolio commit a0fa32f",
+        },
+        {
+          metric: "What they can sound like",
+          before: "One key, D major, on one set of instruments",
+          after: "4 kits, 12 keys and 3 pentatonic scales, with the defaults sounding as they did",
+          source: "README.md · src/tuning.ts",
+        },
+        {
+          metric: "How a version ships",
+          before: "The first version, published by hand",
+          after: "Tested in CI, staged through trusted publishing, and approved on npmjs.com",
+          source: "RELEASING.md · release.yml",
+        },
+      ],
+    },
+    problemClaim: "Good sounds, usable on one website only",
+    problemText:
+      "The sounds were written for this portfolio and lived in its source. Reusing them meant copying files and rewriting whatever assumed this site.",
+    problemComparison: {
+      before: {
+        title: "Sounds inside the portfolio",
+        points: [
+          "An engine file and a 77-line file of press rules in the site's own source",
+          "One key, D major, and one set of instruments",
+          "The visitor's setting saved under this site's storage key",
+          "No way to get the sounds as audio files",
+        ],
+      },
+      after: {
+        title: "woodnote on npm",
+        points: [
+          "npm i woodnote, with no dependencies and no audio files",
+          "attachSounds() picks each sound from roles and ARIA states",
+          "4 kits, 12 keys and 3 pentatonic scales",
+          "Every sound can be written as a WAV file, in a browser or from the command line",
+        ],
+      },
+    },
+    architectureClaim: "A press becomes a cue, a cue becomes notes, and the kit plays them",
+    architectureText:
+      "attachSounds listens for presses and asks cueFor which sound fits the control. The sound asks for its notes by their place in the scale, and the engine plays them on the kit's instruments, through a room and a limiter.",
+    architectureNodes: [
+      {
+        id: "attach",
+        title: "Press listener",
+        subtitle: "attachSounds()",
+        tech: "DOM events",
+        role: "Hears presses, changes, arrow keys and slider moves.",
+        screenshotUrl: "/projects/woodnote/woodnote-markup.webp",
+        screenshotCaption:
+          "Controls on the demo. None of them names a sound unless it wants a particular one.",
+        codeSnippet: {
+          filename: "src/attach.ts",
+          language: "typescript",
+          code: `// A finger that lands on a link may be starting a scroll, so a touch is heard on the click it turns
+// into, and not at all if it turns into a scroll. Its sound is still chosen as the finger lands, when
+// a mouse press's is, before the control has changed.
+let touched: { el: Element; cue: Cue } | null = null;
+
+const handlePointer = (event: Event) => {
+  const pointer = event as PointerEvent;
+  touched = null;
+  if (pointer.button !== 0) return;
+  if (pointer.pointerType === "touch") {
+    const el = pressableAt(pointer.target);
+    const cue = el ? cueFor(el) : null;
+    if (el && cue) touched = { el, cue };
+    return;
+  }
+  press(pointer.target, pointer.clientX / window.innerWidth);
+};`,
+          explanation:
+            "A mouse press is heard at once, from the side of the screen it happened on. A touch waits until the browser knows it was a tap.",
+        },
+      },
+      {
+        id: "cues",
+        title: "Cue rules",
+        subtitle: "cueFor(element)",
+        tech: "Roles & ARIA states",
+        role: "Picks the sound from what the control tells screen readers.",
+        codeSnippet: {
+          filename: "src/cues.ts",
+          language: "typescript",
+          code: `const role = el.getAttribute("role");
+// On or off, whatever it is drawn as: a switch, a checkbox built from a button, a menu's checkbox item.
+if (role === "switch" || role === "checkbox" || role === "menuitemcheckbox") {
+  return { name: el.getAttribute("aria-checked") === "true" ? "deselect" : "select", step: 2 };
+}
+
+const chosen = el.getAttribute("aria-selected") ?? el.getAttribute("aria-checked");
+if (role === "tab" || role === "radio" || role === "option" || role === "menuitemradio" || chosen !== null) {
+  return chosen === "true" ? { name: "tap" } : choosing(el);
+}`,
+          explanation:
+            "A switch plays select or deselect. A tab, radio or option plays select on the note of its place in the group, and the one already chosen only taps.",
+        },
+      },
+      {
+        id: "tuning",
+        title: "One key",
+        subtitle: "note(n)",
+        tech: "Pentatonic scales",
+        role: "Gives every sound its notes from one scale.",
+        screenshotUrl: "/projects/woodnote/woodnote-kits.webp",
+        screenshotCaption:
+          "The demo's bars are the notes behind select. The kit, key and scale chosen here move every sound on the page.",
+        codeSnippet: {
+          filename: "src/tuning.ts",
+          language: "typescript",
+          code: `/** Each scale's five notes, in semitones above its root. */
+export const SCALES: Record<ScaleName, readonly number[]> = {
+  major: [0, 2, 4, 7, 9],
+  minor: [0, 3, 5, 7, 10],
+  suspended: [0, 2, 5, 7, 10],
+};
+
+/** The nth note of the scale counted from the root: 5 is an octave up, -5 an octave down. */
+export function note(n: number) {
+  const degrees = SCALES[getSoundConfig().scale];
+  const octave = Math.floor(n / 5);
+  const degree = ((n % 5) + 5) % 5;
+  return root() * Math.pow(2, octave + degrees[degree] / 12);
+}`,
+          explanation:
+            "Sounds ask for a note by its place in the scale, so changing the key or the scale moves all of them together.",
+        },
+      },
+      {
+        id: "engine",
+        title: "Kit & engine",
+        subtitle: "buildEngine()",
+        tech: "Web Audio API",
+        role: "Plays the notes on the kit's instruments, through a limiter.",
+        screenshotUrl: "/projects/woodnote/woodnote-every-sound.webp",
+        screenshotCaption: "All 39 sounds on the demo. Each one is made in the browser as it plays.",
+        codeSnippet: {
+          filename: "src/synth.ts",
+          language: "typescript",
+          code: `// A limiter, so a burst of quick presses never gets loud. Its automatic make-up gain is
+// taken back by the master level.
+const limiter = ctx.createDynamicsCompressor();
+limiter.threshold.value = -6;
+limiter.knee.value = 6;
+limiter.ratio.value = 12;
+limiter.attack.value = 0.002;
+limiter.release.value = 0.1;`,
+          explanation:
+            "Four kits (wood, glass, felt and chip) change the instruments without changing the tune, and are balanced to about the same loudness.",
+        },
+      },
+      {
+        id: "define",
+        title: "Your own sounds",
+        subtitle: "defineSound()",
+        tech: "The same instruments",
+        role: "Lets a page make sounds of its own that stay in key.",
+        screenshotUrl: "/projects/woodnote/woodnote-own-sounds.webp",
+        screenshotCaption:
+          "A sound made on the demo with defineSound, beside the code that makes it.",
+        codeSnippet: {
+          filename: "README.md",
+          language: "javascript",
+          code: `import { defineSound, playSound } from "woodnote";
+
+const coin = defineSound("coin", {
+  room: 0.2,
+  play({ mallet, chime, note }) {
+    mallet(note(5));
+    chime(note(10), { at: 0.08 });
+  },
+});
+
+playSound(coin);`,
+          explanation:
+            "A sound of your own plays on the kit, in the key and scale in use. If it throws, the error is reported and the page carries on.",
+        },
+      },
+    ],
+    decisionsClaim: "Four choices that shaped the package",
+    decisionsText: "Each one gives something up, and the README says what.",
+    decisions: [
+      {
+        chosenOver: "Chose to make every sound in the browser over shipping recorded audio files",
+        tradeoffSummary:
+          "Nothing to download and no two presses quite alike, but every sound has to be built from oscillators and noise.",
+        optionsConsidered: [
+          "Recorded audio files, fetched and played back",
+          "Sounds made with the Web Audio API as they play",
+        ],
+        problemFaced:
+          "Recorded files have to be loaded before they can be heard, and a recording sounds exactly the same on every press.",
+        fullReasoning:
+          "Building each sound from the kit's instruments keeps the whole library at 10.5 kB with no files to load, lets a kit, key or scale change every sound at once, and lets each one drift a little so it is never quite the same twice. Where Web Audio can't run, the same code writes the sounds as WAV files.",
+      },
+      {
+        chosenOver: "Chose one pentatonic scale for every tuned sound over tuning each sound on its own",
+        tradeoffSummary:
+          "Any two sounds agree, together or one after the other. Only error is allowed to leave the key.",
+        optionsConsidered: [
+          "Tune each sound separately",
+          "One pentatonic scale shared by all of them, D major unless a page picks another",
+        ],
+        problemFaced:
+          "Interface sounds land on top of each other all the time, and notes that don't belong together clash.",
+        fullReasoning:
+          "Every tuned sound asks for a note by its place in the scale, so they keep agreeing when the key or the scale changes. error plays two falling notes just outside the scale on purpose: it is the one sound meant not to resolve.",
+      },
+      {
+        chosenOver: "Chose to read roles and ARIA states over asking for a sound on every control",
+        tradeoffSummary:
+          "Most pages need one call and no sound markup, as long as their controls say what they are.",
+        optionsConsidered: [
+          "A data-sound attribute on every control",
+          "Pick the sound from the role and state the control already has, with data-sound to choose a particular one",
+        ],
+        problemFaced:
+          "Naming a sound on every button, tab and switch is markup most pages would never add.",
+        fullReasoning:
+          "cueFor reads what the control already tells screen readers: a switch plays select or deselect, a tab plays select on the note of its place, something that opens plays expand or collapse. data-sound still names a particular sound, and data-sound=\"none\" silences everything inside an element.",
+      },
+      {
+        chosenOver: "Chose staged npm releases through trusted publishing over publishing with a stored token",
+        tradeoffSummary:
+          "Every release waits for an approval with a security key, and no npm token is stored anywhere.",
+        optionsConsidered: [
+          "Publish by hand for every release",
+          "Publish from CI with an npm token kept in the repository's secrets",
+          "CI stages the version through trusted publishing, and it is approved on npmjs.com",
+        ],
+        problemFaced:
+          "A workflow that can publish on its own would publish whatever it was given, including after being compromised.",
+        fullReasoning:
+          "Publishing a GitHub release runs the tests, checks that the tag matches package.json, then stages the version. The trusted publisher may only stage, so nothing reaches npm without an approval. GitHub Packages gets the same build straight away.",
+      },
+    ],
+    bugsClaim: "Four bugs, and the commits that fixed them",
+    bugsText: "Real bugs from the package's history, found on real pages and in real browsers.",
+    bugs: [
+      {
+        title: "The first sound on a page was 5 to 12 dB quieter than the rest",
+        symptom:
+          "The first press on a page, and the first after a kit change, came out much quieter than every press after it.",
+        cause:
+          "A new limiter in Chrome starts fully pressed down and lets go over its release time, so it held the first sound down.",
+        fix: "For its first 100 ms the limiter is slow to press down and quick to let go, so nothing in that time is held under it.",
+        commitHash: "9b8c00e",
+        commitUrl: "https://github.com/vpn-cli/woodnote/commit/9b8c00e",
+      },
+      {
+        title: "Sounds asked for before the first press all played at once on it",
+        symptom:
+          "Every sound a page asked for before the visitor's first press played together on that press, late and 13 dB louder than a press.",
+        cause:
+          "While a browser holds audio its clock stands still, so everything scheduled in that time lands on the same moment.",
+        fix: "A sound plays if audio is running or starts within half a second, and is dropped otherwise. Repeats are timed by the wall clock.",
+        commitHash: "8fec82d",
+        commitUrl: "https://github.com/vpn-cli/woodnote/commit/8fec82d",
+      },
+      {
+        title: "Scrolling on a touch screen played a tap",
+        symptom: "A finger that landed on a link to scroll the page made a sound.",
+        cause:
+          "A press was heard as the pointer went down, before the browser knew whether the touch was a tap or a scroll.",
+        fix: "A touch is heard on the click it turns into, with its sound chosen as the finger lands, and not at all if it turns into a scroll.",
+        commitHash: "2743d05",
+        commitUrl: "https://github.com/vpn-cli/woodnote/commit/2743d05",
+      },
+      {
+        title: "A checkbox with role=\"switch\" was heard twice",
+        symptom:
+          "Pressing an <input type=\"checkbox\" role=\"switch\"> played two sounds, and the pair rose when it was turned off.",
+        cause:
+          "The input matched the list of things that can be pressed, so its press played select and its change played select or deselect.",
+        fix: "Inputs that are heard through their change event are skipped at the press.",
+        commitHash: "cb8180c",
+        commitUrl: "https://github.com/vpn-cli/woodnote/commit/cb8180c",
+      },
+    ],
+    nextStepsClaim: "What I would build next and where to hear it",
+    nextStepsText:
+      "Release 1.0. The README keeps three older function names working until then, and 1.0 removes them.",
+    learningStatement:
+      "A sound that plays on every press has to be measured as well as heard. The quiet first press and the pile-up on it were both numbers, 5 to 12 dB and 13 dB, before they were fixes.",
+    tryItSteps: [
+      "Open the demo at vpn-cli.github.io/woodnote and press anything in the sample card.",
+      "Strike the bars, then change the kit, the key or the scale and strike them again.",
+      "Add it to a page of your own: npm i woodnote, then call attachSounds().",
+    ],
+    image: "/projects/woodnote/woodnote-demo-poster.webp",
+    githubUrl: "https://github.com/vpn-cli/woodnote",
+    liveUrl: "https://vpn-cli.github.io/woodnote/",
   },
 ];

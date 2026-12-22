@@ -17,6 +17,92 @@ interface ProblemSplitVisualProps {
   caption?: string;
 }
 
+interface SplitSide {
+  stat: string;
+  heading: string;
+  rowLeft: string;
+  rowRight: string;
+  line: string;
+  foot: string;
+}
+
+// What the two cards say for each project. `step` counts 0, 1, 2 while the card is on screen;
+// Sportz uses it to walk through what went wrong before.
+const SPLIT: Record<string, { before: (step: number) => SplitSide; after: SplitSide }> = {
+  appforge: {
+    before: () => ({
+      stat: "Syntax & SQL Risk",
+      heading: "Unchecked JSX eval() & Legacy DDL",
+      rowLeft: "Copilot & Schema",
+      rowRight: "Unchecked AST",
+      line: "Unvalidated JSX + raw SQL strings",
+      foot: "Fragile generation & DDL",
+    }),
+    after: {
+      stat: "81.4% Eval Pass",
+      heading: "Strict Zod AST & Parameterized DDL",
+      rowLeft: "Pre-Chunk Failover",
+      rowRight: "92.8% valid nodes",
+      line: "format('%I') DDL + Clerk RLS (192 tests)",
+      foot: "Zero eval() · mobile Lighthouse 46 → 86",
+    },
+  },
+  sockets: {
+    before: (step) => ({
+      stat: step === 1 ? "N DB Queries" : "Isolated State",
+      heading: "Single-Node Map & Uncoalesced Replay",
+      rowLeft: "Reconnect & Outage",
+      rowRight: step === 2 ? "Duplicate Echo" : "Stampede",
+      line: "1,000 clients = 1,000 Postgres queries",
+      foot: "Single-instance bottleneck",
+    }),
+    after: {
+      stat: "0 / 625k Lost",
+      heading: "Redis 7 Cluster & Coalesced Replay",
+      rowLeft: "500-Seq Dedupe + Coalescing",
+      rowRight: "98.649% ≤ 400ms",
+      line: "1,000 gap requests = 1 Postgres query",
+      foot: "0.0ms server event-loop lag",
+    },
+  },
+  "stream-mart": {
+    before: () => ({
+      stat: "48.42 /s Cap",
+      heading: "Per-Message eachMessage Commits",
+      rowLeft: "Consumer Pipeline",
+      rowRight: "7,420 Lag @ 30s",
+      line: "24.22ms/msg (99.7% Postgres I/O)",
+      foot: "154.33s lag catch-up",
+    }),
+    after: {
+      stat: "320 /s (+6.6×)",
+      heading: "SKIP LOCKED & eachBatch + DLQ",
+      rowLeft: "1 SQL Tx / Batch",
+      rowRight: "0 msgs lag @ 30s",
+      line: "Poison pills isolated to payment-successful.DLQ",
+      foot: "0 lag in all 3 services · 4/4 CI tests",
+    },
+  },
+  woodnote: {
+    before: () => ({
+      stat: "1 website",
+      heading: "Sounds inside the portfolio",
+      rowLeft: "Where they lived",
+      rowRight: "2 source files",
+      line: "An engine file + 77 lines of press rules",
+      foot: "Only this site could use them",
+    }),
+    after: {
+      stat: "39 sounds",
+      heading: "woodnote on npm",
+      rowLeft: "npm i woodnote",
+      rowRight: "10.5 kB",
+      line: "attachSounds() reads roles and ARIA states",
+      foot: "0 dependencies · 99 tests in CI",
+    },
+  },
+};
+
 export function ProblemSplitVisual({ before, after, slug, caption }: ProblemSplitVisualProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [showDetails, setShowDetails] = useState(false);
@@ -55,6 +141,10 @@ export function ProblemSplitVisual({ before, after, slug, caption }: ProblemSpli
     return () => clearInterval(interval);
   }, [reducedMotion, isVisible]);
 
+  const copy = SPLIT[slug] ?? SPLIT.appforge;
+  const was = copy.before(step);
+  const now = copy.after;
+
   return (
     <div ref={containerRef} className="cs-split">
       <div className="cs-split-pair">
@@ -62,62 +152,22 @@ export function ProblemSplitVisual({ before, after, slug, caption }: ProblemSpli
         <div className="cs-tile cs-side">
           <div className="cs-side-top">
             <span className="cs-hand">before</span>
-            <span className="cs-side-stat">
-              {slug === "sockets"
-                ? step === 1
-                  ? "N DB Queries"
-                  : "Isolated State"
-                : slug === "stream-mart"
-                ? "48.42 /s Cap"
-                : "Syntax & SQL Risk"}
-            </span>
+            <span className="cs-side-stat">{was.stat}</span>
           </div>
 
-          <h3 className="cs-h3">
-            {slug === "sockets"
-              ? "Single-Node Map & Uncoalesced Replay"
-              : slug === "stream-mart"
-              ? "Per-Message eachMessage Commits"
-              : "Unchecked JSX eval() & Legacy DDL"}
-          </h3>
+          <h3 className="cs-h3">{was.heading}</h3>
 
           <div className="cs-well cs-readout">
             <div className="cs-readout-row">
-              <span>
-                {slug === "sockets"
-                  ? "Reconnect & Outage"
-                  : slug === "stream-mart"
-                  ? "Consumer Pipeline"
-                  : "Copilot & Schema"}
-              </span>
-              <span>
-                {slug === "sockets"
-                  ? step === 2
-                    ? "Duplicate Echo"
-                    : "Stampede"
-                  : slug === "stream-mart"
-                  ? "7,420 Lag @ 30s"
-                  : "Unchecked AST"}
-              </span>
+              <span>{was.rowLeft}</span>
+              <span>{was.rowRight}</span>
             </div>
-            <p className="cs-readout-line">
-              {slug === "sockets"
-                ? "1,000 clients = 1,000 Postgres queries"
-                : slug === "stream-mart"
-                ? "24.22ms/msg (99.7% Postgres I/O)"
-                : "Unvalidated JSX + raw SQL strings"}
-            </p>
+            <p className="cs-readout-line">{was.line}</p>
           </div>
 
           <p className="cs-side-foot">
             <XCircle aria-hidden="true" />
-            <span>
-              {slug === "sockets"
-                ? "Single-instance bottleneck"
-                : slug === "stream-mart"
-                ? "154.33s lag catch-up"
-                : "Fragile generation & DDL"}
-            </span>
+            <span>{was.foot}</span>
           </p>
         </div>
 
@@ -129,58 +179,22 @@ export function ProblemSplitVisual({ before, after, slug, caption }: ProblemSpli
         <div className="cs-tile cs-ink cs-side">
           <div className="cs-side-top">
             <span className="cs-hand">after</span>
-            <span className="cs-side-stat">
-              {slug === "sockets"
-                ? "0 / 625k Lost"
-                : slug === "stream-mart"
-                ? "320 /s (+6.6×)"
-                : "81.4% Eval Pass"}
-            </span>
+            <span className="cs-side-stat">{now.stat}</span>
           </div>
 
-          <h3 className="cs-h3">
-            {slug === "sockets"
-              ? "Redis 7 Cluster & Coalesced Replay"
-              : slug === "stream-mart"
-              ? "SKIP LOCKED & eachBatch + DLQ"
-              : "Strict Zod AST & Parameterized DDL"}
-          </h3>
+          <h3 className="cs-h3">{now.heading}</h3>
 
           <div className="cs-well cs-readout">
             <div className="cs-readout-row">
-              <span>
-                {slug === "sockets"
-                  ? "500-Seq Dedupe + Coalescing"
-                  : slug === "stream-mart"
-                  ? "1 SQL Tx / Batch"
-                  : "Pre-Chunk Failover"}
-              </span>
-              <span>
-                {slug === "sockets"
-                  ? "98.649% ≤ 400ms"
-                  : slug === "stream-mart"
-                  ? "0 msgs lag @ 30s"
-                  : "92.8% valid nodes"}
-              </span>
+              <span>{now.rowLeft}</span>
+              <span>{now.rowRight}</span>
             </div>
-            <p className="cs-readout-line">
-              {slug === "sockets"
-                ? "1,000 gap requests = 1 Postgres query"
-                : slug === "stream-mart"
-                ? "Poison pills isolated to payment-successful.DLQ"
-                : "format('%I') DDL + Clerk RLS (192 tests)"}
-            </p>
+            <p className="cs-readout-line">{now.line}</p>
           </div>
 
           <p className="cs-side-foot">
             <CheckCircle2 aria-hidden="true" />
-            <span>
-              {slug === "sockets"
-                ? "0.0ms server event-loop lag"
-                : slug === "stream-mart"
-                ? "0 lag in all 3 services · 4/4 CI tests"
-                : "Zero eval() · mobile Lighthouse 46 → 86"}
-            </span>
+            <span>{now.foot}</span>
           </p>
         </div>
       </div>

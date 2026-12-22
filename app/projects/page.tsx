@@ -99,8 +99,8 @@ export default function ProjectsPage() {
             data-reveal-order="2.5"
             className="mt-8 max-w-[52ch] text-[18px] sm:text-[20px] leading-[1.5] text-[var(--text-primary)]"
           >
-            Three projects: an AI app builder, a live sports engine, and an event-driven store. Each one links to a
-            case study that shows how every number was measured.
+            Four projects: an AI app builder, a live sports engine, an event-driven store, and the sounds this site
+            makes, as an npm package. Each one links to a case study that shows where every number came from.
           </p>
         </section>
       </div>
