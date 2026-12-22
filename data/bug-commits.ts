@@ -577,5 +577,214 @@ export const BUG_COMMITS: Record<string, BugCommit> = {
         ]
       ]
     }
+  },
+  "9b8c00e": {
+    "subject": "fix: a new engine's first sound is as loud as the ones after it",
+    "date": "2026-12-22",
+    "files": [
+      {
+        "path": "test/browser.test.mjs",
+        "add": 18,
+        "del": 10
+      },
+      {
+        "path": "src/synth.ts",
+        "add": 9,
+        "del": 0
+      }
+    ],
+    "moreFiles": 0,
+    "totals": {
+      "add": 27,
+      "del": 10,
+      "count": 2
+    },
+    "excerpt": {
+      "file": "src/synth.ts",
+      "hunks": [
+        [
+          "   limiter.ratio.value = 12;",
+          "   limiter.attack.value = 0.002;",
+          "   limiter.release.value = 0.1;",
+          "+  // A new limiter in Chrome starts fully pressed down and lets go over its release, holding the first",
+          "+  // sound 5 to 12 dB down: the first press on a page, or the first after a kit changes. For its first",
+          "+  // 100 ms it is slow to press down and quick to let go, so nothing in that time is held under it.",
+          "+  // (0.001, not 0, in case a browser divides by it.)",
+          "+  const now = ctx.currentTime;",
+          "+  limiter.attack.setValueAtTime(1, now);",
+          "+  limiter.attack.setValueAtTime(0.002, now + 0.1);",
+          "+  limiter.release.setValueAtTime(0.001, now);",
+          "+  limiter.release.setValueAtTime(0.1, now + 0.1);",
+          "   const master = ctx.createGain();",
+          "   master.gain.value = level;",
+          "   limiter.connect(master).connect(ctx.destination);"
+        ]
+      ]
+    }
+  },
+  "8fec82d": {
+    "subject": "fix: sounds asked for before the first press no longer pile up on it",
+    "date": "2026-12-23",
+    "files": [
+      {
+        "path": "src/sounds.ts",
+        "add": 35,
+        "del": 20
+      },
+      {
+        "path": "test/browser.test.mjs",
+        "add": 39,
+        "del": 0
+      },
+      {
+        "path": "README.md",
+        "add": 1,
+        "del": 1
+      }
+    ],
+    "moreFiles": 0,
+    "totals": {
+      "add": 75,
+      "del": 21,
+      "count": 3
+    },
+    "excerpt": {
+      "file": "src/sounds.ts",
+      "hunks": [
+        [
+          "+/** How long a sound asked for while the browser holds audio may wait for it. Any later, it is stale. */",
+          "+const FRESH_MS = 500;"
+        ],
+        [
+          " export function playSound(name: PlayableSound, options: SoundOptions = {}) {",
+          "   if (!known(name) || (!isSoundEnabled() && !options.force)) return;",
+          "-  const e = liveEngine();",
+          "-  if (!e) return;",
+          "-  const now = e.ctx.currentTime;",
+          "-  // The same sound twice within a blink is one press heard twice: keep the first.",
+          "-  const gap = name.startsWith(\"key\") ? 0.012 : 0.04;",
+          "-  if (now - (lastPlayed.get(name) ?? -1) < gap) return;",
+          "+  if (!liveEngine()) return;",
+          "+  // The same sound twice within a blink is one press heard twice: keep the first. Timed by the wall",
+          "+  // clock, since the audio clock stands still while the browser holds audio.",
+          "+  const now = performance.now();",
+          "+  const gap = name.startsWith(\"key\") ? 12 : 40;",
+          "+  if (now - (lastPlayed.get(name) ?? -Infinity) < gap) return;",
+          "   lastPlayed.set(name, now);",
+          "-  perform(e, name, now + 0.004, options);",
+          "+  playWhenLive(name, options, FRESH_MS);",
+          " }"
+        ]
+      ]
+    }
+  },
+  "2743d05": {
+    "subject": "fix: a scroll on a touch screen no longer plays a tap",
+    "date": "2026-12-23",
+    "files": [
+      {
+        "path": "src/attach.ts",
+        "add": 29,
+        "del": 5
+      },
+      {
+        "path": "test/browser.test.mjs",
+        "add": 33,
+        "del": 0
+      },
+      {
+        "path": "README.md",
+        "add": 1,
+        "del": 1
+      }
+    ],
+    "moreFiles": 0,
+    "totals": {
+      "add": 63,
+      "del": 6,
+      "count": 3
+    },
+    "excerpt": {
+      "file": "src/attach.ts",
+      "hunks": [
+        [
+          "+  // A finger that lands on a link may be starting a scroll, so a touch is heard on the click it turns",
+          "+  // into, and not at all if it turns into a scroll. Its sound is still chosen as the finger lands, when",
+          "+  // a mouse press's is, before the control has changed.",
+          "+  let touched: { el: Element; cue: Cue } | null = null;",
+          "+",
+          "   const handlePointer = (event: Event) => {",
+          "     const pointer = event as PointerEvent;",
+          "+    touched = null;",
+          "     if (pointer.button !== 0) return;",
+          "+    if (pointer.pointerType === \"touch\") {",
+          "+      const el = (pointer.target as Element | null)?.closest?.(PRESSABLE);",
+          "+      const cue = el ? cueFor(el) : null;",
+          "+      if (el && cue) touched = { el, cue };",
+          "+      return;",
+          "+    }",
+          "     press(pointer.target, pointer.clientX / window.innerWidth);",
+          "   };",
+          " "
+        ]
+      ]
+    }
+  },
+  "cb8180c": {
+    "subject": "fix: hear a checkbox input with role=switch once, and hear checkbox and menu item roles",
+    "date": "2026-12-23",
+    "files": [
+      {
+        "path": "test/cues.test.mjs",
+        "add": 20,
+        "del": 0
+      },
+      {
+        "path": "test/browser.test.mjs",
+        "add": 16,
+        "del": 0
+      },
+      {
+        "path": "src/attach.ts",
+        "add": 11,
+        "del": 4
+      },
+      {
+        "path": "src/cues.ts",
+        "add": 10,
+        "del": 3
+      },
+      {
+        "path": "README.md",
+        "add": 3,
+        "del": 2
+      }
+    ],
+    "moreFiles": 0,
+    "totals": {
+      "add": 60,
+      "del": 9,
+      "count": 5
+    },
+    "excerpt": {
+      "file": "src/attach.ts",
+      "hunks": [
+        [
+          "+  // An <input> checkbox given a role (role=\"switch\" is common) is still a checkbox: its change is heard,",
+          "+  // so its press is not, or it would sound twice.",
+          "+  const pressableAt = (target: EventTarget | null) => {",
+          "+    const el = (target as Element | null)?.closest?.(PRESSABLE) ?? null;",
+          "+    return el && !isHeardOnChange(el) ? el : null;",
+          "+  };",
+          "+",
+          "   const press = (pressed: EventTarget | null, x?: number) => {",
+          "-    const el = (pressed as Element | null)?.closest?.(PRESSABLE);",
+          "+    const el = pressableAt(pressed);",
+          "     if (!el) return;",
+          "     const cue = cueFor(el);",
+          "     if (cue) playSound(cue.name, { x: x ?? across(el), step: cue.step });"
+        ]
+      ]
+    }
   }
 };
