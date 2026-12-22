@@ -1,5 +1,6 @@
 /* Each project's own colours, taken from its UI: AppForge's violet, Sportz's scoreboard yellow,
-   StreamMart's infra navy. Used by the /projects field, the home page strip and the loader.
+   StreamMart's infra navy, and the wooden bars of woodnote's demo. Used by the /projects field,
+   the home page strip and the loader.
 
    Inside an element with [data-project-theme], the site's tokens follow the project, so text,
    buttons, toggles and the StreamMart diagram pick up its palette without their own rules.
@@ -97,6 +98,20 @@
   --pt-accent: oklch(0.88 0.07 225);
   --pt-accent-ink: oklch(0.22 0.06 248);
   --pt-dot: oklch(0.8 0.12 200);
+  color-scheme: dark;
+}
+
+/* The demo's bars run from #93603c to #d39f72; the field is that wood in shade, the title its lit edge. */
+[data-project-theme="woodnote"] {
+  --pt-field: oklch(0.27 0.05 52);
+  --pt-ink: oklch(0.97 0.012 75);
+  --pt-ink-2: oklch(0.85 0.035 68);
+  --pt-title: oklch(0.82 0.095 64);
+  --pt-chip: oklch(0.355 0.058 52);
+  --pt-panel: oklch(0.315 0.054 52);
+  --pt-accent: oklch(0.92 0.05 75);
+  --pt-accent-ink: oklch(0.27 0.06 52);
+  --pt-dot: oklch(0.76 0.115 60);
   color-scheme: dark;
 }
 

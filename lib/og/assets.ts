@@ -49,6 +49,7 @@ export const PROJECT_THEMES: Record<string, { field: string; ink: string; inkSof
   appforge: { field: "#1c133c", ink: "#f4f4fd", inkSoft: "#c6c4e0", title: "#c0a2ff", chip: "#2e2455", dot: "#a997ff" },
   sockets: { field: "#fade5c", ink: "#1a150b", inkSoft: "#473c24", title: "#ce110d", chip: "#e5c750", dot: "#db2d27" },
   "stream-mart": { field: "#051c30", ink: "#eef4fa", inkSoft: "#b2c3d4", title: "#4be3eb", chip: "#112f49", dot: "#43d5dc" },
+  woodnote: { field: "#391f0e", ink: "#faf4ec", inkSoft: "#decab6", title: "#f0b782", chip: "#54331e", dot: "#e79f62" },
 };
 
 // components/typing/typing.css

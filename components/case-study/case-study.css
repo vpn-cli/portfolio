@@ -32,6 +32,11 @@
   --cs-pop: oklch(0.84 0.125 200);
 }
 
+.cs-page[data-slug="woodnote"] {
+  --cs-deep: oklch(0.47 0.1 52);
+  --cs-pop: oklch(0.82 0.095 64);
+}
+
 .cs-page {
   --cs-accent: var(--cs-deep);
 }
@@ -762,10 +767,11 @@ html.dark .cs-rail {
   color: var(--cs-sheet);
 }
 
-/* Where the ink is the light colour (dark paper, the violet and navy fields), the accent goes deep. */
+/* Where the ink is the light colour (dark paper, the violet, navy and walnut fields), the accent goes deep. */
 html.dark .cs-paper .cs-ink,
 .cs-page [data-project-theme="appforge"] .cs-ink,
-.cs-page [data-project-theme="stream-mart"] .cs-ink {
+.cs-page [data-project-theme="stream-mart"] .cs-ink,
+.cs-page [data-project-theme="woodnote"] .cs-ink {
   --cs-accent: var(--cs-deep);
 }
 
