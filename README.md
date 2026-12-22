@@ -59,6 +59,12 @@ Each featured project includes an in-depth case study analyzing real production 
 - **Architecture:** Streams prompt tokens through **Groq LPU (Llama-3.3-70B)** directly into structured JSON Abstract Syntax Tree (AST) definitions. Validates AST nodes against strict **Zod** boundary schemas before mounting nodes onto a constrained, pre-compiled React component registry.
 - **Tech Stack:** Next.js 15, TypeScript, Groq LPU, Llama-3.3-70B, Zod, Upstash Redis, Upstash Kafka, Supabase, Tailwind CSS.
 
+### 4. [woodnote](https://github.com/vpn-cli/woodnote) — Interface Sounds as an npm Package
+> **Category:** Open Source & Web Audio · [Live Demo](https://vpn-cli.github.io/woodnote/) · [Read Case Study](https://vipin-kaushik.vercel.app/work/woodnote) · [GitHub](https://github.com/vpn-cli/woodnote)
+- **Problem Solved:** This site's interface sounds lived in its own source, so no other project could use them.
+- **Architecture:** `attachSounds()` picks a sound for each press from the control's role and ARIA state. Every tuned sound takes its notes from one pentatonic scale and is made with the **Web Audio API** as it plays: 39 sounds, four kits, no audio files, no dependencies. This portfolio imports it.
+- **Tech Stack:** TypeScript, Web Audio API, Node.js test runner, Playwright, GitHub Actions, npm trusted publishing.
+
 ---
 
 ## ⚡ Portfolio Architecture & Engineering Highlights
@@ -118,7 +124,7 @@ portfolio/
 │   ├── about/                  # About page: IIT KGP, experience, interactive workbench
 │   ├── api/                    # API routes (Arcjet defense, telemetry, pats-regions)
 │   ├── projects/               # Project listing & filter views
-│   ├── work/[slug]/            # Deep-dive case studies (StreamMart, Sportz, AppForge)
+│   ├── work/[slug]/            # Deep-dive case studies (StreamMart, Sportz, AppForge, woodnote)
 │   ├── globals.css             # Tailwind CSS v4 design tokens & locked film-grain
 │   └── layout.tsx              # Root layout with providers, fonts, and metadata
 ├── components/                 # Modular React components

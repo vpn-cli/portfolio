@@ -1,6 +1,6 @@
 # Case Study Visual Captures & Analysis
 
-This document catalogs every captured visual asset for Sportz, AppForge, and StreamMart, maps each to its engineering story beat, and details the visual curation decisions.
+This document catalogs every captured visual asset for Sportz, AppForge, StreamMart, and woodnote, maps each to its engineering story beat, and details the visual curation decisions.
 
 ---
 
@@ -124,3 +124,31 @@ This document catalogs every captured visual asset for Sportz, AppForge, and Str
      - **Drawn, not measured**: the counters between 0 and 500 and the pace of the film. One bar in a bin stands for 50 rows, the relay's batch size.
      - The same film plays on the home page card, on /projects (first view, with "Step by step" beside it) and on /work/stream-mart. With reduced motion each shows the poster, which is the film's closing frame.
 
+---
+
+## 4. WOODNOTE (Interface Sounds, npm Package)
+
+### Live Demo
+- **URL**: `https://vpn-cli.github.io/woodnote/` (GitHub Pages, deployed from the package's repo)
+- **Captured**: 2026-12-23, with woodnote 0.8.0 on npm and the repo at commit `cc7599b`.
+
+### Captured Files
+All of them come from one visit, made by `node scripts/record-woodnote-demo.mjs`. Run it again when the demo page changes, then run `node scripts/og-images.mjs` so the link preview uses the new poster. The clip is recorded in a 960 px wide window, so the demo's one column fills the frame; the stills are taken at 1200 px, where the demo sets its controls three across.
+1. `public/projects/woodnote/woodnote-demo.mp4` & `.webm` (Poster: `woodnote-demo-poster.webp`)
+   - The bars struck on wood, glass, felt and chip, three sounds played by name under "Every sound", then a segmented control and a rating under "It reads your markup". It starts and ends on the bars, so it loops.
+   - Every press is a real one on the real page. The recorder adds one thing: the pointer, drawn where the real mouse is, because a headless browser shows none. The clip has no sound.
+2. `woodnote-kits.webp`: the bars with the kit, key and scale controls.
+3. `woodnote-every-sound.webp`: the list of all 39 sounds.
+4. `woodnote-markup.webp`: the demo's controls under "Presses and choices".
+5. `woodnote-own-sounds.webp`: the `defineSound` example with its code.
+6. `woodnote-hero.webp`: the top of the page. Captured, not shown on the site yet.
+
+### Where the figures come from
+- **39 sounds, 4 kits, 3 scales, 12 keys**: `SOUND_NAMES`, `KIT_NAMES` and `SCALE_NAMES` in the published package, and README.md.
+- **About 7 kB, 9 kB, 10.5 kB, and the earlier 19 kB**: README.md and the message of commit `fa5f86b`, which measured them with esbuild.
+- **99 tests**: GitHub Actions run 51167189246 (CI on `main` at `cc7599b`): `tests 99`, `pass 99`.
+- **949 lines removed, 13 added, 77 lines of press rules**: `git show --numstat a0fa32f` in this repo, the commit that moved the portfolio onto the package.
+- **5 to 12 dB, 13 dB, 100 ms, half a second**: the messages of commits `9b8c00e` and `8fec82d` and the code they changed.
+- **Bug receipts**: the four records in `data/bug-commits.ts`, printed by `node scripts/bug-commit.mjs D:/Projects/woodnote <hash> <file> <lines>`.
+- **Code excerpts**: copied from `src/attach.ts`, `src/cues.ts`, `src/tuning.ts`, `src/synth.ts` and README.md at `cc7599b`.
+- **The theme's colours**: the demo's wood bars, `--mat-lo #93603c` to `--mat-hi #d39f72`.
