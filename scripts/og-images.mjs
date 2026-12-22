@@ -19,6 +19,7 @@ const POSTERS = {
   appforge: "public/projects/appforge/appforge-prompt-to-dashboard-light-poster.webp",
   sockets: "public/projects/sockets/sportz-live-score-update-poster.webp",
   "stream-mart": "public/projects/stream-mart/stream-mart-demo-poster.webp",
+  woodnote: "public/projects/woodnote/woodnote-demo-poster.webp",
 };
 
 mkdirSync(OUT, { recursive: true });
