@@ -16,6 +16,7 @@ export type PageType =
   | "home"
   | "about"
   | "projects"
+  | "resume"
   | "work"
   | "case_study"
   | "not_found";

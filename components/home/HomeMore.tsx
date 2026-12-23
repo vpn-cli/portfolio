@@ -36,6 +36,7 @@ import { trackEvent } from "@/lib/analytics";
 import type { GithubActivity } from "@/lib/github";
 import { NowPlaying } from "@/components/music/NowPlaying";
 import { PlayNext } from "@/components/recs/PlayNext";
+import { TransitionLink } from "@/components/motion/RouteTransition";
 import { hand } from "@/components/surfaces/hand";
 import { TypingTest } from "@/components/typing/TypingTest";
 import { ContributionGraph } from "./ContributionGraph";
@@ -93,16 +94,15 @@ function ResumeCard() {
     <article data-sr className="more-card more-resume">
       <div className="more-card-head">
         <h3 className="more-card-title">
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener"
+          <TransitionLink
+            href="/resume"
             className="more-cover"
-            data-cursor-label="Open résumé"
-            onClick={() => trackOpen("resume", "/resume.pdf", "Résumé card")}
+            data-cursor-label="Read résumé"
+            trackLocation="home_more"
+            trackLabel="Résumé card"
           >
             Résumé
-          </a>
+          </TransitionLink>
         </h3>
         <CardGo />
       </div>

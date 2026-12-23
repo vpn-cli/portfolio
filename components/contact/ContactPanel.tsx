@@ -119,9 +119,9 @@ export function ContactPanel({ location }: { location: "home_contact" | "about_c
               {social.label}
             </a>
           ))}
-          <a href="/resume.pdf" target="_blank" rel="noopener">
+          <TransitionLink href="/resume" trackLocation={location}>
             Résumé
-          </a>
+          </TransitionLink>
         </nav>
         <p>
           © {new Date().getFullYear()} {siteConfig.name}. This site uses privacy-friendly analytics.

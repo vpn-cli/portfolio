@@ -255,9 +255,9 @@ export function HomeHero() {
           <TransitionLink href="/about" trackLocation="home_header" className="home-nav-link">
             About
           </TransitionLink>
-          <a href="/resume.pdf" target="_blank" rel="noopener" className="home-nav-link max-sm:hidden!">
+          <TransitionLink href="/resume" trackLocation="home_header" className="home-nav-link max-sm:hidden!">
             Résumé
-          </a>
+          </TransitionLink>
           <span className="ml-1 flex items-center gap-1.5 sm:ml-2">
             <Magnetic strength={0.35}>
               <SoundToggle />

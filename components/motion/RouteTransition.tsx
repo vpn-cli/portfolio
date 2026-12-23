@@ -57,6 +57,7 @@ export function getRouteLabel(path: string): string {
   if (clean === "" || clean === "/") return "Home";
   if (clean === "/about") return "About";
   if (clean === "/projects") return "Projects";
+  if (clean === "/resume") return "Résumé";
   if (clean === "/work") return "Work";
 
   if (clean.startsWith("/work/")) {
