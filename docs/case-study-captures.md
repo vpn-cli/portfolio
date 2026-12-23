@@ -130,8 +130,8 @@ This document catalogs every captured visual asset for Sportz, AppForge, StreamM
 
 ### Live Demo
 - **URL**: `https://vpn-cli.github.io/woodnote/` (GitHub Pages, deployed from the package's repo)
-- **Captured**: 2026-12-23, with woodnote 0.8.0 on npm and the repo at commit `cc7599b`.
-- **Version shown**: 0.8.0. Later on 2026-12-23 the repo and the demo moved to 1.0.0, which npm does not serve yet (the GitHub release is a draft). The page keeps 0.8.0's figures and says so; its README link opens the README at `v0.8.0`. When 1.0.0 is on npm, take the new figures from the repo's README and CI (sizes, test count, how a release runs), move the site to `^1.0.0`, and record the demo again.
+- **Captured**: 2026-12-23, with woodnote 1.0.0 on npm and the repo at commit `e93f5cc` (tag `v1.0.0`).
+- **Version shown**: 1.0.0, which the site runs (`^1.0.0`). When a later version changes a figure, take it from the repo's README and CI (sizes, test count, how a release runs) and record the demo again.
 
 ### Captured Files
 All of them come from one visit, made by `node scripts/record-woodnote-demo.mjs`. Run it again when the demo page changes, then run `node scripts/og-images.mjs` so the link preview uses the new poster. The clip is recorded in a 960 px wide window, so the demo's one column fills the frame; the stills are taken at 1200 px, where the demo sets its controls three across.
@@ -146,10 +146,11 @@ All of them come from one visit, made by `node scripts/record-woodnote-demo.mjs`
 
 ### Where the figures come from
 - **39 sounds, 4 kits, 3 scales, 12 keys**: `SOUND_NAMES`, `KIT_NAMES` and `SCALE_NAMES` in the published package, and README.md.
-- **About 7 kB, 9 kB, 10.5 kB, and the earlier 19 kB**: README.md at `v0.8.0` and the message of commit `fa5f86b`, which measured them with esbuild.
-- **99 tests**: GitHub Actions run 51167189246 (CI on `main` at `cc7599b`): `tests 99`, `pass 99`.
+- **8.8 kB, 11.4 kB, 12.5 kB**: the Performance table in README.md at `v1.0.0`, measured by `npm run size` (`scripts/size.mjs`: esbuild, gzip level 9, 1 kB = 1000 bytes). **The earlier 19 kB**: the message of commit `fa5f86b`, which first measured the sizes.
+- **124 tests**: GitHub Actions run 51298675517 (Release, for `v1.0.0` at `e93f5cc`), job `checks / test`: `tests 124`, `pass 124`. That is 75 tests in Node and the 49 browser tests in Chrome. Jobs `checks / other-browsers (firefox)` and `(webkit)`: `tests 49`, `pass 47`, `skipped 2` (Chrome only).
 - **949 lines removed, 13 added, 77 lines of press rules**: `git show --numstat a0fa32f` in this repo, the commit that moved the portfolio onto the package.
 - **5 to 12 dB, 13 dB, 100 ms, half a second**: the messages of commits `9b8c00e` and `8fec82d` and the code they changed.
 - **Bug receipts**: the four records in `data/bug-commits.ts`, printed by `node scripts/bug-commit.mjs D:/Projects/woodnote <hash> <file> <lines>`.
-- **Code excerpts**: copied from `src/attach.ts`, `src/cues.ts`, `src/tuning.ts`, `src/synth.ts` and README.md at `cc7599b`.
+- **Code excerpts**: copied from `src/attach.ts`, `src/cues.ts`, `src/tuning.ts`, `src/synth.ts` and README.md at `e93f5cc` (`v1.0.0`).
+- **Next step**: listening to every kit on the package's `/review/` page comes from the rating the user asked Claude to act on (2026-12-23), and the rule that a noticeable sound change waits for a major version from the README's Versioning section at `v1.0.0`.
 - **The theme's colours**: the demo's wood bars, `--mat-lo #93603c` to `--mat-hi #d39f72`.

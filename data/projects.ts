@@ -1847,7 +1847,7 @@ if (batchFailed) {
     links: {
       demo: "https://vpn-cli.github.io/woodnote/",
       repo: "https://github.com/vpn-cli/woodnote",
-      readme: "https://github.com/vpn-cli/woodnote/blob/v0.8.0/README.md",
+      readme: "https://github.com/vpn-cli/woodnote#readme",
     },
     metrics: [
       {
@@ -1857,16 +1857,16 @@ if (batchFailed) {
           "SOUND_NAMES in the published package lists 39 names, and README.md describes each one. Every sound is made in the browser with the Web Audio API as it plays.",
       },
       {
-        value: "10.5 kB",
-        label: "Whole library at 0.8.0, minified and gzipped",
+        value: "12.5 kB",
+        label: "Whole library, minified and gzipped",
         howMeasured:
-          "The README of 0.8.0, the version on npm, measured with esbuild: playSound alone adds about 7 kB to a page, attachSounds with a sound switch 9 kB, and everything 10.5 kB. package.json lists no dependencies.",
+          "The README of 1.0.0, measured by npm run size with esbuild: playSound alone adds 8.8 kB to a page, attachSounds with a sound switch 11.4 kB, and everything 12.5 kB. CI fails if one grows past its budget. package.json lists no dependencies.",
       },
       {
-        value: "99",
+        value: "124",
         label: "Tests passing in CI",
         howMeasured:
-          "The GitHub Actions CI run on main at commit cc7599b: node --test reports 99 tests and 99 passed. One of them renders every sound in every kit in Chrome and checks that it makes sound, stays under full scale and has no broken samples.",
+          "The GitHub Actions run that released 1.0.0, at commit e93f5cc: npm test reports 124 tests and 124 passed, 75 in Node and 49 in Chrome. The 49 browser tests ran again in Firefox and in WebKit, Safari's engine: 47 passed in each, and 2 that only apply to Chrome were skipped. One test renders every sound in every kit and checks that it makes sound, stays under full scale and has no broken samples.",
       },
     ],
     situation: {
@@ -1893,7 +1893,7 @@ if (batchFailed) {
         },
         {
           title: "Small enough to add anywhere",
-          target: "10.5 kB, 0 dependencies",
+          target: "12.5 kB, 0 dependencies",
           detail:
             "No audio files and nothing else to install. A bundler leaves out the React parts and the WAV export unless a page uses them.",
         },
@@ -1910,10 +1910,10 @@ if (batchFailed) {
         id: "woodnote-sizes",
         kind: "bar-comparison",
         figureNumber: "Figure 1",
-        title: "What woodnote 0.8.0 adds to a page, minified and gzipped",
+        title: "What woodnote adds to a page, minified and gzipped",
         caption:
-          "Measured with esbuild. The README said 19 kB until the commit that measured the sizes corrected it.",
-        source: "README.md at v0.8.0 · commit fa5f86b",
+          "Measured with esbuild by npm run size, which fails CI if a bundle grows past its budget. The README said 19 kB until the commit that first measured the sizes corrected it.",
+        source: "README.md and scripts/size.mjs at v1.0.0 · commit fa5f86b",
         unit: "kB",
         seriesLabels: ["Size added to a page, in kB"],
         groups: [
@@ -1922,20 +1922,20 @@ if (batchFailed) {
             bars: [
               {
                 label: "playSound alone",
-                value: 7,
-                displayValue: "about 7 kB",
+                value: 8.8,
+                displayValue: "8.8 kB",
                 note: "Play sounds by name from your own code",
               },
               {
                 label: "attachSounds with a sound switch",
-                value: 9,
-                displayValue: "9 kB",
+                value: 11.4,
+                displayValue: "11.4 kB",
                 note: "Every press on the page is heard, and visitors can turn sound off",
               },
               {
                 label: "Everything",
-                value: 10.5,
-                displayValue: "10.5 kB",
+                value: 12.5,
+                displayValue: "12.5 kB",
                 note: "No audio files and no dependencies on top of this",
                 highlight: true,
               },
@@ -1998,7 +1998,7 @@ if (batchFailed) {
         title: "From a tag to npm",
         caption:
           "The first version was published by hand, because npm can only trust a workflow for a package that already exists. Every release since has gone this way.",
-        source: ".github/workflows/release.yml · RELEASING.md, at v0.8.0",
+        source: ".github/workflows/release.yml · ci.yml · RELEASING.md, at v1.0.0",
         lanes: [
           {
             stage: "1. Tag",
@@ -2008,9 +2008,9 @@ if (batchFailed) {
           },
           {
             stage: "2. Test",
-            component: "typecheck + npm test",
-            mechanism: "The type check and every test, with the sounds rendered in Chrome on the runner",
-            guarantee: "A failing test stops the release",
+            component: "ci.yml",
+            mechanism: "Every check a push gets: types, size budgets, and the tests in Chrome, Firefox and WebKit",
+            guarantee: "A failing check stops the release",
           },
           {
             stage: "3. Stage",
@@ -2107,16 +2107,18 @@ const handlePointer = (event: Event) => {
   const pointer = event as PointerEvent;
   touched = null;
   if (pointer.button !== 0) return;
+  const el = controlIn(event, "stop");
   if (pointer.pointerType === "touch") {
-    const el = pressableAt(pointer.target);
-    const cue = el ? cueFor(el) : null;
+    // The sound comes when the finger lifts; audio can start waking now.
+    approach();
+    const cue = el ? cueOf(el) : null;
     if (el && cue) touched = { el, cue };
     return;
   }
-  press(pointer.target, pointer.clientX / window.innerWidth);
+  if (el) press(el, share(el, pointer.clientX));
 };`,
           explanation:
-            "A mouse press is heard at once, from the side of the screen it happened on. A touch waits until the browser knows it was a tap.",
+            "A mouse press is heard at once, from the side of the screen it happened on. A touch waits until the browser knows it was a tap, and wakes audio that has gone to rest in the meantime.",
         },
       },
       {
@@ -2163,7 +2165,7 @@ export const SCALES: Record<ScaleName, readonly number[]> = {
 
 /** The nth note of the scale counted from the root: 5 is an octave up, -5 an octave down. */
 export function note(n: number) {
-  const degrees = SCALES[getSoundConfig().scale];
+  const degrees = SCALES[tuning.scale];
   const octave = Math.floor(n / 5);
   const degree = ((n % 5) + 5) % 5;
   return root() * Math.pow(2, octave + degrees[degree] / 12);
@@ -2237,7 +2239,7 @@ playSound(coin);`,
         problemFaced:
           "Recorded files have to be loaded before they can be heard, and a recording sounds exactly the same on every press.",
         fullReasoning:
-          "Building each sound from the kit's instruments keeps the whole library at 10.5 kB with no files to load, lets a kit, key or scale change every sound at once, and lets each one drift a little so it is never quite the same twice. Where Web Audio can't run, the same code writes the sounds as WAV files.",
+          "Building each sound from the kit's instruments keeps the whole library at 12.5 kB with no files to load, lets a kit, key or scale change every sound at once, and lets each one drift a little so it is never quite the same twice. Where Web Audio can't run, the same code writes the sounds as WAV files.",
       },
       {
         chosenOver: "Chose one pentatonic scale for every tuned sound over tuning each sound on its own",
@@ -2277,7 +2279,7 @@ playSound(coin);`,
         problemFaced:
           "A workflow that can publish on its own would publish whatever it was given, including after being compromised.",
         fullReasoning:
-          "Publishing a GitHub release runs the tests, checks that the tag matches package.json, then stages the version. The trusted publisher may only stage, so nothing reaches npm without an approval. GitHub Packages gets the same build.",
+          "Publishing a GitHub release checks that the tag matches package.json and runs every check a push gets, in Chrome, Firefox and WebKit, then stages the version. The trusted publisher may only stage, so nothing reaches npm without an approval. GitHub Packages gets the same version once npm has staged it.",
       },
     ],
     bugsClaim: "Four bugs, and the commits that fixed them",
@@ -2325,7 +2327,7 @@ playSound(coin);`,
     ],
     nextStepsClaim: "What I would build next and where to hear it",
     nextStepsText:
-      "Release 1.0. The README keeps three older function names working until then, and 1.0 removes them.",
+      "Listen to every sound in all four kits on the package's listening page, which plays and measures each one. Since 1.0, a sound that has to change noticeably waits for a major version.",
     learningStatement:
       "A sound that plays on every press has to be measured as well as heard. The quiet first press and the pile-up on it were both numbers, 5 to 12 dB and 13 dB, before they were fixes.",
     tryItSteps: [

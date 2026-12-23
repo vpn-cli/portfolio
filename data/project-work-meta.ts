@@ -27,6 +27,6 @@ export const PROJECT_WORK_META: Record<
     lead: "Small sounds for presses, tabs and typing, all in one key. The ones you hear on this site come from it.",
     builtWith: "TypeScript · Web Audio API · GitHub Actions",
     description:
-      "An npm package of 39 interface sounds made with the Web Audio API: no audio files, no dependencies, 10.5 kB in all. It picks each sound from a control's role, and comes in four kits, twelve keys and three scales.",
+      "An npm package of 39 interface sounds made with the Web Audio API: no audio files, no dependencies, 12.5 kB in all. It picks each sound from a control's role, and comes in four kits, twelve keys and three scales.",
   },
 };

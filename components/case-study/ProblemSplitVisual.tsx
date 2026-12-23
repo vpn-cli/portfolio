@@ -96,9 +96,9 @@ const SPLIT: Record<string, { before: (step: number) => SplitSide; after: SplitS
       stat: "39 sounds",
       heading: "woodnote on npm",
       rowLeft: "npm i woodnote",
-      rowRight: "10.5 kB",
+      rowRight: "12.5 kB",
       line: "attachSounds() reads roles and ARIA states",
-      foot: "0 dependencies · 99 tests in CI",
+      foot: "0 dependencies · 124 tests in CI",
     },
   },
 };
