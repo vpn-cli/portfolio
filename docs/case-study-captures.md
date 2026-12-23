@@ -131,6 +131,7 @@ This document catalogs every captured visual asset for Sportz, AppForge, StreamM
 ### Live Demo
 - **URL**: `https://vpn-cli.github.io/woodnote/` (GitHub Pages, deployed from the package's repo)
 - **Captured**: 2026-12-23, with woodnote 0.8.0 on npm and the repo at commit `cc7599b`.
+- **Version shown**: 0.8.0. Later on 2026-12-23 the repo and the demo moved to 1.0.0, which npm does not serve yet (the GitHub release is a draft). The page keeps 0.8.0's figures and says so; its README link opens the README at `v0.8.0`. When 1.0.0 is on npm, take the new figures from the repo's README and CI (sizes, test count, how a release runs), move the site to `^1.0.0`, and record the demo again.
 
 ### Captured Files
 All of them come from one visit, made by `node scripts/record-woodnote-demo.mjs`. Run it again when the demo page changes, then run `node scripts/og-images.mjs` so the link preview uses the new poster. The clip is recorded in a 960 px wide window, so the demo's one column fills the frame; the stills are taken at 1200 px, where the demo sets its controls three across.
@@ -145,7 +146,7 @@ All of them come from one visit, made by `node scripts/record-woodnote-demo.mjs`
 
 ### Where the figures come from
 - **39 sounds, 4 kits, 3 scales, 12 keys**: `SOUND_NAMES`, `KIT_NAMES` and `SCALE_NAMES` in the published package, and README.md.
-- **About 7 kB, 9 kB, 10.5 kB, and the earlier 19 kB**: README.md and the message of commit `fa5f86b`, which measured them with esbuild.
+- **About 7 kB, 9 kB, 10.5 kB, and the earlier 19 kB**: README.md at `v0.8.0` and the message of commit `fa5f86b`, which measured them with esbuild.
 - **99 tests**: GitHub Actions run 51167189246 (CI on `main` at `cc7599b`): `tests 99`, `pass 99`.
 - **949 lines removed, 13 added, 77 lines of press rules**: `git show --numstat a0fa32f` in this repo, the commit that moved the portfolio onto the package.
 - **5 to 12 dB, 13 dB, 100 ms, half a second**: the messages of commits `9b8c00e` and `8fec82d` and the code they changed.

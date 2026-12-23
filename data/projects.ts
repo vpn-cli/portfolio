@@ -1847,7 +1847,7 @@ if (batchFailed) {
     links: {
       demo: "https://vpn-cli.github.io/woodnote/",
       repo: "https://github.com/vpn-cli/woodnote",
-      readme: "https://github.com/vpn-cli/woodnote#readme",
+      readme: "https://github.com/vpn-cli/woodnote/blob/v0.8.0/README.md",
     },
     metrics: [
       {
@@ -1858,9 +1858,9 @@ if (batchFailed) {
       },
       {
         value: "10.5 kB",
-        label: "Whole library, minified and gzipped",
+        label: "Whole library at 0.8.0, minified and gzipped",
         howMeasured:
-          "README.md, measured with esbuild: playSound alone adds about 7 kB to a page, attachSounds with a sound switch 9 kB, and everything 10.5 kB. package.json lists no dependencies.",
+          "The README of 0.8.0, the version on npm, measured with esbuild: playSound alone adds about 7 kB to a page, attachSounds with a sound switch 9 kB, and everything 10.5 kB. package.json lists no dependencies.",
       },
       {
         value: "99",
@@ -1910,10 +1910,10 @@ if (batchFailed) {
         id: "woodnote-sizes",
         kind: "bar-comparison",
         figureNumber: "Figure 1",
-        title: "What woodnote adds to a page, minified and gzipped",
+        title: "What woodnote 0.8.0 adds to a page, minified and gzipped",
         caption:
           "Measured with esbuild. The README said 19 kB until the commit that measured the sizes corrected it.",
-        source: "README.md · commit fa5f86b",
+        source: "README.md at v0.8.0 · commit fa5f86b",
         unit: "kB",
         seriesLabels: ["Size added to a page, in kB"],
         groups: [
@@ -1998,7 +1998,7 @@ if (batchFailed) {
         title: "From a tag to npm",
         caption:
           "The first version was published by hand, because npm can only trust a workflow for a package that already exists. Every release since has gone this way.",
-        source: ".github/workflows/release.yml · RELEASING.md",
+        source: ".github/workflows/release.yml · RELEASING.md, at v0.8.0",
         lanes: [
           {
             stage: "1. Tag",
@@ -2009,7 +2009,7 @@ if (batchFailed) {
           {
             stage: "2. Test",
             component: "typecheck + npm test",
-            mechanism: "The type check and all 99 tests, with the sounds rendered in Chrome on the runner",
+            mechanism: "The type check and every test, with the sounds rendered in Chrome on the runner",
             guarantee: "A failing test stops the release",
           },
           {
@@ -2277,7 +2277,7 @@ playSound(coin);`,
         problemFaced:
           "A workflow that can publish on its own would publish whatever it was given, including after being compromised.",
         fullReasoning:
-          "Publishing a GitHub release runs the tests, checks that the tag matches package.json, then stages the version. The trusted publisher may only stage, so nothing reaches npm without an approval. GitHub Packages gets the same build straight away.",
+          "Publishing a GitHub release runs the tests, checks that the tag matches package.json, then stages the version. The trusted publisher may only stage, so nothing reaches npm without an approval. GitHub Packages gets the same build.",
       },
     ],
     bugsClaim: "Four bugs, and the commits that fixed them",
