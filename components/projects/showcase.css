@@ -12,6 +12,7 @@
    next one as its chapter reaches the middle of the screen. The real product screens sit on
    it with no frame or shadow; the tone step is the edge. */
 .showcase-field {
+  position: relative;
   transition:
     --pt-field 900ms var(--m-ease-in-out),
     --pt-ink 900ms var(--m-ease-in-out),
@@ -89,27 +90,129 @@
   transform: scale(1);
 }
 
-/* Project switcher under the stage: the current project is underlined */
+/* Under the page's intro: a button to each project's place further down, in that project's colours */
+.project-jumps {
+  /* Taken here, before each button's own palette replaces it: the outline lies on the page. */
+  --jump-focus: var(--border-focus);
+}
+
+.project-jump[data-project-theme] {
+  /* The title's colour, a step nearer the ink: Sportz's red on yellow is too faint at this size. */
+  --jump-ink: color-mix(in oklab, var(--pt-title), var(--pt-ink) 16%);
+
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 9999px;
+  padding: 0.75rem 1.25rem 0.75rem 1.5rem;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--jump-ink);
+  transition: scale var(--m-t-hover) ease;
+}
+
+.project-jump svg {
+  transition: translate var(--m-t-ui) var(--m-ease-out);
+}
+
+.project-jump:hover svg {
+  translate: 0 3px;
+}
+
+.project-jump:active {
+  scale: 0.97;
+}
+
+.project-jump:focus-visible {
+  outline: 2px solid var(--jump-focus);
+  outline-offset: 3px;
+}
+
+/* The same names while the projects scroll past; the one on screen is filled in its title's colour */
 .showcase-tab {
-  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0 0.625rem;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background-color: var(--pt-chip);
+  transition:
+    color var(--m-t-hover) ease,
+    background-color var(--m-t-hover) ease;
 }
 
-.showcase-tab::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--text-primary);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 500ms var(--m-ease-out);
+.showcase-tab:hover {
+  background-color: color-mix(in oklch, var(--pt-chip), var(--pt-ink) 14%);
 }
 
-.showcase-tab[aria-current="true"]::after {
-  transform: scaleX(1);
+.showcase-tab[aria-current="true"] {
+  color: var(--pt-field);
+  background-color: color-mix(in oklab, var(--pt-title), var(--pt-ink) 16%);
+}
+
+/* Phone and tablet: the row across the top of the screen. It lies over the field's own top space, so
+   nothing moves when it comes in. */
+.showcase-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 4px;
+  height: 64px;
+  margin-bottom: -64px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 10px 20px;
+  background-color: var(--pt-field);
+  transition:
+    opacity var(--m-t-ui) var(--m-ease-out),
+    visibility var(--m-t-ui);
+}
+
+.showcase-bar[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (max-width: 1023px) {
+  .showcase-bar {
+    display: flex;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .showcase-bar {
+    gap: 8px;
+    padding-inline: 32px;
+  }
+
+  .showcase-bar .showcase-tab {
+    padding: 0 1rem;
+    font-size: 15px;
+  }
+}
+
+/* Where a jump lands. The page's glide stops 32px short of a chapter's top (SmoothScrollProvider), a
+   plain jump doesn't, and both have to leave the picture clear of the bar. Chapters after the first
+   open with 96px of space, which goes under it. */
+.showcase-chapter {
+  scroll-margin-top: -28px;
+}
+
+.showcase-chapter:first-child {
+  scroll-margin-top: 68px;
+}
+
+@media (min-width: 1024px) {
+  .showcase-chapter,
+  .showcase-chapter:first-child {
+    scroll-margin-top: 0;
+  }
 }
 
 .showcase-caption,
@@ -132,7 +235,10 @@
   .showcase-field,
   .showcase-layer,
   .showcase-layer-inner,
-  .showcase-tab::after {
+  .showcase-bar,
+  .showcase-tab,
+  .project-jump,
+  .project-jump svg {
     transition: none;
   }
 

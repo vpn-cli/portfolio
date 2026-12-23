@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/content/site";
 import { TransitionLink } from "@/components/motion/RouteTransition";
+import { PageFooter, PageHeader, pageContainer } from "@/components/surfaces/PageFrame";
 import { ProjectShowcase, type ShowcaseItem } from "@/components/projects/ProjectShowcase";
+import { ArrowDown } from "lucide-react";
 import { PROJECT_WORK_META } from "@/data/project-work-meta";
 import "@/components/surfaces/paper.css";
 
@@ -41,49 +43,13 @@ function toShowcaseItem(project: (typeof siteConfig.projects)[number]): Showcase
   };
 }
 
-const containerClass = "mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-10 2xl:px-14";
-
-const navLinkClass =
-  "inline-flex min-h-[44px] items-center text-[15px] font-medium transition-colors duration-[var(--m-t-hover)]";
-
 export default function ProjectsPage() {
   const items = siteConfig.projects.map(toShowcaseItem);
 
   return (
     <main className="warm-scope min-h-screen">
-      <div className={containerClass}>
-        <header data-reveal data-reveal-order="1" className="flex items-center justify-between gap-6 py-5">
-          <TransitionLink
-            href="/"
-            trackLocation="projects_header"
-            trackLabel="Home"
-            className="inline-flex min-h-[44px] items-center text-[16px] font-medium tracking-[-0.01em] text-[var(--text-primary)]"
-          >
-            {siteConfig.name}
-          </TransitionLink>
-          <nav aria-label="Site" className="flex items-center gap-5 sm:gap-7">
-            <span aria-current="page" className={`${navLinkClass} text-[var(--text-primary)]`}>
-              Work
-            </span>
-            <TransitionLink
-              href="/about"
-              trackLocation="projects_header"
-              trackLabel="About"
-              className={`${navLinkClass} text-[var(--text-secondary)] hover:text-[var(--text-primary)]`}
-            >
-              About
-            </TransitionLink>
-            <a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-ph-capture-attribute-location="projects_header"
-              className={`${navLinkClass} text-[var(--text-secondary)] hover:text-[var(--text-primary)]`}
-            >
-              Résumé
-            </a>
-          </nav>
-        </header>
+      <div className={pageContainer}>
+        <PageHeader current="/projects" trackLocation="projects_header" />
 
         <section aria-labelledby="work-title" className="pt-14 pb-20 sm:pt-20 sm:pb-28 lg:pb-32">
           <h1
@@ -102,13 +68,22 @@ export default function ProjectsPage() {
             Four projects: an AI app builder, a live sports engine, an event-driven store, and the sounds this site
             makes, as an npm package. Each one links to a case study that shows where every number came from.
           </p>
+          {/* Down this page to each project, not to its case study: every button wears its project's colours. */}
+          <nav data-reveal data-reveal-order="3" aria-label="Jump to a project" className="project-jumps mt-10 flex flex-wrap gap-2.5 sm:gap-3">
+            {items.map((item) => (
+              <a key={item.slug} href={`#${item.slug}`} data-project-theme={item.slug} className="project-jump">
+                {item.title}
+                <ArrowDown className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
         </section>
       </div>
 
       {/* Each project sits on a field in its own colours, like prints on a gallery wall */}
-      <ProjectShowcase items={items} containerClassName={`${containerClass} py-20 sm:py-24 lg:py-[6vh]`} />
+      <ProjectShowcase items={items} containerClassName={`${pageContainer} pt-24 pb-20 sm:pb-24 lg:py-[6vh]`} />
 
-      <div className={containerClass}>
+      <div className={pageContainer}>
         <section
           aria-labelledby="work-contact"
           className="mt-20 mb-6 rounded-[28px] bg-[var(--bg-canvas-subtle)] px-6 py-14 sm:px-12 sm:py-20 lg:mt-32"
@@ -147,22 +122,7 @@ export default function ProjectsPage() {
           </div>
         </section>
 
-        <footer className="flex flex-col gap-2 py-8 text-[14px] text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} {siteConfig.name}</span>
-          <div className="flex items-center gap-6">
-            {siteConfig.socials.map((s) => (
-              <a
-                key={s.label}
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center transition-colors duration-[var(--m-t-hover)] hover:text-[var(--text-primary)]"
-              >
-                {s.label}
-              </a>
-            ))}
-          </div>
-        </footer>
+        <PageFooter />
       </div>
     </main>
   );

@@ -190,6 +190,46 @@ function ViewToggle({
   );
 }
 
+/** The projects by name, each a jump to its chapter, with the one on screen marked. */
+function ProjectTabs({
+  items,
+  active,
+  className,
+  hidden = false,
+}: {
+  items: ShowcaseItem[];
+  active: number;
+  className: string;
+  hidden?: boolean;
+}) {
+  const row = useRef<HTMLElement>(null);
+
+  // Where the names don't all fit across, the row follows the project on screen.
+  useEffect(() => {
+    const tab = row.current?.children[active] as HTMLElement | undefined;
+    if (!row.current || !tab) return;
+    row.current.scrollTo({
+      left: tab.offsetLeft - (row.current.clientWidth - tab.offsetWidth) / 2,
+      behavior: "smooth",
+    });
+  }, [active]);
+
+  return (
+    <nav ref={row} aria-label="Projects on this page" className={className} data-hidden={hidden || undefined}>
+      {items.map((item, i) => (
+        <a
+          key={item.slug}
+          href={`#${item.slug}`}
+          aria-current={i === active ? "true" : undefined}
+          className="showcase-tab"
+        >
+          {item.title}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 /** Phone and tablet: each chapter carries its own picture, playing while on screen. */
 function InlineFigure({
   item,
@@ -249,6 +289,20 @@ export function ProjectShowcase({
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [stageRef, stageInView] = useInView<HTMLElement>(0.2);
   const chapterRefs = useRef<(HTMLElement | null)[]>([]);
+  const fieldTop = useRef<HTMLDivElement>(null);
+  const [pastIntro, setPastIntro] = useState(false);
+
+  // The bar comes in once the field reaches the top of the screen: until then the page's own buttons
+  // to the same places are still in view, or just above.
+  useEffect(() => {
+    if (!fieldTop.current) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setPastIntro(!entry.isIntersecting && entry.boundingClientRect.top < 9),
+      { rootMargin: "-8px 0px 0px 0px" },
+    );
+    io.observe(fieldTop.current);
+    return () => io.disconnect();
+  }, []);
 
   // The chapter crossing the middle of the screen owns the stage.
   useEffect(() => {
@@ -282,6 +336,10 @@ export function ProjectShowcase({
   return (
     // The field takes the palette of the project in view and fades to the next one.
     <div className="showcase-field" data-project-theme={activeItem.slug}>
+      {/* Phone and tablet: the names stay at the top of the screen while the projects scroll past.
+          On a wide screen they stay under the pinned picture instead. */}
+      <div ref={fieldTop} aria-hidden="true" className="absolute inset-x-0 top-0 h-px" />
+      <ProjectTabs items={items} active={active} className="showcase-bar lg:hidden" hidden={!pastIntro} />
       <div className={containerClassName}>
         <section
           aria-label="Projects"
@@ -322,26 +380,8 @@ export function ProjectShowcase({
 
               <figcaption className="mt-6 space-y-2 pr-[150px]">
                 {/* Kept to the left, clear of the narrator's bubble */}
-                <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
-                  <nav
-                    aria-label="Jump to project"
-                    className="flex items-center gap-5"
-                  >
-                    {items.map((item, i) => (
-                      <a
-                        key={item.slug}
-                        href={`#${item.slug}`}
-                        aria-current={i === active ? "true" : undefined}
-                        className={`showcase-tab inline-flex min-h-[44px] items-center text-[15px] font-medium transition-colors duration-[var(--m-t-hover)] ${
-                          i === active
-                            ? "text-[var(--text-primary)]"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                        }`}
-                      >
-                        {item.title}
-                      </a>
-                    ))}
-                  </nav>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <ProjectTabs items={items} active={active} className="flex flex-wrap gap-1" />
                   {activeItem.diagram && (
                     <ViewToggle
                       title={activeItem.title}
@@ -373,7 +413,7 @@ export function ProjectShowcase({
                   }}
                   data-index={i}
                   aria-labelledby={`${item.slug}-title`}
-                  className={`scroll-mt-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16 ${
+                  className={`showcase-chapter lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16 ${
                     i === 0 ? "pb-24" : "py-24"
                   }`}
                 >
