@@ -851,7 +851,8 @@ html .home-cta {
   flex: none;
 }
 
-/* The title's link covers the whole card; other links sit above it. */
+/* The title's link covers the whole card; other links sit above it. Turning or tilting something lifts
+   it above that link too, so the arrow and the résumé's picture let every press through. */
 .more-cover::after {
   content: "";
   position: absolute;
@@ -866,6 +867,11 @@ html .home-cta {
 .more-card:has(.more-cover:focus-visible) {
   outline: 2px solid var(--border-focus);
   outline-offset: 3px;
+}
+
+.more-go,
+.more-sheet {
+  pointer-events: none;
 }
 
 .more-go {
