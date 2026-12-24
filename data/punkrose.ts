@@ -1484,5 +1484,5 @@ export const punkrose: DesignStudy = {
     text: "I like to talk about the choices behind an interface: what I drew, what I threw away, and why.",
   },
 
-  footerLine: "Personal fan project, not for sale. Snoopy belongs to Peanuts and Hello Kitty belongs to Sanrio.",
+  footerLine: "Personal fan project, not for sale. Snoopy belongs to Peanuts, Hello Kitty to Sanrio, and every album cover and other character to its owner.",
 };
