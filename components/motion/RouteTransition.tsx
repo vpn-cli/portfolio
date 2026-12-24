@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLenisInstance } from "./SmoothScrollProvider";
 import { siteConfig } from "@/content/site";
+import { funProject } from "@/content/fun";
 import { gsap } from "gsap";
 import { IntroLoader } from "./IntroLoader";
 import { markPageRevealed, whenRevealIs } from "@/lib/page-reveal";
@@ -62,7 +63,7 @@ export function getRouteLabel(path: string): string {
 
   if (clean.startsWith("/work/")) {
     const slug = clean.slice("/work/".length);
-    const project = siteConfig.projects.find((p) => p.slug === slug);
+    const project = siteConfig.projects.find((p) => p.slug === slug) ?? funProject(slug);
     if (project?.title) return project.title;
   }
 

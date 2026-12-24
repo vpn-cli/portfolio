@@ -1,6 +1,6 @@
 // Makes the pictures the link preview cards use (lib/og/images). The cards are drawn by next/og,
 // which reads JPEG and PNG but not WebP, so each picture is a JPEG copy of one the site already shows:
-// the poster frame of each case study's hero clip.
+// the poster frame of each case study's hero clip (for punkrose, the still of its cover film).
 //
 //   node scripts/og-images.mjs
 //
@@ -20,6 +20,7 @@ const POSTERS = {
   sockets: "public/projects/sockets/sportz-live-score-update-poster.webp",
   "stream-mart": "public/projects/stream-mart/stream-mart-demo-poster.webp",
   woodnote: "public/projects/woodnote/woodnote-demo-poster.webp",
+  punkrose: "public/projects/punkrose/film-poster.webp",
 };
 
 mkdirSync(OUT, { recursive: true });

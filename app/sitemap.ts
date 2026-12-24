@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/content/site";
+import { FUN_PROJECTS } from "@/content/fun";
 
 // Every page meant to be found. /work is the same page as /projects, so only /projects is listed.
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -12,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/", 1),
     page("/projects", 0.9),
     ...siteConfig.projects.map((project) => page(`/work/${project.slug}`, 0.8)),
+    ...FUN_PROJECTS.map((project) => page(`/work/${project.slug}`, 0.8)),
     page("/about", 0.7),
   ];
 }
