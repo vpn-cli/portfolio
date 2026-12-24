@@ -153,6 +153,98 @@
   rotate: -1.6deg;
 }
 
+/* ━━━ The first screen: "Put a record on." ━━━
+   The ground is the page colour of that screen itself, a pinker rose than the player's. */
+.ds-page .dp-start {
+  --dp-page: #f5dae5;
+}
+
+.dp-start-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(40px, 6cqi, 76px);
+}
+
+.dp-start-words {
+  display: grid;
+  justify-items: start;
+  gap: clamp(18px, 2.8cqi, 36px);
+  min-width: 0;
+}
+
+.dp-start .dp-h {
+  font-size: clamp(3rem, 7.4cqi, 6.75rem);
+}
+
+.dp-start-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.dp-start .dp-sub {
+  max-width: 21em;
+  font-size: clamp(1.0625rem, 1.9cqi, 1.75rem);
+}
+
+.dp-start-go {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.dp-start-note {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0;
+  max-width: none;
+  rotate: -2deg;
+  transform-origin: left bottom;
+}
+
+.dp-start-note svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  rotate: 88deg;
+  translate: 0 8px;
+}
+
+/* On a narrow sheet the phone comes first and the computer under it. */
+.dp-start-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(26px, 6cqi, 40px);
+}
+
+.dp-start-phone {
+  order: -1;
+  width: min(64%, 290px);
+}
+
+/* On a wide one the computer is behind and larger. The phone stands in front of its lower right corner,
+   over the record, so the words stay readable on both screens. */
+@container dp (min-width: 700px) {
+  .dp-start-stage {
+    display: block;
+    padding: 0 12% 8.5% 0;
+  }
+
+  .ds-page .dp-start .dp-start-phone {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 25.5%;
+  }
+}
+
+@container dp (min-width: 980px) {
+  .dp-start-hero {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  }
+}
+
 /* ━━━ 03. The album owns the colour ━━━ */
 .dp-colour-ground {
   position: absolute;

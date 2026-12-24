@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
 import type { ActionBlock, DesignStudy } from "@/data/punkrose";
+import { HandArrow } from "@/components/case-study/CaseStudyBits";
+import { trackEvent, getOutboundDestination } from "@/lib/analytics";
 import { ColourNotes } from "./ActionBlocks";
 import { Film } from "./Film";
+import { Pic, PicSet } from "./Pic";
 import "./panels.css";
 
 // The large sheets of the study. Each one is laid out like the app itself: its rounded letters, the page
@@ -39,6 +43,71 @@ export function Band({ id, slug, album = "rose", labelledBy, className, style, c
     >
       {children}
     </section>
+  );
+}
+
+// ━━━ The first screen: "Put a record on." ━━━
+// What a visitor of the live demo sees first, on a phone and in a computer window. In the headline the
+// word "record" lies on a strip of the app's striped tape, as on the screen itself.
+export function StartPanel({ slug, panel, demo }: { slug: string; panel: Panels["start"]; demo: string }) {
+  return (
+    <Band id="start" slug={slug} album="rose" labelledBy="dp-start-h" className="dp-start">
+      <div className="cs-wrap dp-wrap">
+        <div className="dp-hero dp-start-hero">
+          <div className="dp-start-words">
+            <h2 id="dp-start-h" className="dp-h">
+              <span className="dp-start-line">{panel.heading.before} </span>
+              <span className="dp-start-line">
+                <span className="dp-taped">{panel.heading.taped}</span> {panel.heading.after}
+              </span>
+            </h2>
+            <p className="dp-sub">{panel.text}</p>
+            <div className="dp-start-go">
+              <p className="cs-hand dp-start-note">
+                <span>{panel.note}</span>
+                <HandArrow />
+              </p>
+              <a
+                href={demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ph-capture-attribute-location="case_study_start"
+                onClick={() =>
+                  trackEvent("outbound_click", {
+                    destination: getOutboundDestination(demo, "project_live"),
+                    url: demo,
+                    location: "case_study_start",
+                    label: "Live demo",
+                  })
+                }
+                className="btn-primary cs-cta"
+              >
+                <ExternalLink aria-hidden="true" />
+                <span>Live demo</span>
+                <ArrowUpRight className="cs-cta-out" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <PicSet shots={[panel.phone, panel.computer]}>
+            <div className="dp-start-stage">
+              <Pic
+                shot={panel.computer}
+                shape="screen"
+                className="dp-screen dp-start-computer"
+                sizes="(min-width: 1400px) 700px, (min-width: 900px) 52vw, 92vw"
+              />
+              <Pic
+                shot={panel.phone}
+                shape="iphone"
+                className="dp-start-phone"
+                sizes="(min-width: 1400px) 220px, (min-width: 900px) 17vw, 58vw"
+              />
+            </div>
+          </PicSet>
+        </div>
+      </div>
+    </Band>
   );
 }
 

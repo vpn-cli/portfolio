@@ -15,7 +15,7 @@ import { Chapter, Fold, HandArrow, Squiggle } from "@/components/case-study/Case
 import { ActionBlocks } from "./ActionBlocks";
 import { Compare } from "./Compare";
 import { fredoka } from "./fredoka";
-import { ColourPanel } from "./Panels";
+import { ColourPanel, StartPanel } from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
 import { picture } from "./pictures";
@@ -538,6 +538,9 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
             </div>
           </div>
         </header>
+
+        {/* ━━━ The first views of the app, in its own look ━━━ */}
+        <StartPanel slug={study.slug} panel={study.panels.start} demo={links.demo} />
 
         {/* ━━━ THE CASEBOOK: S, T and A on paper ━━━ */}
         <div className="cs-band cs-paper warm-scope">

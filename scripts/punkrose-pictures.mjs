@@ -56,6 +56,9 @@ const PICTURES = [
   ["real-playlists", fresh("phone-playlists.png")],
   ["real-memories", fresh("phone-memories.png")],
   ["real-more", fresh("phone-more.png")],
+  // The first screen, before anybody has signed in: on a phone and in a computer window, at the same moment
+  ["real-login", fresh("phone-login.png")],
+  ["real-computer-login", fresh("computer-login.png"), { max: 2000 }],
   // One design, five more albums
   ["real-blue-player", fresh("phone-colour-blue-player.png")],
   ["real-cream-player", fresh("phone-colour-cream-player.png")],
