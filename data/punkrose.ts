@@ -1,0 +1,1473 @@
+// punkrose: a design case study. It has its own shape (DesignStudy), because the four engineering case
+// studies (data/projects.ts) speak about backends, benchmarks and bugs, and this one speaks about screens.
+//
+// Where the facts come from:
+//   · the app's repository, github.com/vpn-cli/spotify-wrapper, at commit 4c76004 (25 Dec 2026)
+//   · its written study (STUDY.md beside the app's pictures), its DESIGN.md and its MOTION_PLAN.md
+//   · docs/case-study-captures.md in this repo says which picture shows what, and which songs are invented
+// Every number below has its source next to it on the page.
+
+import { FUN_PROJECTS } from "@/content/fun";
+
+const fun = FUN_PROJECTS.find((project) => project.slug === "punkrose")!;
+const commit = (hash: string) => `${fun.repo}/commit/${hash}`;
+
+/** One picture: its name in data/punkrose-pictures.json, and the words that go with it. */
+export interface Shot {
+  name: string;
+  /** A few words, shown when the picture is opened large. */
+  title: string;
+  alt: string;
+  /** One more sentence for the large view. */
+  note?: string;
+  /** "own": the app with my own playlists. "ownText": the same, and it shows lyrics or memory notes, which are
+   *  sample text. "sample": invented or sample songs. "none": no songs in it. */
+  data?: "own" | "ownText" | "sample" | "none";
+}
+
+export interface Film {
+  /** Its name in data/punkrose-pictures.json under "films". */
+  name: string;
+  /** What the film shows, for a screen reader and for the still that stands in with reduced motion. */
+  label: string;
+  /** A few handwritten words under it. */
+  note?: string;
+}
+
+export interface StudyMetric {
+  value: string;
+  label: string;
+  how: string;
+}
+
+export interface CompareTab {
+  id: string;
+  label: string;
+  before: Shot;
+  after: Shot;
+  was: string[];
+  now: string[];
+}
+
+export interface Fault {
+  title: string;
+  wrong: string;
+  why: string;
+  changed: string;
+  commitHash: string;
+  commitUrl: string;
+  before?: Shot;
+  after?: Shot;
+}
+
+/** A row of an idea and the pictures that were drawn for it. */
+export interface Option {
+  label: string;
+  shot: Shot;
+  chosen?: boolean;
+}
+
+export interface Gesture {
+  id: string;
+  title: string;
+  text: string;
+  facts: string[];
+  /** The moments of the move, in order. */
+  moments: { label: string; shot: Shot }[];
+  film?: Film;
+  commitHash: string;
+  commitUrl: string;
+}
+
+export type ActionBlock =
+  | {
+      kind: "materials";
+      id: string;
+      hand: string;
+      heading: string;
+      say: string;
+      closeups: { label: string; shot: Shot }[];
+      film?: Film;
+      edge: { heading: string; text: string; pairs: { label: string; before: Shot; after: Shot }[]; source: string };
+    }
+  | {
+      kind: "colour";
+      id: string;
+      hand: string;
+      heading: string;
+      say: string;
+      film?: Film;
+      mixes: { heading: string; text: string; chips: { name: string; hex: string; use: string }[]; source: string };
+      stress: { text: string; shots: Shot[] };
+    }
+  | {
+      kind: "choices";
+      id: string;
+      hand: string;
+      heading: string;
+      say: string;
+      choices: {
+        id: string;
+        title: string;
+        text: string;
+        layout: "crops" | "phones" | "bars";
+        options: Option[];
+        after?: { text: string; shots: Shot[] };
+        source: string;
+      }[];
+    }
+  | { kind: "gestures"; id: string; hand: string; heading: string; say: string; gestures: Gesture[] }
+  | {
+      kind: "states";
+      id: string;
+      hand: string;
+      heading: string;
+      say: string;
+      loading: { title: string; text: string; before: Shot; after: Shot; source: string };
+      start: { title: string; text: string; before: Shot; after: Shot };
+      small: { label: string; shot: Shot }[];
+    }
+  | {
+      kind: "stickers";
+      id: string;
+      hand: string;
+      heading: string;
+      say: string;
+      /** All 45 cut stickers by file name. The ones in "later" are not in the app yet. */
+      all: string[];
+      later: string[];
+      wallNote: string;
+      jobs: { label: string; shot: Shot }[];
+      change: { text: string; shot: Shot };
+      source: string;
+    }
+  | {
+      kind: "seasons";
+      id: string;
+      hand: string;
+      heading: string;
+      say: string;
+      /** A day with a film shows the film in place of its picture, where the film exists. */
+      days: { when: string; label: string; shot: Shot; film?: Film }[];
+      facts: string[];
+      source: string;
+    }
+  | { kind: "faults"; id: string; hand: string; heading: string; say: string; faults: Fault[] };
+
+export interface DesignStudy {
+  slug: string;
+  title: string;
+  year: string;
+  category: string;
+  role: string;
+  timeline: string;
+  tagline: string;
+  lead: string;
+  stack: string[];
+  links: { demo: string; repo: string; demoNote: string };
+  metrics: StudyMetric[];
+  cover: { film: Film; caption: string };
+  situation: {
+    heading: string;
+    summary: string;
+    compare: { beforeLabel: string; afterLabel: string; tabs: CompareTab[]; footnote: string };
+    notesTitle: string;
+    notes: string[];
+    computer: { heading: string; text: string; before: Shot; after: Shot; caption: string };
+  };
+  task: {
+    heading: string;
+    summary: string;
+    goals: { title: string; target: string; detail: string }[];
+    anatomy: {
+      heading: string;
+      shot: Shot;
+      caption: string;
+      /** A note beside the screen: which side, and how far down the screen (0 to 100) it points. */
+      points: { side: "left" | "right"; at: number; text: string }[];
+    };
+  };
+  action: ActionBlock[];
+  /** The plate between the casebook and the result: the same app in four places. */
+  screens: {
+    hand: string;
+    heading: string;
+    say: string;
+    /** The big moment: one design in the colours of several albums, side by side. */
+    albums: { players: { label: string; shot: Shot }[]; caption: string };
+    computer: { text: string; wide: Shot; more: Shot[]; source: string };
+    iphone: { heading: string; text: string; shots: Shot[]; source: string };
+    widget: { heading: string; text: string; shots: { label: string; shot: Shot }[]; source: string };
+  };
+  result: {
+    heading: string;
+    summary: string;
+    outcomes: { metric: string; before: string; after: string; source: string }[];
+    tests: string;
+    learned: { title: string; text: string }[];
+    next: string;
+    tryIt: string[];
+    wall: { caption: string; shots: Shot[] };
+  };
+  hello: { heading: string; text: string };
+  /** Very small, alone in a corner, the last thing on the page. */
+  footerLine: string;
+}
+
+const own = (name: string, title: string, alt: string, note?: string): Shot => ({ name, title, alt, note, data: "own" });
+const sample = (name: string, title: string, alt: string, note?: string): Shot => ({
+  name,
+  title,
+  alt,
+  note,
+  data: "sample",
+});
+const ownText = (name: string, title: string, alt: string, note?: string): Shot => ({
+  name,
+  title,
+  alt,
+  note,
+  data: "ownText",
+});
+const plain = (name: string, title: string, alt: string, note?: string): Shot => ({ name, title, alt, note, data: "none" });
+
+export const punkrose: DesignStudy = {
+  slug: fun.slug,
+  title: fun.title,
+  year: fun.year,
+  category: "Made for fun",
+  role: fun.role,
+  timeline: fun.timeline,
+  tagline: fun.tagline,
+  lead: fun.lead,
+  stack: [
+    "Next.js 16",
+    "React 19",
+    "TypeScript",
+    "Tailwind CSS 4",
+    "Motion",
+    "Base UI",
+    "Spotify Web Playback SDK",
+    "Vitest",
+    "Playwright",
+  ],
+  links: {
+    demo: fun.demo,
+    repo: fun.repo,
+    demoNote:
+      "Spotify limits a personal app to a few listeners. The page opens for everyone, but signing in works only for people I have added.",
+  },
+  metrics: [
+    {
+      value: "612",
+      label: "small changes in twelve days",
+      how: "git log, from the first commit (ce5ce4e, 14 Dec 2026) to 4c76004 on 25 Dec 2026.",
+    },
+    {
+      value: "35",
+      label: "stickers, each with a job",
+      how: "45 drawings cut from one sheet. 35 work in the app: 27 in public/stickers/snoopy-v2 and 8 in snoopy-winter, at 4c76004.",
+    },
+    {
+      value: "360 px",
+      label: "the narrowest phone each screen must fit",
+      how: "MOTION_PLAN.md names the widths 360, 390 and 412 px, and the browser tests in e2e/ set a 360 px screen.",
+    },
+  ],
+  cover: {
+    film: {
+      name: "film",
+      label:
+        "Three phones with punkrose in three album colours. On the blue one a finger holds a song in the queue and moves it down. On the rose one the player opens from the small player and a finger swipes it away again. On the yellow one a thumb holds Snoopy and slides to Queue.",
+    },
+    caption:
+      "Three phones, three albums, three gestures: moving a song in the queue, opening the player and swiping it away, and Snoopy's menu. The light dot is the finger.",
+  },
+
+  situation: {
+    heading: "It worked on day one. On a phone it was a small computer screen.",
+    summary:
+      "The first version, from 14 Dec, played music and did nothing wrong. But the player's header held four crowded buttons, the queue was cut off inside the player, and every song row carried three or more small icons. Drag the line across the screen: the left side is that first day, the right side is ten days later, with the same invented songs.",
+    compare: {
+      beforeLabel: "14 Dec, the first day",
+      afterLabel: "24 Dec",
+      tabs: [
+        {
+          id: "player",
+          label: "Player",
+          before: sample(
+            "first-player",
+            "Player, 14 Dec",
+            "The player on the first day: four buttons in the header, a small record over a row of bars, the play buttons, and a queue list that is cut off at the bottom of the screen."
+          ),
+          after: sample(
+            "now-player",
+            "Player, 24 Dec",
+            "The player ten days later: two buttons in the header, a large record on a paper deck with a tonearm, the play buttons on a paper strip, and at the bottom a Lyrics button, a ticket with the next song, and Snoopy."
+          ),
+          was: [
+            "Four buttons in the header, far from the thumb",
+            "The queue starts inside the player and is cut off in the middle of a row",
+            "The record is small, over a row of bars",
+          ],
+          now: [
+            "Two buttons in the header",
+            "Lyrics, the next song and Snoopy's menu sit under the thumb",
+            "The queue has a page of its own, so the record could grow",
+          ],
+        },
+        {
+          id: "queue",
+          label: "Queue",
+          before: sample(
+            "first-queue",
+            "Queue, 14 Dec",
+            "The queue on the first day: a card over a blurred page, with a search field, a Shuffle button and a Clear All button on three rows, and song rows that each have two small arrows, a play button and a cross."
+          ),
+          after: sample(
+            "now-queue",
+            "Queue, 24 Dec",
+            "The queue ten days later: a page of its own with a paper switch between Up next and Recently played, the hint Hold a song to move it, and song rows with a cross and a plus."
+          ),
+          was: [
+            "Search, Shuffle and Clear All take three rows before the first song",
+            "Each song has two arrows, a play button and a cross",
+            "It asks you to “drag items or use arrows to reorder”",
+          ],
+          now: [
+            "One row of tools: Shuffle and Clear",
+            "Two icons on each song",
+            "It says “Hold a song to move it”, and that is all you need to know",
+          ],
+        },
+        {
+          id: "home",
+          label: "Home",
+          before: sample(
+            "first-home",
+            "Home, 14 Dec",
+            "Home on the first day: a card with the current song, then playlists as boxes with square covers, plain headings, and the list of recent songs in one more box."
+          ),
+          after: sample(
+            "now-home",
+            "Home, 24 Dec",
+            "Home ten days later: the same card with a paper edge, headings on strips of tape, playlist covers as round stickers with a white rim, and song rows with two icons."
+          ),
+          was: [
+            "Playlists are boxes with square covers",
+            "Headings are plain text",
+            "Every part has the same flat outline",
+          ],
+          now: [
+            "Covers are stickers with a white rim",
+            "Headings sit on a strip of tape",
+            "What you can press has a thicker lower edge",
+          ],
+        },
+        {
+          id: "playlist",
+          label: "Playlist",
+          before: sample(
+            "first-playlist",
+            "Playlist, 14 Dec",
+            "A playlist on the first day: a white card with the cover, the word PLAYLIST, the name, and four buttons for play, shuffle, edit and delete. Each song row has four small icons."
+          ),
+          after: sample(
+            "now-playlist",
+            "Playlist, 24 Dec",
+            "The same playlist ten days later: the cover as a tilted photo, the name, two round buttons for shuffle and play, and song rows with two icons."
+          ),
+          was: [
+            "A white card with four buttons: play, shuffle, edit, delete",
+            "Four small icons on each song",
+            "One song and a half fit on the screen",
+          ],
+          now: [
+            "The cover is a photo, a little tilted",
+            "Two round buttons. Edit and delete moved behind the three dots",
+            "Two icons on each song, and all three songs fit",
+          ],
+        },
+      ],
+      footnote:
+        "The first-day pictures are real: I started the version of 14 Dec again from the project's history. The songs in these pictures are invented.",
+    },
+    notesTitle: "what I saw on day one",
+    notes: [
+      "Four buttons in the player's header. The thumb reaches none of them without a second hand.",
+      "A queue inside the player, cut off in the middle of a row.",
+      "To move a song: two arrows of 24 x 24 px, one place for each tap.",
+      "A login that was a white card on a blurred page, like any other website.",
+    ],
+    computer: {
+      heading: "The same step on a computer",
+      text: "Most of the work was for phones, and at first I had a rule that the computer version must not change. On 21 Dec I dropped that rule: every change goes to both. The layout is the computer's own, with three columns. The materials are the same.",
+      before: sample(
+        "first-computer",
+        "Home on a computer, 14 Dec",
+        "Home on a computer on the first day: a side bar, a middle column with playlist boxes, and a player column with a small record and a queue list."
+      ),
+      after: sample(
+        "now-computer",
+        "Home on a computer, 24 Dec",
+        "Home on a computer ten days later: the same three columns, now with paper edges, headings on tape, sticker covers and the record on its paper deck."
+      ),
+      caption: "Home at 1440 x 900. Each change is checked at 1440, 1280 and 1024 px.",
+    },
+  },
+
+  task: {
+    heading: "Make it feel like a phone app that somebody decorated by hand",
+    summary:
+      "And keep the computer version equally good. Three goals came out of that sentence, and I checked every screen against them.",
+    goals: [
+      {
+        title: "One job per screen",
+        target: "Main controls near the thumb",
+        detail:
+          "The player shows one thing: the record, the song and what comes next. Lyrics moved from the header down to the thumb, and the queue got a page of its own.",
+      },
+      {
+        title: "Decorated by hand",
+        target: "One set of paper, tape and stickers",
+        detail:
+          "Every tile, button and field is cut from the same paper, with a fine ring and a thicker lower edge. Tape holds the headings, and each sticker has a job.",
+      },
+      {
+        title: "The album owns the colour",
+        target: "One colour, mixed with white or black",
+        detail:
+          "Paper, tape, hills, tulips, button and ring are mixes of one colour from the cover. A new cover never breaks the look.",
+      },
+    ],
+    anatomy: {
+      heading: "The player, read from top to thumb",
+      shot: own(
+        "real-blue-player",
+        "The player, blue album",
+        "The player on a phone while a song from a blue album plays. From top to bottom: two buttons in the header, a blue record on a paper deck, the line that is sung now, the song's name, a road with Snoopy on a scooter, the play buttons, and a row with Lyrics, the next song and Snoopy."
+      ),
+      caption: "The player on 25 Dec 2026, with a song from one of my own playlists. The line of lyrics is sample text.",
+      points: [
+        { side: "right", at: 5.5, text: "two buttons up here, not four" },
+        { side: "left", at: 27, text: "the record is the picture. Tap it and it turns to side B" },
+        { side: "right", at: 33, text: "every colour on this screen comes from the cover" },
+        { side: "right", at: 56, text: "the line that is sung now" },
+        { side: "left", at: 70, text: "Snoopy rides to the moon as the song goes on" },
+        { side: "right", at: 82.5, text: "play sits where the thumb rests" },
+        { side: "left", at: 93, text: "lyrics, the next song, and Snoopy's menu" },
+      ],
+    },
+  },
+
+  action: [
+    {
+      kind: "materials",
+      id: "materials",
+      hand: "the materials",
+      heading: "Four materials, and nothing else",
+      say: "Paper with a fine ring and a thicker lower edge. Tape that holds a heading. Stickers with a white rim. And one record. Every screen is made of these four, so a new screen does not need a new idea.",
+      film: {
+        name: "film-record",
+        label:
+          "The player on a phone. A finger taps the record and it turns over: side B has a white label with a memory of this song.",
+        note: "a tap turns the record to side B",
+      },
+      closeups: [
+        {
+          label: "the record and its arm",
+          shot: own(
+            "mat-record",
+            "The record",
+            "Close view of the record on its paper deck: the record is printed with the album's cover, a small face sits in the middle, and a tonearm rests on its edge. A strip of tape holds the deck."
+          ),
+        },
+        {
+          label: "paper you can press",
+          shot: own(
+            "mat-deck",
+            "Paper buttons",
+            "Close view of the lower part of the player: the play buttons on a strip of white paper with a strip of tape, then a Lyrics button, a ticket with the next song, and Snoopy on a round button. Each has a thicker lower edge."
+          ),
+        },
+        {
+          label: "tape and stickers",
+          shot: own(
+            "mat-stickers",
+            "Tape and stickers",
+            "Close view of Home: the heading Continue Listening on a strip of striped tape beside a small Snoopy, and playlist covers cut as round stickers with a white rim."
+          ),
+        },
+        {
+          label: "a shelf of stickers",
+          shot: own(
+            "mat-shelf",
+            "The menu",
+            "Close view of the menu: four paper tiles for Vibes, Library, Frequencies and Recent Plays, and under them my playlists as a shelf of sticker covers."
+          ),
+        },
+      ],
+      edge: {
+        heading: "One edge for everything",
+        text: "The row for the iPhone widget had a fine ring and a thicker lower edge. The tiles next to it had a flat line, and the close buttons came in several sizes. I made one set of paper styles for tiles, buttons, fields and windows, and one close button: 44 px for a finger, 36 px for a mouse. The thicker lower edge says “you can press this”. When it is on everything that you can press, people learn it once.",
+        pairs: [
+          {
+            label: "the menu",
+            before: sample(
+              "edge-menu-before",
+              "The menu, before",
+              "The menu before: the four tiles and the rows under them have a flat, thin line around them."
+            ),
+            after: sample(
+              "edge-menu-after",
+              "The menu, after",
+              "The menu after: the four tiles and the rows under them have a fine ring and a thicker lower edge."
+            ),
+          },
+          {
+            label: "the queue",
+            before: sample(
+              "edge-queue-before",
+              "The queue, before",
+              "The top of the queue before: the switch, the two round buttons and the card of the current song have flat lines."
+            ),
+            after: sample(
+              "edge-queue-after",
+              "The queue, after",
+              "The top of the queue after: the switch, the two round buttons and the card of the current song have the paper edge."
+            ),
+          },
+          {
+            label: "the sleep timer",
+            before: sample(
+              "edge-timer-before",
+              "The sleep timer, before",
+              "The sleep timer before: five buttons with a flat, thin line, and a small close button."
+            ),
+            after: sample(
+              "edge-timer-after",
+              "The sleep timer, after",
+              "The sleep timer after: five paper buttons with a thicker lower edge, and a larger close button."
+            ),
+          },
+        ],
+        source:
+          "24 comparison pictures of the browser tests were replaced with the new look (commit fa6dc8c). The pictures show sample songs.",
+      },
+    },
+    {
+      kind: "colour",
+      id: "colour",
+      hand: "the colour",
+      heading: "The album owns the colour",
+      say: "Every cover has other colours, so the app has none of its own. When a song starts, one colour is taken from its cover. The page, the paper, the tape, the hills, the tulips, the button and the ring are all mixes of that one colour with white or with black.",
+      film: {
+        name: "film-colour",
+        label:
+          "The player on a phone. Next song is pressed three times. Each time the cover slides out, Snoopy pops up behind it, and the whole player takes the colours of the new album: rose, blue, yellow, sand.",
+        note: "next song, three times",
+      },
+      mixes: {
+        heading: "One colour becomes a whole palette",
+        text: "No part of the app has a fixed colour value, only names like “ink” and “paper” that are worked out again for each song. These are the values for the rose that the app starts with. The ink reaches a contrast of 13.3 to 1 on the page, and white text on the colour reaches 5.87 to 1.",
+        chips: [
+          { name: "The colour", hex: "#C2185B", use: "the play button, the open tab, the progress" },
+          { name: "Ink", hex: "#4E0A24", use: "the colour with 40% black: text and icons" },
+          { name: "Soft ink", hex: "#8A596C", use: "second lines of text" },
+          { name: "Ring", hex: "#EAAEC6", use: "the colour with 35% white: the fine ring on cards, rows and buttons" },
+          { name: "Light", hex: "#F6DCE6", use: "soft fills and chips" },
+          { name: "Page", hex: "#FAEDF2", use: "the page behind everything" },
+          { name: "Paper", hex: "#FDF6F8", use: "raised surfaces: tiles and sheets" },
+        ],
+        source: "DESIGN.md of the app: the default palette for the base colour #C2185B.",
+      },
+      stress: {
+        text: "The test with the longest title: teal, yellow and ink. A long title gets two lines and then three dots, and nothing overlaps. Tests check the contrast of the text on several palettes.",
+        shots: [
+          sample(
+            "colour-teal",
+            "Teal, longest title",
+            "The lower half of the player with a teal album and a song title that fills two lines and ends in three dots."
+          ),
+          sample(
+            "colour-yellow",
+            "Yellow, longest title",
+            "The same part of the player with a yellow album. The text is dark brown and stays readable."
+          ),
+          sample(
+            "colour-ink",
+            "Ink, longest title",
+            "The same part of the player with a dark blue album. The paper is pale blue and the text is dark."
+          ),
+        ],
+      },
+    },
+    {
+      kind: "choices",
+      id: "choices",
+      hand: "the choices",
+      heading: "I drew the options on real screens before I built one",
+      say: "Two or three looks, side by side with today's, on the smallest and the largest phone. A picture on a real screen is quicker to judge than a description, and the look that loses costs nothing.",
+      choices: [
+        {
+          id: "under",
+          title: "The empty space under the player",
+          text: "On a 360 x 740 phone, the space between the Lyrics button and Snoopy was empty: 184 x 56 px, in the easiest place for the thumb. Three ideas: a paper ticket with the next song, one long strip, and the words that are sung now. I chose the ticket. The next song is always in view, and one tap opens the queue.",
+          layout: "crops",
+          options: [
+            {
+              label: "before",
+              shot: sample(
+                "under-before",
+                "Under the player, before",
+                "The lower part of the player before: a small Lyrics button on the left, Snoopy on the right, and an empty space between them."
+              ),
+            },
+            {
+              label: "a ticket",
+              chosen: true,
+              shot: sample(
+                "under-ticket",
+                "Idea 1: a ticket",
+                "Idea 1: between Lyrics and Snoopy sits a paper ticket with a small cover and the words Next, Lake Day."
+              ),
+            },
+            {
+              label: "one strip",
+              shot: sample(
+                "under-strip",
+                "Idea 2: one strip",
+                "Idea 2: Lyrics, the next song and Snoopy share one long strip of paper."
+              ),
+            },
+            {
+              label: "the words",
+              shot: sample(
+                "under-words",
+                "Idea 3: the words",
+                "Idea 3: the space shows the line that is sung now and the line after it."
+              ),
+            },
+          ],
+          after: {
+            text: "Built, on three phone sizes. With the ticket came a road above the progress bar: Snoopy rides to the moon as the song goes on. On a short phone the clouds and the moon go away first.",
+            shots: [
+              sample(
+                "built-short",
+                "Built, 360 x 640",
+                "The finished player on a short phone of 360 x 640: the record is smaller, the road has no clouds, and everything fits."
+              ),
+              sample(
+                "built-mid",
+                "Built, 360 x 740",
+                "The finished player on a phone of 360 x 740: record, song, road, buttons, and the row with Lyrics, the ticket and Snoopy."
+              ),
+              sample(
+                "built-tall",
+                "Built, 412 x 892",
+                "The finished player on a tall phone of 412 x 892: the same parts with more air, and clouds and a moon over the road."
+              ),
+            ],
+          },
+          source: "Drawn and built on 360 x 640, 360 x 740 and 412 x 892. The songs are invented.",
+        },
+        {
+          id: "menu",
+          title: "Three looks for the menu",
+          text: "In the menu, my playlists were a list of flat boxes that did not match the tiles above them. Three looks: a card with rows, a shelf of stickers, and a round button with a list. I chose the shelf. The same shelf then went into the computer's side bar.",
+          layout: "phones",
+          options: [
+            {
+              label: "before",
+              shot: sample(
+                "look-before",
+                "The menu, before",
+                "The menu before: four tiles, then the playlists as a list of boxes, and a wide Logout button."
+              ),
+            },
+            {
+              label: "rows",
+              shot: sample(
+                "look-a",
+                "Look A: a card with rows",
+                "Look A: the playlists as rows with a small cover and an arrow, and a New button beside the heading."
+              ),
+            },
+            {
+              label: "a shelf",
+              chosen: true,
+              shot: sample(
+                "look-b",
+                "Look B: a shelf of stickers",
+                "Look B: the playlists as a shelf of sticker covers that scrolls sideways, with a round New playlist button first."
+              ),
+            },
+            {
+              label: "a list",
+              shot: sample(
+                "look-c",
+                "Look C: a round button with a list",
+                "Look C: a round plus button with the words New playlist, then the playlists as a list in one card."
+              ),
+            },
+          ],
+          source: "The looks lived in a throwaway copy. No code of the app changed until one was chosen. The pictures show sample songs.",
+        },
+        {
+          id: "bar",
+          title: "Two ideas for the bottom bar",
+          text: "The bottom bar had the same pink as the page, its icons were drawn at 85% strength, and its labels were 11 px. The buttons were overshadowed. Idea A: a strip of white paper, with a tinted sticker for the open page. Idea B: the full album colour. B was stronger, but it competed with the play button. I built A, with icons of 30 px at full strength and labels of 12 to 13 px. Every label still fits on a 360 px phone.",
+          layout: "bars",
+          options: [
+            {
+              label: "before",
+              shot: sample(
+                "bar-before",
+                "The bottom bar, before",
+                "The bottom bar before: five pale buttons on a pink strip. Home is marked with a slightly darker pink."
+              ),
+            },
+            {
+              label: "A: a tinted sticker",
+              chosen: true,
+              shot: sample(
+                "bar-a",
+                "Idea A: a tinted sticker",
+                "Idea A: the bar is white paper, the icons are stronger, and Home sits on a pale pink sticker with a thicker lower edge."
+              ),
+            },
+            {
+              label: "B: the full colour",
+              shot: sample(
+                "bar-b",
+                "Idea B: the full colour",
+                "Idea B: the same white bar, with Home on a sticker in the full rose colour and white text."
+              ),
+            },
+          ],
+          source: "Commit 95fb135.",
+        },
+      ],
+    },
+    {
+      kind: "gestures",
+      id: "gestures",
+      hand: "the gestures",
+      heading: "Three moves that a thumb tries first",
+      say: "Hold, slide, swipe down. Each one has a plain tap beside it, because a hidden gesture must never be the only way.",
+      gestures: [
+        {
+          id: "drag",
+          title: "Hold a song and move it",
+          text: "A song could only be moved with two arrows of 24 x 24 px, one place for each tap. Now you hold it. It lifts like a strip of paper, the others make room, and a dashed place shows where it will land before you let go.",
+          facts: [
+            "A quick swipe still scrolls, and a tap still plays",
+            "At the edge the list scrolls by itself",
+            "Alt + Up and Alt + Down do the same from the keyboard",
+          ],
+          moments: [
+            {
+              label: "at rest",
+              shot: sample(
+                "drag-1",
+                "At rest",
+                "The queue at rest: four songs in a paper card under the hint Hold a song to move it."
+              ),
+            },
+            {
+              label: "held: it lifts",
+              shot: sample(
+                "drag-2",
+                "Held: it lifts",
+                "The second song is held: it stands out from the list with a shadow, like a strip of paper that was picked up."
+              ),
+            },
+            {
+              label: "the others make room",
+              shot: sample(
+                "drag-3",
+                "The others make room",
+                "The held song is over the last place: the other songs moved up, and a dashed outline shows where it will land."
+              ),
+            },
+            {
+              label: "dropped",
+              shot: sample("drag-4", "Dropped", "The song was dropped: it is now the last of the four, and the list is flat again."),
+            },
+          ],
+          film: {
+            name: "film-queue-drag",
+            label:
+              "The queue on a phone. A finger holds a song, it lifts like a strip of paper, the finger moves it down while the other songs make room, and drops it.",
+            note: "in my own queue",
+          },
+          commitHash: "1806625",
+          commitUrl: commit("1806625"),
+        },
+        {
+          id: "snoopy",
+          title: "Snoopy is a menu",
+          text: "The queue and the list of recent songs were in three places, and the player's header was full. Now there is one place in the corner. Hold Snoopy, slide to Queue or Recent, and let go. The choice under the thumb grows and takes the album's colour.",
+          facts: [
+            "It opens after a hold of 280 ms",
+            "It works out the direction of the thumb, so nobody has to hit a small circle",
+            "A simple tap works too",
+          ],
+          moments: [
+            {
+              label: "hold",
+              shot: sample(
+                "menu-1",
+                "Hold",
+                "A thumb holds Snoopy in the corner of the player: two small round buttons, Queue and Recent, have come out above him, and the rest of the player is dimmed."
+              ),
+            },
+            {
+              label: "slide to Queue",
+              shot: sample(
+                "menu-2",
+                "Slide to Queue",
+                "The thumb slid towards Queue: that button is larger and filled with the album's colour."
+              ),
+            },
+            {
+              label: "or to Recent",
+              shot: sample(
+                "menu-3",
+                "Slide to Recent",
+                "The thumb slid towards Recent: now that button is the large, filled one."
+              ),
+            },
+          ],
+          film: {
+            name: "film-snoopy",
+            label:
+              "The player on a phone. A thumb holds Snoopy in the corner, two round buttons come out, the thumb slides to Queue and lets go.",
+            note: "hold, slide, let go",
+          },
+          commitHash: "93fbba2",
+          commitUrl: commit("93fbba2"),
+        },
+        {
+          id: "swipe",
+          title: "Swipe down, from anywhere",
+          text: "I tested the app on my phone. The player closed only from its top bar, and my thumb kept trying to pull it down from the record. Now it follows a clear move down that starts anywhere, also on a button. A tap stays a tap.",
+          facts: [
+            "The swipe starts after 10 px, so a shaky tap still counts as a tap",
+            "Three things keep their own finger move: the time line, Snoopy's menu, and scrolling on a very low screen",
+          ],
+          moments: [
+            {
+              label: "open",
+              shot: sample("pull-0", "Open", "The player is open, with a tan album: the record, the song and the buttons."),
+            },
+            {
+              label: "the finger pulls",
+              shot: sample(
+                "pull-1",
+                "The finger pulls",
+                "The player has moved down a little and follows the finger. Home starts to show behind it."
+              ),
+            },
+            {
+              label: "further down",
+              shot: sample(
+                "pull-2",
+                "Further down",
+                "The player is halfway down and fading, and Home shows through it."
+              ),
+            },
+            {
+              label: "in the small player",
+              shot: sample(
+                "pull-3",
+                "In the small player",
+                "The player is closed: Home is in view, and the song sits in the small player at the bottom."
+              ),
+            },
+          ],
+          film: {
+            name: "film-swipe",
+            label:
+              "Home on a phone. A tap on the small player: the cover flies up and becomes the record. Then a finger pulls the player down from the record, and it goes back into the small player.",
+            note: "up with a tap, down with a swipe",
+          },
+          commitHash: "1c8a8c8",
+          commitUrl: commit("1c8a8c8"),
+        },
+      ],
+    },
+    {
+      kind: "states",
+      id: "states",
+      hand: "the quiet states",
+      heading: "The states that nobody looks at",
+      say: "Loading, the first screen, a search that failed, an empty queue. Each is seen for a second, and together they decide whether the rest feels finished.",
+      loading: {
+        title: "No empty page while it loads",
+        text: "Kitty showed for under a second, and then came an empty pink page until the app was ready. Now Kitty becomes a sticker, a record slides out and turns, and at the end Kitty flies to her place at the top left. The loading picture ends as a part of the app, so the start feels like one movement.",
+        before: plain(
+          "loading-before",
+          "Loading, before",
+          "Twelve frames of the first four seconds before: Kitty for half a second, then an empty pink page with a few notes until the end."
+        ),
+        after: plain(
+          "loading-after",
+          "Loading, after",
+          "Twelve frames of the same seconds after: Kitty becomes a sticker, a record slides out from behind her with the name punkrose under it, and the last frames show the app."
+        ),
+        source:
+          "Frames from a phone that was slowed down on purpose, so the real times are shorter. The loading screen is gone at most 5 seconds after the page has loaded, also when something fails. Commit db91ca3.",
+      },
+      start: {
+        title: "The first screen says what you get",
+        text: "The login was a white card on a blurred app, like any other website. Now it is a full record with Kitty on its edge, the words “Put a record on.” and one button. It shows the thing that you get, a record player, and does not explain it.",
+        before: plain(
+          "start-before",
+          "The first screen, before",
+          "The first screen before: a white card in the middle of a blurred page, with the name punkrose.fm, one line of text and a Connect Spotify button."
+        ),
+        after: plain(
+          "start-after",
+          "The first screen, after",
+          "The first screen after, on the iPhone simulator: the words Put a record on, a large rose record with Kitty looking over its edge and a tonearm, and one Connect Spotify button at the bottom."
+        ),
+      },
+      small: [
+        {
+          label: "the search failed",
+          shot: sample(
+            "state-search",
+            "The search failed",
+            "The search page after a failed search: Snoopy stands with his arms down over the words Error searching. Please try again."
+          ),
+        },
+        {
+          label: "nothing is next",
+          shot: sample(
+            "state-next",
+            "Nothing is next",
+            "The bottom of the player when the queue is empty: the ticket shows a sleeping Snoopy and the words Next, Nothing yet."
+          ),
+        },
+      ],
+    },
+    {
+      kind: "stickers",
+      id: "stickers",
+      hand: "the stickers",
+      heading: "A Snoopy for each job",
+      say: "I had a sheet with many Snoopy drawings. The app used 19 of them, and the same one stood for several messages. A script cut 45 stickers out of the sheet. I laid out every idea with before and after pictures, and then 35 went into the app, each to a place where it means something.",
+      all: [
+        "banana",
+        "big-heart-woodstock",
+        "cake",
+        "blue-book",
+        "blue-puffer",
+        "bow-strawberries",
+        "cat-suit",
+        "chef",
+        "cookie",
+        "flowers-bunch",
+        "giggle",
+        "glasses-thumb",
+        "grumpy",
+        "guitar",
+        "happy-dance",
+        "head-heart",
+        "headphones-black-record",
+        "headphones-mauve-record",
+        "headphones-pink-record",
+        "heart-box",
+        "heart-frame",
+        "heart-wings",
+        "hibiscus",
+        "hug-bow",
+        "love-letters",
+        "mouse",
+        "mummy",
+        "nightcap",
+        "pink-blanket",
+        "pink-dino",
+        "pink-puffer-heart",
+        "pink-puffer-woodstock",
+        "pompoms",
+        "popcorn",
+        "pyjama-hat",
+        "red-flower-frame",
+        "red-flowers",
+        "skateboard",
+        "skating",
+        "snowman",
+        "star-frame",
+        "strawberries",
+        "sunflower",
+        "weights",
+        "woodstock-flower",
+      ],
+      later: [
+        "big-heart-woodstock",
+        "blue-book",
+        "chef",
+        "giggle",
+        "head-heart",
+        "mouse",
+        "mummy",
+        "popcorn",
+        "pyjama-hat",
+        "weights",
+      ],
+      wallNote: "All 45, as the script cut them. The 10 pale ones wait for a job.",
+      jobs: [
+        {
+          label: "a nightcap for the sleep timer",
+          shot: sample(
+            "job-sleep",
+            "Sleep timer",
+            "The sleep timer: Snoopy in a nightcap sits beside the words Stop the music in, over buttons for 15, 30 and 45 minutes, 1 hour, and the end of this song."
+          ),
+        },
+        {
+          label: "flowers and hearts on the memory cards",
+          shot: sample(
+            "job-memories",
+            "Memory cards",
+            "Two memory cards: each has a note in quotation marks, a photo of the album, a date, and a small Snoopy sticker in its corner."
+          ),
+        },
+        {
+          label: "a small one when a song is saved",
+          shot: sample(
+            "job-toast",
+            "Added to a playlist",
+            "A dark message over Home: a small Snoopy, the words Added to Late Night Vibes, and an Undo button."
+          ),
+        },
+      ],
+      change: {
+        text: "At a song change there are now 16 Snoopys instead of 4, and 5 more in winter. He stands in front of the cover, so the cover no longer cuts off his head.",
+        shot: sample(
+          "sticker-change",
+          "21 Snoopys for a new song",
+          "A sheet of 21 small pictures of the top of the record during a song change, each with another Snoopy sticker standing in front of the cover."
+        ),
+      },
+      source:
+        "The 27 new files together have 356 KB, and each one loads only when it is needed (commit 74cad8c). A test checks that every name has a file.",
+    },
+    {
+      kind: "seasons",
+      id: "seasons",
+      hand: "the seasons",
+      heading: "Christmas and New Year come by themselves",
+      say: "The app looked the same on every day of the year. Now the date on the phone decides. From 23 to 30 December there is snow, a string of lights and a skating rink on Home, and Snoopy skates along the song. On 31 December a clock counts down. The last ten seconds and the fireworks fill the screen. Nobody has to switch anything on or off.",
+      days: [
+        {
+          when: "23 to 30 Dec",
+          label: "Christmas on Home",
+          shot: own(
+            "real-xmas-home",
+            "Home at Christmas",
+            "Home at Christmas: a card with a string of lights, the words Merry Christmas, New Year in 7 days, a snowman Snoopy and a Snoopy on skates, and snowflakes over the page."
+          ),
+          film: {
+            name: "film-christmas",
+            label:
+              "Home at Christmas on a phone: snow falls over the page, the string of lights glows, and Snoopy skates on the ice of the Merry Christmas card.",
+          },
+        },
+        {
+          when: "23 to 30 Dec",
+          label: "in the player",
+          shot: own(
+            "real-xmas-player",
+            "The player at Christmas",
+            "The player at Christmas: snowflakes over the record, small fir trees on the road, and Snoopy on skates in place of the scooter."
+          ),
+        },
+        {
+          when: "31 Dec",
+          label: "a clock counts down",
+          shot: own(
+            "real-eve-home",
+            "31 December",
+            "Home on 31 December: a wine red card with the words New Year in and a clock that shows 05 hours, 41 minutes and 12 seconds, and Snoopy with a party hat and a cake."
+          ),
+        },
+        {
+          when: "23:59:54",
+          label: "the last ten seconds",
+          shot: plain("midnight-count", "The last ten seconds", "The whole screen is wine red, with a large white 6 in the middle."),
+        },
+        {
+          when: "00:00",
+          label: "midnight",
+          shot: plain(
+            "real-fireworks",
+            "Midnight",
+            "Fireworks of small stars over the words Happy New Year 2027 in white and gold, and three Snoopys: one with pompoms, one dancing, and one with a party hat and a cake."
+          ),
+        },
+        {
+          when: "1 and 2 Jan",
+          label: "and it stays for two days",
+          shot: own(
+            "real-newyear-home",
+            "1 and 2 January",
+            "Home on 1 January: a wine red card with the words Happy New Year 2027, two Snoopys and a Fireworks button."
+          ),
+        },
+      ],
+      facts: [
+        "It is made of the same paper as the rest: the snowflakes have the ring of the stickers, and all colours except the gold come from the album",
+        "The snow ends after less than a minute and then draws nothing, to save battery",
+        "The code for a season loads only on its days",
+        "People who asked their phone for less motion get the scene without movement",
+      ],
+      source:
+        "Each part was tried on a phone and a computer with the clock set to that day (commit 6a71df8). The pictures are from 25 Dec 2026, with the app's clock moved to each day.",
+    },
+    {
+      kind: "faults",
+      id: "faults",
+      hand: "the mistakes",
+      heading: "Four things that I got wrong first",
+      say: "Three of them I saw myself, with the app in my hand. One the tests found. Each card ends with the commit that fixed it.",
+      faults: [
+        {
+          title: "Lyrics: correct, but flat",
+          wrong:
+            "The first lyrics were centred, with a soft blur. Then I applied a contrast rule to them, and they became plain text at the left. Every line passed the rule, and the screen looked cheap.",
+          why: "A rule is not the goal. The contrast rule belongs to the words that people read now, not to every line on the screen.",
+          changed:
+            "Centred again. The line that is sung now is dark and a little larger, the next line stays readable, and the lines further away get softer. The test now checks this look.",
+          commitHash: "78859d3",
+          commitUrl: commit("78859d3"),
+          before: sample(
+            "lyrics-flat",
+            "Lyrics: correct, but flat",
+            "The lyrics before: every line is at the left in the same dark colour, and the line that is sung now is only a little bolder."
+          ),
+          after: sample(
+            "lyrics-depth",
+            "Lyrics with depth",
+            "The lyrics after: the lines are centred, the line that is sung now is dark and larger, and the lines above and below fade out."
+          ),
+        },
+        {
+          title: "The player without a song still wore the first design",
+          wrong:
+            "The player got a new look several times. Then I saw it without a song: a black record, a white play button on pink, no paper edge, and the words “No track loaded”.",
+          why: "The code had two separate drawings, one for each case, and every test picture had a song. So no test could see the fault.",
+          changed:
+            "One layout for both. Without a song a plain pink record sleeps, Snoopy waits at the start of his road, and it says “Nothing playing yet. Pick a song and the record wakes up”. A new test draws the player in both cases and asks for the same parts.",
+          commitHash: "5871b64",
+          commitUrl: commit("5871b64"),
+          before: plain(
+            "empty-before",
+            "Without a song, before",
+            "The player without a song before: a flat pink square with a note in it and a black record behind, the words No track loaded, and pale buttons with no paper."
+          ),
+          after: plain(
+            "empty-after",
+            "Without a song, after",
+            "The player without a song after: the same paper deck with a plain pink record that sleeps, the words Nothing playing yet, Snoopy at the start of his road, and the paper buttons at rest."
+          ),
+        },
+        {
+          title: "A pink glow around a tan album",
+          wrong:
+            "When the player closed, the cover flew back to the small player with a pink glow around it, also when the album was tan, blue or green.",
+          why: "The shadow of the flying cover was a fixed pink value. It was written before the album owned the colour, and it was the one place that I had missed.",
+          changed: "The shadow now takes the album's colour, like everything else on the screen.",
+          commitHash: "bd3e394",
+          commitUrl: commit("bd3e394"),
+          before: sample(
+            "glow-before",
+            "The glow, before",
+            "Close view of the flying cover on a tan page before: a pink glow lies under the cover's lower edge."
+          ),
+          after: sample(
+            "glow-after",
+            "The glow, after",
+            "The same view after: the glow under the cover is tan, like the page."
+          ),
+        },
+        {
+          title: "The search field lost two pixels",
+          wrong:
+            "After the new paper edge went onto everything, the search field was 42 px high. A finger needs 44.",
+          why: "The paper edge replaced the field's old 2 px border, and I wrote its smallest height as 42 px. Nobody would have seen it, but a finger would have felt it.",
+          changed: "44 px again, one line. The browser tests found it, because they measure every control that a finger can press.",
+          commitHash: "dfff7af",
+          commitUrl: commit("dfff7af"),
+        },
+      ],
+    },
+  ],
+
+  screens: {
+    hand: "the screens",
+    heading: "One design, six albums, three kinds of screen",
+    say: "Nothing in these six pictures was styled by hand. The same player took its colours from six covers of my own playlists.",
+    albums: {
+      players: [
+        {
+          label: "What Once Was",
+          shot: own(
+            "real-player",
+            "What Once Was, Her's",
+            "The player with a rose album: the page, the record's deck, the road and the play button are rose."
+          ),
+        },
+        {
+          label: "Moon (And It Went Like)",
+          shot: own(
+            "real-blue-player",
+            "Moon (And It Went Like), Kid Francescoli",
+            "The same player with a light blue album: everything on the screen is light blue, and the play button is a deeper blue."
+          ),
+        },
+        {
+          label: "Be My Baby",
+          shot: own(
+            "real-cream-player",
+            "Be My Baby, The Ronettes",
+            "The same player with a cream and brown album: the page is a warm cream and the play button is terracotta."
+          ),
+        },
+        {
+          label: "green to blue",
+          shot: own(
+            "real-green-player",
+            "green to blue, daniel.mp3",
+            "The same player with a dark green album: the page is pale green and the play button is green."
+          ),
+        },
+        {
+          label: "as the light fades",
+          shot: own(
+            "real-night-player",
+            "as the light fades, a vow",
+            "The same player with a deep blue album: the page is pale blue and the play button is a strong blue."
+          ),
+        },
+        {
+          label: "Goodbye Yellow Brick Road",
+          shot: own(
+            "real-yellow-player",
+            "Goodbye Yellow Brick Road, Elton John",
+            "The same player with a yellow album: the page is pale yellow, the play button is mustard, and the long title takes two lines."
+          ),
+        },
+      ],
+      caption: "The player on 25 Dec 2026 with six songs from my own playlists. The small line of lyrics over each title is sample text.",
+    },
+    computer: {
+      text: "The layout differs and the materials are the same. On a computer the player never leaves: it has a column of its own, with the queue under it. The playlists from the phone's menu stand as stickers in the side bar. A phone and a computer read the same styles, not copies of them.",
+      wide: own(
+        "real-computer-home",
+        "Home on a computer",
+        "Home on a computer at 1440 x 900: a side bar with the pages and a shelf of playlist stickers, a middle column with the current song and playlists, and a player column with the record, the song and the queue."
+      ),
+      more: [
+        own(
+          "real-computer-blue",
+          "Home on a computer, blue album",
+          "The same Home on a computer while a song from a light blue album plays: the whole screen is light blue."
+        ),
+        own(
+          "real-computer-yellow",
+          "Home on a computer, yellow album",
+          "The same Home on a computer while a song from a yellow album plays: the whole screen is pale yellow."
+        ),
+        ownText(
+          "real-computer-memories",
+          "Memories on a computer",
+          "Memories on a computer: four paper cards, each with a note, a photo of an album and a date, beside the player column."
+        ),
+      ],
+      source: "The app on 25 Dec 2026 at 1440 x 900, with my own playlists. The notes on the memory cards are sample text.",
+    },
+    iphone: {
+      heading: "On an iPhone that I do not have",
+      text: "I have an Android phone and I work on a Windows PC, so I had never seen the app on an iPhone. A job on a Mac at GitHub starts Apple's iPhone simulator, opens the app in a frame of its own, and takes a picture of each screen: 17 screens, six Christmas screens and four New Year screens in one run. The rounded corners, the camera and the bar at the bottom change what fits. The simulator also showed two faults that no other test had shown: coloured strips above and under the first screen, and a cut title in the widget.",
+      shots: [
+        sample(
+          "iphone-home",
+          "Home on the iPhone simulator",
+          "Home on the iPhone simulator, full screen around the camera, with the time 9:41 at the top."
+        ),
+        sample(
+          "iphone-player",
+          "The player on the iPhone simulator",
+          "The player on the iPhone simulator: the header sits under the camera, and the bottom row clears the bar at the bottom of the phone."
+        ),
+        sample("iphone-queue", "The queue on the iPhone simulator", "The queue on the iPhone simulator, with four songs."),
+        sample(
+          "iphone-memories",
+          "Memories on the iPhone simulator",
+          "Memories on the iPhone simulator: two memory cards over the small player and the bottom bar."
+        ),
+        sample(
+          "iphone-xmas",
+          "Christmas on the iPhone simulator",
+          "Home at Christmas on the iPhone simulator, with the card Merry Christmas and a string of lights."
+        ),
+        plain(
+          "iphone-fireworks",
+          "Midnight on the iPhone simulator",
+          "Midnight on the iPhone simulator: Happy New Year 2027 with fireworks and three Snoopys on a wine red screen."
+        ),
+      ],
+      source:
+        "The songs are invented. Fixes: the strips, commit 2e8dea8, and the widget's title, commit a9d86a3. A test on a real iPhone is still open.",
+    },
+    widget: {
+      heading: "A widget, for free and without the App Store",
+      text: "A web app cannot put a widget on the iPhone's Home Screen. So a script for the free app Scriptable draws it: small, medium and large, light and dark. iOS looks for a new song only every 15 to 60 minutes, so the widget says when the song started, and not that it plays now.",
+      shots: [
+        {
+          label: "large",
+          shot: sample(
+            "widget-large",
+            "The large widget",
+            "The large widget on an iPhone Home Screen: a record in its cover, the song Street Lamp Radio, the words Started at 9:38, an Open button, and under it today's memory with a small photo."
+          ),
+        },
+        {
+          label: "medium, dark",
+          shot: sample(
+            "widget-medium",
+            "The medium widget, dark",
+            "The medium widget in the dark look: the record in its cover, the song, the words Heard at 7:05 and an Open button."
+          ),
+        },
+        {
+          label: "small",
+          shot: sample(
+            "widget-small",
+            "The small widget",
+            "The small widget: a record with Snoopy on his scooter, and the song's name under it."
+          ),
+        },
+      ],
+      source: "Checked in Apple's simulator, with invented songs. The widget has its own key and never sees the Spotify login.",
+    },
+  },
+
+  result: {
+    heading: "One job on each screen, and one look on every size",
+    summary:
+      "The player now shows one thing: the record, the song and what comes next. The same paper, tape and stickers are on a phone, on a computer and in the iPhone simulator. These three changes I could measure.",
+    outcomes: [
+      {
+        metric: "Moving a song in the queue",
+        before: "Two arrows of 24 x 24 px, one place for each tap",
+        after: "Hold the song and drag it. Alt + Up and Alt + Down from the keyboard",
+        source: "Commit 1806625 · tested with a simulated finger on 360 and 390 px phones",
+      },
+      {
+        metric: "Lost pictures while the player opens and closes",
+        before: "2 when it opens and 4 when it closes, with the Christmas snow on",
+        after: "0 and 0. The snow and the lights rest while the player moves",
+        source: "A test browser slowed down 4 times, on a quiet computer. On a busy one: from 14 to 2 · commit 8e4e39b",
+      },
+      {
+        metric: "From a tap to the picture, changing tabs",
+        before: "243 to 470 ms",
+        after: "45 to 159 ms",
+        source: "A slowed-down test browser, on a test version. It shows the direction, not the times of a real phone",
+      },
+    ],
+    tests:
+      "Behind every screen: 1,353 unit tests, all passing at 4c76004, and 142 browser tests that run on phones and a computer in GitHub Actions (the “e2e” workflow).",
+    learned: [
+      {
+        title: "A rule is not the goal",
+        text: "The lyrics followed the contrast rule and were flat. Since then I ask what a rule is for before I apply it to a whole screen.",
+      },
+      {
+        title: "Draw it on the real screen",
+        text: "A look on a real screen is quicker to judge than words about it. And the look that loses costs nothing, because no code of the app changes until one is chosen.",
+      },
+      {
+        title: "Decoration needs a job",
+        text: "Snoopy's road shows how far the song is. The thicker edge says “press me”. A sticker says what happened before you read the words.",
+      },
+      {
+        title: "Look at the state without data",
+        text: "The player without a song kept the first design through several new looks, because every picture that I checked had a song in it.",
+      },
+    ],
+    next: "A test on a real iPhone. So far every iPhone picture comes from Apple's simulator. And the real battery use: my numbers come from a test browser that was slowed down on purpose, so they show the direction and not what a phone really spends.",
+    tryIt: [
+      "Open punkrose.vercel.app. The first screen is a record, the words “Put a record on.” and one button.",
+      "Signing in works only with a Spotify account that I have added, because Spotify limits a personal app to a few listeners.",
+      "To see every screen without an account, clone the repository and follow its README. Without SPOTIFY_LIVE=1 it starts in mock mode, with invented songs.",
+      "Add ?season=christmas or ?season=midnight to the address to see a season on another day.",
+    ],
+    wall: {
+      caption: "punkrose on 25 Dec 2026, with my own playlists. Lyrics and memory notes are sample text.",
+      shots: [
+        own("real-home", "Home", "Home: the current song What Once Was, playlists as stickers, and recently played songs."),
+        own(
+          "real-playlists",
+          "Playlists",
+          "Your playlists: 14 playlists in a list, each with its cover and number of songs, and a New button."
+        ),
+        own(
+          "real-playlist",
+          "stay bright, sunshine",
+          "The playlist stay bright, sunshine: the cover as a stack of photos, 20 songs, and round buttons for shuffle and play."
+        ),
+        own(
+          "real-green-home",
+          "Home, green album",
+          "Home while a song from a green album plays: the page, the buttons and the small player are green."
+        ),
+        own("real-queue", "The queue", "The queue: the song that plays now, and nine songs under Up next, each with a cross and a plus."),
+        ownText(
+          "real-side-b",
+          "Side B",
+          "The player with the record turned to side B: the label holds a memory, Road trip, Windows down, the whole way home, October 2026.",
+          "The note on the record is sample text."
+        ),
+        ownText(
+          "real-lyrics",
+          "Lyrics",
+          "The lyrics: centred lines, with the line that is sung now dark and the others soft.",
+          "The lines are sample text, not the song's real words."
+        ),
+        own(
+          "real-night-home",
+          "Home, deep blue album",
+          "Home while a song from a deep blue album plays: the page is pale blue and the buttons are a strong blue."
+        ),
+        ownText(
+          "real-memories",
+          "Memories",
+          "My memories: paper cards with a note, the album's photo, a date and a Snoopy sticker.",
+          "The notes on the cards are sample text."
+        ),
+        own(
+          "real-more",
+          "The menu",
+          "The menu: four tiles, the shelf of playlist stickers, a row to install the app and a switch for vibration."
+        ),
+        own(
+          "real-cream-home",
+          "Home, cream album",
+          "Home while Be My Baby plays: the page is a warm cream and the buttons are terracotta."
+        ),
+      ],
+    },
+  },
+
+  hello: {
+    heading: "Want to see how a screen got its shape?",
+    text: "I like to talk about the choices behind an interface: what I drew, what I threw away, and why.",
+  },
+
+  footerLine: "Personal fan project, not for sale. Snoopy belongs to Peanuts and Hello Kitty belongs to Sanrio.",
+};
