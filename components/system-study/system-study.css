@@ -1,0 +1,2241 @@
+/* The system study (punkrose): the back of the paper. It stands in the same casebook as the design
+   study, so the cover, the sheets, the big letters and the tiles come from case-study.css and
+   design-study.css. This file adds what a page about a system needs: squared paper, rubber stamps,
+   tape with a name on it, and the diagrams.
+
+   Each diagram is real text in real boxes. A wide page draws lines between the boxes. A narrow page
+   keeps the same boxes as a list with numbers, so nothing is left out on a phone.
+
+   The colour of a stamp never carries the meaning alone: the word on it does. Everything that moves
+   only changes opacity, translate, scale or transform, and only when motion is welcome. */
+
+.ds-page {
+  --sy-yes: oklch(0.46 0.12 152);
+  --sy-no: oklch(0.5 0.185 27);
+  --sy-mono: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  --sy-tape: oklch(0.83 0.1 352);
+  --sy-tape-ink: oklch(0.27 0.095 4);
+}
+
+html.dark .ds-page .cs-paper,
+.ds-page [data-tone="deep"] {
+  --sy-yes: oklch(0.82 0.13 152);
+  --sy-no: oklch(0.8 0.125 25);
+}
+
+.ds-page .cs-band {
+  --sy-line: color-mix(in oklch, var(--cs-accent) 36%, transparent);
+  --sy-faint: color-mix(in oklch, var(--text-primary) 15%, transparent);
+  --sy-grid: color-mix(in oklch, var(--text-primary) 5.5%, transparent);
+}
+
+/* Squared paper under S, T and A. */
+.sy-page .sy-paper {
+  background-image:
+    linear-gradient(var(--sy-grid) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--sy-grid) 1.5px, transparent 1.5px);
+  background-position: center top;
+  background-size: 30px 30px;
+}
+
+.sy-h2-long {
+  max-width: 25ch;
+  font-size: clamp(1.75rem, 3vw, 2.875rem);
+}
+
+.sy-page :is(.sy-door-case, .sy-sources a, .sy-tests a, .sy-other):focus-visible {
+  outline: 3px solid var(--cs-accent);
+  outline-offset: 3px;
+}
+
+/* ━━━ A rubber stamp: the answer that decided a request ━━━ */
+.sy-stamp {
+  display: inline-block;
+  flex: none;
+  padding: 2px 7px 1px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  font-family: var(--sy-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--sy-no);
+  rotate: -5deg;
+}
+
+.sy-stamp[data-kind="yes"] {
+  color: var(--sy-yes);
+}
+
+.sy-stamp[data-kind="plain"] {
+  color: var(--text-secondary);
+}
+
+/* ━━━ A strip of tape with a name on it ━━━ */
+.sy-tape {
+  display: inline-block;
+  padding: 4px 14px 5px;
+  background-color: var(--sy-tape);
+  clip-path: polygon(0 0, 3% 16%, 0 34%, 3% 52%, 0 70%, 3% 86%, 0 100%, 100% 100%, 97% 84%, 100% 68%, 97% 50%, 100% 32%, 97% 16%, 100% 0);
+  font-family: var(--font-hand), cursive;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--sy-tape-ink);
+  white-space: nowrap;
+  rotate: -1.5deg;
+}
+
+/* The files a part was read from */
+.sy-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  max-width: none;
+}
+
+.sy-sources a {
+  padding-block: 5px;
+  font-family: var(--sy-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--sy-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.sy-sources a:hover {
+  color: var(--text-primary);
+  text-decoration-color: currentColor;
+}
+
+/* ━━━ Cover ━━━ */
+.sy-cover-head {
+  position: relative;
+}
+
+/* "the system", stuck on the name like a strip of tape */
+.sy-cover-side {
+  position: absolute;
+  right: 1.5%;
+  bottom: -0.34em;
+  margin: 0;
+  max-width: none;
+  padding: 0.14em 0.5em 0.2em;
+  background-color: var(--sy-tape);
+  clip-path: polygon(0 0, 3% 16%, 0 34%, 3% 52%, 0 70%, 3% 86%, 0 100%, 100% 100%, 97% 84%, 100% 68%, 97% 50%, 100% 32%, 97% 16%, 100% 0);
+  font-size: clamp(1.75rem, 5.4cqi, 4.25rem);
+  color: var(--sy-tape-ink);
+  white-space: nowrap;
+  rotate: -5deg;
+}
+
+.sy-cover-text {
+  max-width: 54ch;
+  color: var(--pt-ink-2);
+}
+
+/* The longest number on this cover is "615 → 343 ms": it must fit a narrow tile too. */
+.sy-cover .cs-score-value {
+  font-size: clamp(1.75rem, calc(100cqi / (var(--chars) * 0.6)), 6rem);
+}
+
+.sy-cover-see {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+@media (min-width: 1024px) {
+  .sy-cover .cs-cover-grid {
+    grid-template-columns: minmax(0, 6.4fr) minmax(0, 5.6fr);
+  }
+
+  .sy-cover-see {
+    padding-top: 10px;
+  }
+}
+
+/* One request, written down as a receipt. The paper is light in both themes, as paper is. */
+.sy-receipt {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  width: min(100%, 440px);
+  filter: drop-shadow(0 26px 26px oklch(0.1 0.04 5 / 0.5));
+}
+
+.sy-receipt > figcaption {
+  font-size: 1.5rem;
+  text-align: center;
+  color: var(--pt-title);
+  rotate: -2deg;
+}
+
+.sy-receipt-paper {
+  --sy-yes: oklch(0.46 0.12 152);
+  --sy-no: oklch(0.5 0.185 27);
+  --sy-zig: 16px;
+  --text-primary: oklch(0.24 0.02 75);
+  --text-secondary: oklch(0.4 0.02 75);
+  --text-tertiary: oklch(0.46 0.02 75);
+  width: 100%;
+  padding: clamp(20px, 5vw, 28px) clamp(18px, 5vw, 26px) 40px;
+  background-color: oklch(0.972 0.014 86);
+  color: oklch(0.24 0.02 75);
+  rotate: 1.4deg;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--sy-zig) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--sy-zig) 100%;
+}
+
+html.dark .sy-receipt-paper {
+  background-color: oklch(0.93 0.02 86);
+}
+
+.sy-receipt-paper p {
+  margin: 0;
+  max-width: none;
+}
+
+.sy-receipt-line code {
+  font-family: var(--sy-mono);
+  font-size: clamp(1rem, 4.4vw, 1.1875rem);
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+.sy-receipt-rows {
+  display: grid;
+  margin: 16px 0;
+  padding: 6px 0;
+  border-block: 2px dashed oklch(0.24 0.02 75 / 0.3);
+  list-style: none;
+}
+
+.sy-receipt-rows li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  font-family: var(--sy-mono);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.sy-receipt-rows li + li {
+  border-top: 1.5px dotted oklch(0.24 0.02 75 / 0.22);
+}
+
+.sy-receipt-n {
+  color: oklch(0.46 0.02 75);
+  font-variant-numeric: tabular-nums;
+}
+
+.sy-receipt-ask {
+  font-weight: 600;
+}
+
+.sy-receipt-answer {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px 10px;
+  text-align: right;
+}
+
+.sy-receipt-total {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 640;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+p.sy-receipt-source {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: oklch(0.42 0.02 75);
+}
+
+/* ━━━ S: the map ━━━ */
+.sy-map {
+  display: grid;
+  gap: 18px;
+}
+
+.sy-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+}
+
+.sy-map-hint {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.sy-map-tabs.cs-seg {
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  max-width: 100%;
+  border-radius: 26px;
+}
+
+.sy-map-panel {
+  display: grid;
+  gap: 22px;
+}
+
+.sy-map-stage {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+
+.sy-map-wires {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sy-wire-rest,
+.sy-wire,
+.sy-wire-head {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sy-wire-rest {
+  stroke: var(--sy-faint);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+}
+
+.sy-wire {
+  stroke: var(--cs-accent);
+  stroke-width: 2.5;
+}
+
+.sy-wire-head {
+  stroke: var(--cs-accent);
+  stroke-width: 2.2;
+}
+
+.sy-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+  padding: 14px 16px 16px;
+  border-radius: 18px;
+  background-color: var(--surface-tile);
+  box-shadow: 0 0 0 1.5px var(--sy-faint);
+  transition: opacity 0.35s var(--cs-out), box-shadow 0.35s var(--cs-out);
+}
+
+/* What is not mine has no fill: a dashed outline on the bare paper. */
+.sy-node[data-outside="true"] {
+  background-color: var(--bg-canvas);
+  box-shadow: none;
+  outline: 2px dashed var(--sy-line);
+  outline-offset: -2px;
+}
+
+.sy-node[data-on="false"] {
+  opacity: 0.5;
+}
+
+.sy-node[data-on="true"]:not([data-outside="true"]) {
+  box-shadow: 0 0 0 2.5px var(--cs-accent);
+}
+
+.sy-node[data-on="true"][data-outside="true"] {
+  outline-color: var(--cs-accent);
+}
+
+.sy-node .sy-tape {
+  margin: 0 0 2px -4px;
+}
+
+.sy-node-sub {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--text-tertiary);
+}
+
+.sy-node-holds {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.sy-node-holds li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.sy-node-holds li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--sy-line);
+}
+
+.sy-map-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  pointer-events: none;
+}
+
+.sy-hop-mark {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  translate: -13px -50%;
+}
+
+.sy-hop-n {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background-color: var(--cs-accent);
+  color: var(--bg-canvas);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sy-hop-mark .sy-hop-n {
+  box-shadow: 0 0 0 3px var(--bg-canvas);
+}
+
+.sy-hop-mark .sy-stamp {
+  background-color: var(--bg-canvas);
+}
+
+/* The lines need room between the boxes: only a wide column has it. */
+@container ds-block (min-width: 480px) {
+  .sy-map-stage[data-mini="false"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container ds-block (min-width: 700px) {
+  .sy-map-stage[data-mini="false"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 84px clamp(60px, 9cqi, 96px);
+  }
+
+  .sy-map-stage[data-mini="false"] .sy-map-wires {
+    display: block;
+  }
+
+  .sy-map-stage[data-mini="false"] .sy-map-marks {
+    display: block;
+  }
+
+  .sy-map-stage[data-mini="false"] [data-node="browser"] {
+    grid-area: 1 / 1 / 4 / 2;
+    align-content: center;
+  }
+
+  /* The browser stands as tall as everything it talks to, so it is drawn as a window: three dots and a bar. */
+  .sy-map-stage[data-mini="false"] [data-node="browser"]::before {
+    content: "";
+    position: absolute;
+    top: 17px;
+    left: 18px;
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background-color: var(--sy-line);
+    box-shadow:
+      16px 0 0 var(--sy-line),
+      32px 0 0 var(--sy-line);
+  }
+
+  .sy-map-stage[data-mini="false"] [data-node="browser"]::after {
+    content: "";
+    position: absolute;
+    top: 42px;
+    right: 0;
+    left: 0;
+    height: 1.5px;
+    background-color: var(--sy-faint);
+  }
+
+  .sy-map-stage[data-mini="false"] [data-node="spotify"] {
+    grid-area: 1 / 2;
+  }
+
+  .sy-map-stage[data-mini="false"] [data-node="lrclib"] {
+    grid-area: 1 / 3;
+  }
+
+  .sy-map-stage[data-mini="false"] [data-node="server"] {
+    grid-area: 2 / 2 / 3 / 4;
+  }
+
+  .sy-map-stage[data-mini="false"] [data-node="redis"] {
+    grid-area: 3 / 2;
+  }
+
+  .sy-map-stage[data-mini="false"] [data-node="postgres"] {
+    grid-area: 3 / 3;
+  }
+}
+
+/* The small map on the design page: the names only, at every width. */
+.sy-map-stage[data-mini="true"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 44px clamp(34px, 11%, 76px);
+}
+
+.sy-map-stage[data-mini="true"] .sy-map-wires,
+.sy-map-stage[data-mini="true"] .sy-map-marks {
+  display: block;
+}
+
+.sy-map-stage[data-mini="true"] .sy-node {
+  align-content: center;
+  justify-items: center;
+  min-height: 58px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.sy-map-stage[data-mini="true"] .sy-tape {
+  margin: 0;
+  padding: 3px 8px 4px;
+  clip-path: none;
+  background: none;
+  font-size: clamp(1rem, 4.6vw, 1.3125rem);
+  color: var(--text-primary);
+  white-space: normal;
+  rotate: none;
+}
+
+.sy-map-stage[data-mini="true"] [data-node="browser"] {
+  grid-area: 1 / 1 / 4 / 2;
+}
+
+.sy-map-stage[data-mini="true"] [data-node="spotify"] {
+  grid-area: 1 / 2;
+}
+
+.sy-map-stage[data-mini="true"] [data-node="lrclib"] {
+  grid-area: 1 / 3;
+}
+
+.sy-map-stage[data-mini="true"] [data-node="server"] {
+  grid-area: 2 / 2 / 3 / 4;
+}
+
+.sy-map-stage[data-mini="true"] [data-node="redis"] {
+  grid-area: 3 / 2;
+}
+
+.sy-map-stage[data-mini="true"] [data-node="postgres"] {
+  grid-area: 3 / 3;
+}
+
+.sy-map-stage[data-mini="true"] .sy-hop-mark {
+  translate: -11px -50%;
+}
+
+.sy-map-stage[data-mini="true"] .sy-hop-n {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+
+/* The journey as a list: there at every width */
+.sy-hops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-hop {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-content: start;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background-color: var(--surface-tile);
+}
+
+.sy-hop .sy-hop-n {
+  grid-row: 1 / 3;
+  margin-top: 1px;
+}
+
+.sy-hop p {
+  margin: 0;
+}
+
+.sy-hop-way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
+.sy-hop-way b {
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.sy-hop-way .sy-stamp {
+  margin-left: 4px;
+}
+
+.sy-hop-text {
+  grid-column: 2;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.sy-map-end {
+  margin: 0;
+  max-width: 64ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 620;
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+  text-wrap: pretty;
+}
+
+.sy-map-end::before {
+  content: "so: ";
+  font-family: var(--font-hand), cursive;
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cs-accent);
+}
+
+/* Without the page's code: every journey, one under the other */
+.sy-map-all {
+  display: grid;
+  gap: 30px;
+}
+
+.sy-map-one {
+  display: grid;
+  gap: 12px;
+}
+
+.sy-map-one h4 {
+  margin: 0;
+}
+
+/* ━━━ A: shared small parts ━━━ */
+.sy-pair {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+.sy-words {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
+}
+
+/* The price of a choice: a note stuck beside it */
+.sy-price {
+  position: relative;
+  margin: 6px 0 0;
+  max-width: 62ch;
+  padding: 26px 22px 20px;
+  border-radius: 5px 5px 20px 5px;
+  background-color: oklch(0.978 0.03 94);
+  color: oklch(0.24 0.02 75);
+  font-size: 16.5px;
+  line-height: 1.5;
+  rotate: -0.6deg;
+  box-shadow: 0 22px 30px -24px oklch(0.3 0.04 70 / 0.55);
+}
+
+html.dark .sy-price {
+  background-color: oklch(0.3 0.022 82);
+  color: oklch(0.95 0.014 84);
+  box-shadow: 0 22px 30px -24px oklch(0 0 0 / 0.8);
+}
+
+.sy-price::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 34px;
+  width: 82px;
+  height: 24px;
+  background-color: color-mix(in oklch, var(--cs-pop) 62%, transparent);
+  clip-path: polygon(0 0, 4% 16%, 0 34%, 4% 52%, 0 70%, 4% 86%, 0 100%, 100% 100%, 96% 84%, 100% 68%, 96% 50%, 100% 32%, 96% 16%, 100% 0);
+  rotate: -2.5deg;
+}
+
+/* An honest limit: a note in the margin */
+.sy-honest {
+  max-width: 72ch;
+  padding: 14px 18px;
+  border-radius: 14px;
+  outline: 2px dashed var(--sy-line);
+  outline-offset: -2px;
+  background-color: var(--bg-canvas);
+  font-size: 15.5px;
+}
+
+.sy-sticker {
+  display: block;
+  height: auto;
+  filter: drop-shadow(0 7px 8px oklch(0.3 0.05 20 / 0.28));
+  pointer-events: none;
+  user-select: none;
+}
+
+@container ds-block (min-width: 720px) {
+  .sy-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ━━━ The keys: the login as a sequence ━━━ */
+.sy-seq {
+  display: grid;
+  gap: 14px;
+}
+
+.sy-seq-lanes {
+  display: none;
+}
+
+.sy-seq-steps {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-seq-step {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: start;
+}
+
+.sy-seq-n {
+  display: inline-grid;
+  place-items: center;
+  grid-row: 1 / 3;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background-color: var(--cs-accent);
+  color: var(--surface-tile);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sy-seq-who {
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
+.sy-seq-text {
+  grid-column: 2;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.sy-seq-arrow {
+  display: none;
+}
+
+@container ds-block (min-width: 760px) {
+  .sy-seq-lanes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+  }
+
+  /* Three life lines, one under each name */
+  .sy-seq-steps {
+    gap: 20px;
+    padding-block: 16px 8px;
+    background:
+      linear-gradient(var(--sy-faint), var(--sy-faint)) calc(100% / 6) 0 / 2px 100% no-repeat,
+      linear-gradient(var(--sy-faint), var(--sy-faint)) 50% 0 / 2px 100% no-repeat,
+      linear-gradient(var(--sy-faint), var(--sy-faint)) calc(100% * 5 / 6) 0 / 2px 100% no-repeat;
+  }
+
+  .sy-seq-step {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 7px 8px;
+    width: calc(var(--span) * 100%);
+    margin-left: calc(var(--left) * 100%);
+    padding-inline: 12px;
+  }
+
+  .sy-seq-n {
+    grid-row: 1;
+    width: 24px;
+    height: 24px;
+    font-size: 12.5px;
+  }
+
+  /* The names stand above the lines here, so each step keeps them for screen readers only. */
+  .sy-seq-who {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sy-seq-text {
+    font-size: 15px;
+  }
+
+  .sy-seq-arrow {
+    position: relative;
+    display: block;
+    grid-column: 1 / -1;
+    height: 2.5px;
+    margin-inline: -11px;
+    border-radius: 2px;
+    background-color: var(--cs-accent);
+  }
+
+  .sy-seq-arrow::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-top: 2.5px solid var(--cs-accent);
+    border-right: 2.5px solid var(--cs-accent);
+    translate: 0 -50%;
+  }
+
+  .sy-seq-step[data-dir="right"] .sy-seq-arrow::after {
+    right: 1px;
+    rotate: 45deg;
+  }
+
+  .sy-seq-step[data-dir="left"] .sy-seq-arrow::after {
+    left: 1px;
+    rotate: -135deg;
+  }
+
+  /* A step inside one lane is a note on that lane's line. */
+  .sy-seq-step[data-self="true"] {
+    width: calc(100% / 3 - 28px);
+    margin-left: calc(var(--lane) * 100% - 100% / 6 + 14px);
+    padding: 10px 12px;
+    border-radius: 12px;
+    background-color: var(--surface-tile-elevated);
+  }
+}
+
+/* Who holds which key: a paper tag for each */
+.sy-tags-block {
+  display: grid;
+  gap: 14px;
+}
+
+.sy-tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-tag {
+  position: relative;
+  padding: 40px 18px 18px;
+  background-color: var(--surface-tile);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
+  transform-origin: 50% 14px;
+}
+
+.sy-tag:nth-child(odd) {
+  rotate: -0.8deg;
+}
+
+.sy-tag:nth-child(even) {
+  rotate: 0.7deg;
+}
+
+/* The hole for the string */
+.sy-tag::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background-color: var(--bg-canvas);
+  box-shadow: inset 0 0 0 2px var(--sy-line);
+  translate: -50% 0;
+}
+
+.sy-tag[data-reaches="true"] {
+  background-color: color-mix(in oklch, var(--cs-pop) 46%, var(--surface-tile));
+}
+
+.sy-tag[data-reaches="true"]::after {
+  content: "reaches the page";
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.sy-tag-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 660;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.sy-tag dl {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.sy-tag dt {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--text-tertiary);
+}
+
+.sy-tag dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* ━━━ One door: seven questions ━━━ */
+.sy-door {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.sy-door-pick {
+  display: grid;
+  gap: 10px;
+}
+
+.sy-door-pick p {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.sy-door-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sy-door-case {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background-color: var(--surface-tile);
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.3s var(--cs-out), color 0.3s var(--cs-out), scale 0.4s var(--cs-spring);
+}
+
+.sy-door-case:hover {
+  color: var(--text-primary);
+}
+
+.sy-door-case:active {
+  scale: 0.97;
+}
+
+.sy-door-case[aria-selected="true"] {
+  background-color: var(--text-primary);
+  color: var(--bg-canvas);
+}
+
+.sy-door-run {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(18px, 2.3vw, 30px);
+  border-radius: var(--cs-tile-r);
+  background-color: var(--surface-tile);
+}
+
+.sy-door-name {
+  margin: 0;
+}
+
+.sy-door-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0;
+  max-width: none;
+}
+
+.sy-door-line code {
+  font-family: var(--sy-mono);
+  font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.sy-door-line .cs-hand {
+  font-size: 1.375rem;
+}
+
+.sy-gates {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-gate {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 4px 14px;
+  padding: 12px 0;
+}
+
+/* The way from one question to the next */
+.sy-gate::before {
+  content: "";
+  position: absolute;
+  top: 42px;
+  bottom: -12px;
+  left: 14px;
+  width: 2px;
+  background-color: var(--sy-line);
+}
+
+.sy-gate:last-child::before,
+.sy-gate[data-state="stop"]::before,
+.sy-gate[data-state="unreached"]::before {
+  content: none;
+}
+
+.sy-gate-n {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background-color: var(--cs-accent);
+  color: var(--surface-tile);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sy-gate-words {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sy-gate-q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+}
+
+.sy-gate-detail {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.sy-gate-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  grid-column: 2;
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.sy-gate-state {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+/* A question that is not asked, or never reached: an empty ring, and quieter words */
+.sy-gate[data-state="skip"] .sy-gate-n,
+.sy-gate[data-state="unreached"] .sy-gate-n {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--sy-line);
+  color: var(--text-tertiary);
+}
+
+.sy-gate[data-state="skip"] .sy-gate-words,
+.sy-gate[data-state="unreached"] .sy-gate-words {
+  opacity: 0.6;
+}
+
+.sy-gate[data-state="skip"] .sy-gate-says {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* The question that ends the request */
+.sy-gate[data-state="stop"] {
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 14px;
+  background-color: var(--surface-tile-elevated);
+}
+
+.sy-gate[data-state="stop"] .sy-gate-n {
+  background-color: var(--text-primary);
+  color: var(--surface-tile);
+}
+
+.sy-gate[data-state="stop"] .sy-gate-state {
+  color: var(--text-primary);
+}
+
+.sy-door-out {
+  display: grid;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--sy-line);
+}
+
+.sy-door-out p {
+  margin: 0;
+}
+
+.sy-door-out .cs-hand {
+  font-size: 1.375rem;
+}
+
+.sy-door-gets {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 660;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.sy-door[data-all="true"] {
+  gap: 20px;
+}
+
+@container ds-block (min-width: 560px) {
+  .sy-gate {
+    grid-template-columns: 30px minmax(0, 1fr) minmax(104px, auto);
+    align-items: start;
+  }
+
+  .sy-gate-answer {
+    grid-column: 3;
+    justify-content: flex-end;
+    max-width: 190px;
+    margin: 3px 0 0;
+    text-align: right;
+  }
+}
+
+@container ds-block (min-width: 800px) {
+  .sy-door:not([data-all="true"]) {
+    grid-template-columns: minmax(0, 236px) minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .sy-door-pick {
+    position: sticky;
+    top: 96px;
+  }
+
+  .sy-door-cases {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+}
+
+/* ━━━ The memory ━━━ */
+.sy-lives {
+  display: grid;
+  gap: 14px;
+}
+
+.sy-lives-table,
+.sy-bars,
+.sy-ledger,
+.sy-cap {
+  display: grid;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sy-lives-table tbody,
+.sy-bars tbody,
+.sy-ledger tbody,
+.sy-cap tbody {
+  display: grid;
+}
+
+.sy-lives-table tr {
+  display: grid;
+  gap: 8px 22px;
+  padding: 14px 0;
+  border-top: 1.5px dashed var(--sy-faint);
+}
+
+.sy-lives-table tr:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sy-lives-table th {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.sy-lives-table td {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+}
+
+.sy-lives-strip {
+  flex: none;
+  width: var(--w, 16px);
+  height: 16px;
+  border-radius: 5px;
+  background-color: var(--cs-accent);
+  transform-origin: left center;
+}
+
+.sy-lives-table tr[data-size="0"] .sy-lives-strip {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--sy-line);
+}
+
+.sy-lives-table tr[data-size="1"] {
+  --w: 7%;
+}
+
+.sy-lives-table tr[data-size="2"] {
+  --w: 36%;
+}
+
+.sy-lives-table tr[data-size="3"] {
+  --w: 72%;
+}
+
+.sy-lives-time {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 660;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.sy-measured {
+  display: grid;
+  gap: clamp(18px, 2.2vw, 28px);
+}
+
+.sy-runs {
+  display: grid;
+  gap: 12px;
+}
+
+.sy-run {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 18px;
+  border-radius: 18px;
+  background-color: var(--surface-tile-elevated);
+}
+
+.sy-run p {
+  margin: 0;
+}
+
+.sy-run > .cs-hand {
+  font-size: 1.375rem;
+  line-height: 1.05;
+}
+
+.sy-run-reads {
+  display: grid;
+  grid-template-columns: repeat(6, 24px);
+  gap: 6px;
+  padding-block: 6px 2px;
+}
+
+.sy-run-reads span {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--sy-line);
+}
+
+/* A read that Redis answered is filled, and carries a tick: not the colour alone. */
+.sy-run-reads span[data-hit="true"] {
+  position: relative;
+  background-color: var(--sy-yes);
+  box-shadow: none;
+}
+
+.sy-run-reads span[data-hit="true"]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4.5px;
+  width: 7px;
+  height: 11px;
+  border-right: 2.5px solid var(--surface-tile-elevated);
+  border-bottom: 2.5px solid var(--surface-tile-elevated);
+  rotate: 40deg;
+}
+
+.sy-run-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.sy-run-count b {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.sy-run-median {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.sy-run-median b {
+  font-weight: 680;
+  color: var(--text-primary);
+}
+
+.sy-run-third {
+  background-color: transparent;
+  outline: 2px dashed var(--sy-line);
+  outline-offset: -2px;
+}
+
+.sy-third-value {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 720;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--cs-accent);
+}
+
+.sy-bars tbody {
+  gap: 12px;
+}
+
+.sy-bars tr {
+  display: grid;
+  gap: 4px 18px;
+}
+
+.sy-bars th {
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.sy-bars td {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+}
+
+.sy-bar {
+  flex: 0 1 calc(var(--share) * (100% - 78px));
+  height: 18px;
+  border-radius: 5px;
+  background-color: var(--cs-accent);
+  transform-origin: left center;
+}
+
+.sy-bar-ms {
+  flex: none;
+  font-size: 15px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.sy-measured-say {
+  max-width: 62ch;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 620;
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+}
+
+@container ds-block (min-width: 640px) {
+  .sy-lives-table tr {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+  }
+
+  .sy-bars tr {
+    grid-template-columns: minmax(0, 4.6fr) minmax(0, 7.4fr);
+    align-items: center;
+  }
+}
+
+@container ds-block (min-width: 720px) {
+  .sy-runs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ━━━ The budget ━━━ */
+.sy-layers {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-layer {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.sy-layer .cs-hand {
+  font-size: 1.375rem;
+}
+
+@container ds-block (min-width: 720px) {
+  .sy-layers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 34px;
+  }
+
+  /* One behind the other */
+  .sy-layer + .sy-layer::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -24px;
+    width: 12px;
+    height: 12px;
+    border-top: 2.5px solid var(--cs-accent);
+    border-right: 2.5px solid var(--cs-accent);
+    translate: 0 -50%;
+    rotate: 45deg;
+  }
+}
+
+.sy-window {
+  display: grid;
+  gap: 14px;
+}
+
+.sy-window-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 28px;
+}
+
+.sy-window-count {
+  margin: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.sy-window-count b {
+  display: inline-block;
+  min-width: 1.3em;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 720;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.sy-window-track {
+  position: relative;
+  height: 144px;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: var(--surface-tile-elevated);
+  box-shadow: inset 0 0 0 1.5px var(--sy-line);
+}
+
+/* A request is a strip as wide as the window with a dot at its right end, "now". The strip moves
+   to the left by its own width, so the dot crosses the window in exactly the window's length. */
+.sy-window-dot {
+  position: absolute;
+  top: calc(14px + var(--row) * 17px);
+  right: 10px;
+  left: 10px;
+  height: 11px;
+  pointer-events: none;
+}
+
+.sy-window-dot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background-color: var(--cs-accent);
+}
+
+.sy-window[data-calm="true"] .sy-window-dot {
+  right: auto;
+  width: 11px;
+}
+
+.sy-window-no {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  max-width: none;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.sy-window-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.sy-window-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.sy-window-go p {
+  margin: 0;
+}
+
+/* Snoopy asleep beside "Spotify is resting", and the letters beside the memory that is saved once */
+.sy-resting-sticker,
+.sy-letters-sticker {
+  justify-self: end;
+  width: clamp(84px, 30%, 118px);
+  margin: -4px 0 -40px;
+  rotate: 5deg;
+}
+
+.sy-letters-sticker {
+  rotate: -4deg;
+}
+
+/* ━━━ Long lists ━━━ */
+.sy-sizes-block {
+  display: grid;
+  gap: 10px;
+}
+
+.sy-sizes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-sizes li {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background-color: var(--surface-tile);
+}
+
+.sy-sizes b {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.4vw, 3.25rem);
+  font-weight: 720;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-accent);
+}
+
+.sy-sizes span {
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.sy-pages {
+  display: grid;
+  gap: 18px;
+}
+
+.sy-pages-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 28px;
+}
+
+.sy-pages-again {
+  flex: none;
+}
+
+.sy-pages-again svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sy-pages-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-leaf {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.sy-leaf-gap {
+  display: none;
+}
+
+/* One page of the list: a sheet with a folded corner */
+.sy-leaf-sheet {
+  display: grid;
+  gap: 3px;
+  padding: 12px 12px 14px;
+  border-radius: 4px 14px 4px 4px;
+  background-color: var(--bg-canvas);
+  box-shadow:
+    0 0 0 1.5px var(--sy-line),
+    0 4px 0 0 var(--sy-line);
+}
+
+.sy-leaf-n {
+  font-family: var(--font-hand), cursive;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cs-accent);
+}
+
+.sy-leaf-songs {
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.sy-leaf-when {
+  padding-left: 2px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-tertiary);
+}
+
+.sy-leaf[data-paused="true"] .sy-leaf-when {
+  color: var(--text-primary);
+}
+
+@container ds-block (min-width: 480px) {
+  .sy-pages-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container ds-block (min-width: 640px) {
+  .sy-sizes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container ds-block (min-width: 840px) {
+  .sy-pages-row {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sy-leaf {
+    grid-template-rows: 22px auto auto;
+  }
+
+  /* The pause before a page, written above it */
+  .sy-leaf-gap {
+    display: block;
+    grid-row: 1;
+    font-family: var(--font-hand), cursive;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+
+  .sy-leaf-sheet {
+    grid-row: 2;
+  }
+
+  .sy-leaf-when {
+    grid-row: 3;
+  }
+}
+
+/* ━━━ When something breaks, and CAP: two ledgers ━━━ */
+.sy-ledger,
+.sy-cap {
+  padding: clamp(6px, 1vw, 12px) clamp(18px, 2.3vw, 30px);
+  border-radius: var(--cs-tile-r);
+  background-color: var(--surface-tile);
+}
+
+/* On a narrow page each row says its own headings, so the head row is for screen readers only. */
+.sy-ledger thead,
+.sy-cap thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sy-ledger tr,
+.sy-cap tr {
+  display: grid;
+  gap: 8px 16px;
+  padding: 18px 0;
+  border-top: 1.5px dashed var(--sy-faint);
+}
+
+.sy-ledger tbody tr:first-child,
+.sy-cap tbody tr:first-child {
+  border-top: 0;
+}
+
+.sy-ledger th,
+.sy-ledger td,
+.sy-cap th,
+.sy-cap td {
+  padding: 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sy-ledger tbody tr {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.sy-ledger-mark .sy-tape {
+  font-size: 1.1875rem;
+}
+
+.sy-ledger tbody th {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+}
+
+.sy-ledger tbody td:last-child {
+  grid-column: 1 / -1;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.sy-cap tbody th {
+  display: grid;
+  gap: 2px;
+}
+
+.sy-cap-data {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+}
+
+.sy-cap-store {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.sy-cap tbody td {
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.sy-cap tbody td::before {
+  content: attr(data-label);
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--text-tertiary);
+}
+
+.sy-cap-choice {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background-color: var(--surface-tile-elevated);
+  font-size: 14px;
+  font-weight: 680;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.sy-cap tr[data-choice="available"] .sy-cap-choice {
+  background-color: color-mix(in oklch, var(--sy-yes) 17%, transparent);
+  color: var(--sy-yes);
+}
+
+.sy-cap tr[data-choice="consistent"] .sy-cap-choice {
+  background-color: var(--cs-accent);
+  color: var(--surface-tile);
+}
+
+.sy-cap-why {
+  display: block;
+  margin-top: 6px;
+}
+
+@container ds-block (min-width: 700px) {
+  .sy-ledger thead,
+  .sy-cap thead {
+    position: static;
+    display: grid;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .sy-ledger thead tr,
+  .sy-cap thead tr {
+    padding: 14px 0 12px;
+    border-top: 0;
+  }
+
+  .sy-ledger tbody tr:first-child,
+  .sy-cap tbody tr:first-child {
+    border-top: 1.5px dashed var(--sy-faint);
+  }
+
+  .sy-ledger thead th,
+  .sy-cap thead th {
+    font-family: var(--font-hand), cursive;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--cs-accent);
+  }
+
+  .sy-ledger tr,
+  .sy-ledger tbody tr {
+    grid-template-columns: 92px minmax(0, 3fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .sy-ledger tbody td:last-child {
+    grid-column: auto;
+  }
+
+  .sy-cap tr {
+    grid-template-columns: minmax(0, 3.6fr) minmax(0, 3.6fr) minmax(0, 4.8fr);
+    gap: 24px;
+  }
+
+  .sy-cap tbody td::before {
+    content: none;
+  }
+}
+
+/* ━━━ Safety ━━━ */
+.sy-closed {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: closed;
+}
+
+.sy-closed li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px 14px;
+  align-content: start;
+  justify-items: start;
+  counter-increment: closed;
+}
+
+.sy-closed li::before {
+  content: counter(closed);
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background-color: var(--cs-accent);
+  color: var(--surface-tile);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sy-closed li > * {
+  grid-column: 2;
+}
+
+@container ds-block (min-width: 700px) {
+  .sy-closed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ━━━ R ━━━ */
+.sy-next,
+.sy-proof {
+  display: grid;
+  gap: clamp(16px, 2.2vw, 30px);
+  align-items: start;
+}
+
+.sy-next-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.5em;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.sy-next-list li::marker {
+  font-weight: 700;
+  color: var(--cs-accent);
+}
+
+.sy-tests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-tests a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 9999px;
+  background-color: var(--surface-tile-elevated);
+  font-family: var(--sy-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+  transition: background-color 0.25s var(--cs-out);
+}
+
+.sy-tests a:hover {
+  background-color: color-mix(in oklch, var(--surface-tile-elevated), var(--text-primary) 10%);
+}
+
+.sy-other {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+}
+
+.sy-other-words {
+  display: grid;
+  gap: 8px;
+}
+
+.sy-other-words .cs-hand {
+  justify-self: start;
+  rotate: -2deg;
+}
+
+.sy-other-go {
+  justify-self: start;
+}
+
+.sy-other-go svg {
+  transition: translate 0.4s var(--cs-spring);
+}
+
+.sy-other:hover .sy-other-go svg {
+  translate: 3px 0;
+}
+
+@container ds-block (min-width: 760px) {
+  .sy-next,
+  .sy-proof {
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+  }
+
+  .sy-other {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* ━━━ What moves, when motion is welcome ━━━ */
+@keyframes sy-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes sy-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sy-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes sy-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sy-window-age {
+  to {
+    transform: translateX(calc(-100% + 11px));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A journey lights up step by step: its line, its number, its sentence. */
+  .sy-wire {
+    animation: sy-show 0.45s var(--cs-out) both;
+    animation-delay: calc(var(--i) * 0.34s);
+  }
+
+  .sy-hop-mark {
+    animation: sy-pop 0.45s var(--cs-spring) both;
+    animation-delay: calc(var(--i) * 0.34s + 0.12s);
+  }
+
+  .sy-map-panel .sy-hop {
+    animation: sy-in 0.45s var(--cs-out) both;
+    animation-delay: calc(var(--i) * 0.34s);
+  }
+
+  .sy-map-panel .sy-map-end {
+    animation: sy-show 0.5s 0.6s var(--cs-out) both;
+  }
+
+  /* The seven questions answer one after the other. */
+  .sy-door:not([data-all="true"]) .sy-gate {
+    animation: sy-in 0.4s var(--cs-out) both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+
+  .sy-door:not([data-all="true"]) .sy-door-out {
+    animation: sy-in 0.45s 0.5s var(--cs-out) both;
+  }
+
+  .sy-window-dot[data-moving="true"] {
+    animation: sy-window-age var(--life) linear both;
+  }
+
+  .sy-window-no {
+    animation: sy-in 0.3s var(--cs-out) both;
+  }
+
+  .sy-lives[data-seen="true"] .sy-lives-strip,
+  .sy-measured[data-seen="true"] .sy-bar {
+    animation: sy-grow 0.8s var(--cs-out) both;
+    animation-delay: 0.25s;
+  }
+
+  .sy-measured[data-seen="true"] .sy-run-reads span[data-hit="true"] {
+    animation: sy-pop 0.4s var(--cs-spring) both;
+    animation-delay: calc(0.3s + var(--i) * 55ms);
+  }
+
+  /* The pages of a list arrive at the pace the app gives them. */
+  .sy-pages[data-seen="true"] .sy-leaf {
+    animation: sy-in 0.45s var(--cs-out) both;
+    animation-delay: var(--wait);
+  }
+}
+
+/* Without JavaScript nothing waits to be scrolled into view. */
+@media (scripting: none) {
+  .ds-page .cs-rise {
+    opacity: 1;
+    translate: none;
+  }
+}
