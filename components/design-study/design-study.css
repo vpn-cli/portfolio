@@ -28,6 +28,19 @@ html.dark .ds-page .cs-paper,
   --ds-shade: oklch(0 0 0 / 0.7);
 }
 
+/* The narrator stands in the lower right corner of the window, about 372 px wide, and her bubble lies
+   over whatever is there. --ds-narrator is how far she reaches into the sheet. A part that must stay
+   whole, like a phone with a film, keeps that much room on its right. */
+.ds-page {
+  --ds-narrator: 0px;
+}
+
+@media (min-width: 1024px) {
+  .ds-page {
+    --ds-narrator: max(0px, 372px - max(var(--cs-gutter), (100vw - 1320px) / 2));
+  }
+}
+
 .ds-page figure {
   margin: 0;
 }
@@ -230,6 +243,7 @@ html.dark .ds-page .cs-paper,
 }
 
 .ds-film:hover .ds-film-play,
+.ds-film[data-calm] .ds-film-play,
 .ds-film-play:focus-visible {
   opacity: 1;
 }
@@ -302,7 +316,7 @@ html.dark .ds-page .cs-paper,
    she can cover, and only the plain colours of the pie run under it. */
 @media (min-width: 1024px) {
   .ds-poster-pie {
-    --pie-free: max(0px, 372px - max(var(--cs-gutter), (100vw - 1320px) / 2));
+    --pie-free: var(--ds-narrator);
     --pie-x: calc((100cqi - var(--pie-free)) / 2);
     --pie-w: min(81cqh, 100cqi - var(--pie-free) - 40px);
   }
@@ -417,6 +431,16 @@ html.dark .ds-page .cs-paper,
   height: 13px;
   border-radius: 50%;
   box-shadow: 0 0 0 2.5px oklch(0.992 0.006 352);
+}
+
+/* ━━━ A sheet of paper between two coloured sheets: a handwritten word where a chapter has its letter ━━━ */
+.ds-sheet-mark .cs-isfor {
+  font-size: clamp(2.125rem, 3.2vw, 3.25rem);
+}
+
+/* The word beside the sheet says it already. */
+.ds-sheet .cs-intro > .cs-hand {
+  display: none;
 }
 
 /* ━━━ S: the first day beside today ━━━ */

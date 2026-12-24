@@ -17,10 +17,10 @@ const ratioOf = (shot: Shot) => {
 
 const grow = (shot: Shot) => ({ "--ratio": ratioOf(shot).toFixed(4) }) as CSSProperties;
 
-function BlockIntro({ hand, heading, say }: { hand: string; heading: string; say: string }) {
+function BlockIntro({ hand, heading, say }: { hand?: string; heading: string; say: string }) {
   return (
     <div className="cs-intro">
-      <p className="cs-hand">{hand}</p>
+      {hand && <p className="cs-hand">{hand}</p>}
       <h2 className="cs-h2">{heading}</h2>
       <p className="cs-say">{say}</p>
     </div>
@@ -151,20 +151,11 @@ function Materials({ block }: { block: Of<"materials"> }) {
   );
 }
 
-function Colour({ block }: { block: Of<"colour"> }) {
-  const clip = block.film && film(block.film.name) ? block.film : null;
-
+// Under the panel of the colour film: the whole palette that one colour becomes, and the test with the longest title.
+export function ColourNotes({ block }: { block: Of<"colour"> }) {
   return (
-    <section id={block.id} aria-label="The colour" className="cs-block">
-      <BlockIntro hand={block.hand} heading={block.heading} say={block.say} />
-
-      <div className="cs-tile ds-mix cs-rise" data-watch data-film={Boolean(clip)}>
-        {clip && (
-          <div className="ds-mix-film">
-            <Film clip={clip} />
-            {clip.note && <p className="cs-hand ds-cap">{clip.note}</p>}
-          </div>
-        )}
+    <div className="cs-block ds-colour-notes">
+      <div className="cs-tile ds-mix cs-rise" data-watch>
         <div className="ds-mix-words">
           <div className="ds-part-words">
             <h3 className="cs-h3">{block.mixes.heading}</h3>
@@ -196,7 +187,7 @@ function Colour({ block }: { block: Of<"colour"> }) {
           <p className="cs-text ds-note-wide">{block.stress.text}</p>
         </div>
       </PicSet>
-    </section>
+    </div>
   );
 }
 
@@ -504,7 +495,7 @@ export function ActionBlocks({ blocks }: { blocks: ActionBlock[] }) {
           case "materials":
             return <Materials key={block.id} block={block} />;
           case "colour":
-            return <Colour key={block.id} block={block} />;
+            return null;
           case "choices":
             return <Choices key={block.id} block={block} />;
           case "gestures":

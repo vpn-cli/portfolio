@@ -1,19 +1,21 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ExternalLink, Mail } from "lucide-react";
 import { SiGithub } from "react-icons/si";
-import type { DesignStudy } from "@/data/punkrose";
+import type { ActionBlock, DesignStudy } from "@/data/punkrose";
 import { siteConfig } from "@/content/site";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
 import { hand } from "@/components/surfaces/hand";
 import { ArtViewerProvider } from "@/components/about/ArtViewer";
 import { StarRail } from "@/components/case-study/StarRail";
-import { Chapter, Fold, HandArrow } from "@/components/case-study/CaseStudyBits";
+import { Chapter, Fold, HandArrow, Squiggle } from "@/components/case-study/CaseStudyBits";
 
 import { ActionBlocks } from "./ActionBlocks";
 import { Compare } from "./Compare";
+import { fredoka } from "./fredoka";
+import { ColourPanel } from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
 import { picture } from "./pictures";
@@ -235,6 +237,24 @@ function Screens({ screens }: { screens: DesignStudy["screens"] }) {
   );
 }
 
+// A sheet of paper between two coloured sheets. It is laid out like a chapter, and where the chapter
+// has its letter, this has a handwritten word for what the sheet is about.
+function Sheet({ hand: word, children }: { hand: string; children: ReactNode }) {
+  return (
+    <div className="cs-chapter ds-sheet">
+      <div className="cs-mark">
+        <p className="cs-mark-inner ds-sheet-mark">
+          <span className="cs-isfor">
+            {word}
+            <Squiggle />
+          </span>
+        </p>
+      </div>
+      <div className="cs-body">{children}</div>
+    </div>
+  );
+}
+
 function Ending({ study }: { study: DesignStudy }) {
   const [open, setOpen] = useState(false);
   const { result, links } = study;
@@ -334,6 +354,8 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
   const nextProject = projects[0];
 
   const { situation, task, result, links, cover } = study;
+  const block = <K extends ActionBlock["kind"]>(kind: K) =>
+    study.action.find((each) => each.kind === kind) as Extract<ActionBlock, { kind: K }>;
 
   const out = (url: string, label: string, kind: "project_live" | "project_repo") => () =>
     trackEvent("outbound_click", {
@@ -345,7 +367,7 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
 
   return (
     <ArtViewerProvider>
-      <main ref={pageRef} className={`cs-page ds-page ${hand.variable}`} data-slug={study.slug}>
+      <main ref={pageRef} className={`cs-page ds-page ${hand.variable} ${fredoka.variable}`} data-slug={study.slug}>
         <StarRail />
 
         {/* ━━━ COVER: the project's own colours ━━━ */}
@@ -584,10 +606,28 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
             </Chapter>
 
             <Chapter letter="A" word="Action">
-              <div id="action" className="cs-block cs-block-wide">
-                <ActionBlocks blocks={study.action} />
-              </div>
+              <section id="action" aria-label="Action" className="cs-block">
+                <div className="cs-intro">
+                  <h2 className="cs-h2">{study.actionIntro.heading}</h2>
+                  <p className="cs-say">{study.actionIntro.summary}</p>
+                </div>
+              </section>
             </Chapter>
+          </div>
+        </div>
+
+        {/* ━━━ The choices: coloured sheets in the app's own look, with paper between them ━━━ */}
+        <ColourPanel slug={study.slug} panel={study.panels.colour} block={block("colour")} />
+
+        <div className="cs-band cs-paper warm-scope">
+          <div className="cs-wrap cs-chapters">
+            {study.action
+              .filter((each) => each.kind !== "colour")
+              .map((each) => (
+                <Sheet key={each.id} hand={each.hand}>
+                  <ActionBlocks blocks={[each]} />
+                </Sheet>
+              ))}
           </div>
         </div>
 

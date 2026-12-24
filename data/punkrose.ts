@@ -190,7 +190,32 @@ export interface DesignStudy {
       points: { side: "left" | "right"; at: number; text: string }[];
     };
   };
+  /** What stands beside the letter A: the choices come after it, one sheet each. */
+  actionIntro: { heading: string; summary: string };
   action: ActionBlock[];
+  /** The large sheets in the app's own look. Each stands where its subject is. */
+  panels: {
+    /** The first view of the app after the cover: three screens, the middle one higher. */
+    idea: { heading: string; shots: Shot[] };
+    /** The first screen of the live demo. In the headline one word lies on a strip of tape, as in the app. */
+    start: {
+      heading: { before: string; taped: string; after: string };
+      text: string;
+      /** A handwritten line: this is the screen that a visitor of the demo sees. */
+      note: string;
+      phone: Shot;
+      computer: Shot;
+    };
+    colour: {
+      heading: string;
+      text: string;
+      /** A handwritten word under the three colours. */
+      note: string;
+      /** What plays in the film and from which second. The three colours are read from the film's own
+       *  pixels: the page beside the record, the play button, and the darkest part of the words Now Playing. */
+      albums: { from: number; name: string; page: string; colour: string; ink: string }[];
+    };
+  };
   /** The plate between the casebook and the result: the same app in four places. */
   screens: {
     hand: string;
@@ -455,6 +480,63 @@ export const punkrose: DesignStudy = {
         { side: "left", at: 70, text: "Snoopy rides to the moon as the song goes on" },
         { side: "right", at: 82.5, text: "play sits where the thumb rests" },
         { side: "left", at: 93, text: "lyrics, the next song, and Snoopy's menu" },
+      ],
+    },
+  },
+
+  actionIntro: {
+    heading: "The choices, one sheet each",
+    summary:
+      "Each coloured sheet below is one choice about the look, on the page colour of one of my albums. Between them, on paper, are the options that I drew and dropped, the states that nobody looks at, and the things that I got wrong first.",
+  },
+
+  panels: {
+    idea: {
+      heading: "A Spotify player that looks decorated by hand",
+      shots: [
+        own(
+          "real-home",
+          "Home",
+          "Home on a phone: the current song What Once Was on a card with Hello Kitty, playlists as round stickers with a white rim, and the small player at the bottom."
+        ),
+        own(
+          "real-player",
+          "The player",
+          "The player on a phone: a rose record on a paper deck held by tape, the song's name, a road that Snoopy rides along, and the play buttons."
+        ),
+        ownText(
+          "real-memories",
+          "Memories",
+          "My memories on a phone: paper cards with a note, the album's photo, a date and a Snoopy sticker.",
+          "The notes on the cards are sample text."
+        ),
+      ],
+    },
+    start: {
+      heading: { before: "Put a", taped: "record", after: "on." },
+      text: "The first screen is a full record with Kitty on its edge, these four words and one button. It shows the thing that you get, a record player, and does not explain it.",
+      note: "this is what you see when you open the live demo",
+      phone: plain(
+        "real-login",
+        "The first screen on a phone",
+        "The first screen of punkrose on a phone: the words Put a record on, with the word record on a strip of striped tape. Under them a large rose record with Hello Kitty looking over its edge and a tonearm, and one button, Connect Spotify."
+      ),
+      computer: plain(
+        "real-computer-login",
+        "The first screen on a computer",
+        "The same first screen in a computer window: the words and the Connect Spotify button on the left, and the rose record with Hello Kitty filling the right half."
+      ),
+    },
+    colour: {
+      heading: "The album owns the colour",
+      text: "The app takes one colour from the cover. Paper, tape, hills and buttons are mixed from it.",
+      note: "read from the film, frame by frame",
+      // Frames 0, 23, 91 and 159 of the film (30 frames a second) are the first ones of each album.
+      albums: [
+        { from: 0, name: "rose", page: "#eedce6", colour: "#9a2462", ink: "#340a20" },
+        { from: 0.76, name: "blue", page: "#daeef6", colour: "#49afd6", ink: "#093a47" },
+        { from: 3.02, name: "yellow", page: "#f8f3e1", colour: "#deb945", ink: "#534617" },
+        { from: 5.29, name: "sand", page: "#f0e9e3", colour: "#bc9874", ink: "#40301d" },
       ],
     },
   },

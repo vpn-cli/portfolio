@@ -1,0 +1,280 @@
+/* The large sheets of the study (Panels.tsx). Each one looks like the app: its rounded letters
+   (Fredoka), the page colour of one album as the ground, the phones as they are, room around them.
+   The colours of an album are read from the pixels of its player screen: page, deep (the album's
+   strong colour), ink (the song title) and ring (the fine edge of cards).
+
+   A sheet is a band of the casebook, so it laps over the band above with round shoulders. Inside it
+   the site's own tokens follow the album, so the reading parts under the panel (tiles, notes, commit
+   links) take the album's colours without rules of their own. A sheet is light in both themes, as
+   the app is. */
+
+.ds-page .dp-band {
+  --dp-page: #eedce6;
+  --dp-deep: #9b2463;
+  --dp-ink: #3e0a24;
+  --dp-ring: #d9afc6;
+  --dp-shade: 62 10 36;
+  --cs-pad: clamp(80px, 7.4vw, 112px);
+  --pt-field: var(--dp-page);
+  --pt-ink: var(--dp-ink);
+  --pt-ink-2: color-mix(in srgb, var(--dp-ink) 80%, var(--dp-page));
+  --pt-title: color-mix(in srgb, var(--dp-deep) 46%, var(--dp-ink));
+  --pt-chip: color-mix(in srgb, var(--dp-ring) 62%, var(--dp-page));
+  --pt-panel: oklch(0.995 0.003 80);
+  --pt-accent: var(--dp-ink);
+  --pt-accent-ink: var(--dp-page);
+  --pt-dot: var(--dp-deep);
+  --ds-edge: var(--dp-ring);
+  --ds-lip: var(--dp-ring);
+  --ds-shade: rgb(var(--dp-shade) / 0.3);
+  color-scheme: light;
+}
+
+.ds-page .dp-band[data-album="blue"] {
+  --dp-page: #dbeff6;
+  --dp-deep: #49afd6;
+  --dp-ink: #0d3b4f;
+  --dp-ring: #a5d5e8;
+  --dp-shade: 13 59 79;
+}
+
+.ds-page .dp-band[data-album="cream"] {
+  --dp-page: #f5e8e1;
+  --dp-deep: #d48f66;
+  --dp-ink: #532b16;
+  --dp-ring: #e8c6b2;
+  --dp-shade: 83 43 22;
+}
+
+.ds-page .dp-band[data-album="green"] {
+  --dp-page: #e3f1e7;
+  --dp-deep: #70bb85;
+  --dp-ink: #1c4429;
+  --dp-ring: #b7dcc2;
+  --dp-shade: 28 68 41;
+}
+
+.ds-page .dp-band[data-album="night"] {
+  --dp-page: #d7e8f7;
+  --dp-deep: #0474d8;
+  --dp-ink: #062a4d;
+  --dp-ring: #9cc6ec;
+  --dp-shade: 6 42 77;
+}
+
+.ds-page .dp-band[data-album="yellow"] {
+  --dp-page: #f9f3e1;
+  --dp-deep: #dfb946;
+  --dp-ink: #4e3f10;
+  --dp-ring: #ecd794;
+  --dp-shade: 78 63 16;
+}
+
+/* Everything in a sheet is measured from the sheet's own width (1cqi = 1% of it), in the proportions
+   of the 1600 px wide pictures these panels were first drawn as. */
+.dp-wrap {
+  container: dp / inline-size;
+  position: relative;
+  display: grid;
+  gap: clamp(44px, 6vw, 88px);
+}
+
+.dp-hero {
+  font-family: var(--font-fredoka), var(--font-display), system-ui, sans-serif;
+  font-weight: 500;
+  font-synthesis: none;
+  color: var(--dp-ink);
+}
+
+.dp-h {
+  margin: 0;
+  font-family: var(--font-fredoka), var(--font-display), system-ui, sans-serif;
+  font-size: clamp(2.125rem, 5.5cqi, 5.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.014em;
+  color: var(--dp-ink);
+  text-wrap: balance;
+}
+
+.dp-sub {
+  margin: 0;
+  max-width: 24em;
+  font-size: clamp(1.0625rem, 2.125cqi, 2.125rem);
+  font-weight: 500;
+  line-height: 1.28;
+  color: color-mix(in srgb, var(--dp-ink) 86%, var(--dp-page));
+  text-wrap: pretty;
+}
+
+/* The reading parts under a panel: the casebook's own letters again. */
+.dp-more {
+  display: grid;
+  gap: clamp(22px, 2.6vw, 34px);
+  min-width: 0;
+}
+
+/* A computer in a sheet: the window as a display, with a dark edge. */
+.ds-page .dp-band .dp-screen {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: clamp(8px, 1.7cqi, 24px);
+  background-color: #1b1417;
+  box-shadow:
+    0 0 0 clamp(4px, 0.6cqi, 9px) #1b1417,
+    0 clamp(16px, 2.4cqi, 36px) clamp(30px, 4.6cqi, 70px) -14px rgb(var(--dp-shade) / 0.45),
+    0 clamp(5px, 0.7cqi, 10px) clamp(12px, 1.5cqi, 22px) rgb(var(--dp-shade) / 0.2);
+}
+
+/* A word on a strip of the app's striped tape. The strip is a little wider than the word and leans. */
+.dp-taped {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+}
+
+.dp-taped::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.2em -0.14em 0.02em;
+  background-color: color-mix(in srgb, var(--dp-ring) 45%, white);
+  background-image: repeating-linear-gradient(
+    118deg,
+    color-mix(in srgb, var(--dp-ring) 80%, white) 0 0.14em,
+    transparent 0.14em 0.28em
+  );
+  clip-path: polygon(
+    0 8%, 0.05em 24%, 0 40%, 0.05em 56%, 0 72%, 0.05em 88%, 0 100%,
+    100% 100%, calc(100% - 0.05em) 86%, 100% 70%, calc(100% - 0.05em) 54%, 100% 38%, calc(100% - 0.05em) 22%, 100% 6%, 100% 0,
+    0 0
+  );
+  rotate: -1.6deg;
+}
+
+/* ━━━ 03. The album owns the colour ━━━ */
+.dp-colour-ground {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: dp-ground 0.28s linear both;
+}
+
+@keyframes dp-ground {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The phone keeps to the left of the narrator, so her bubble never lies on the film. */
+.dp-colour-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(36px, 6cqi, 80px);
+  padding-right: var(--ds-narrator);
+}
+
+/* The words are measured from their own column: the headline fills it in three lines. */
+.dp-colour-words {
+  container-type: inline-size;
+  display: grid;
+  justify-items: start;
+  gap: clamp(20px, 6.4cqi, 46px);
+  min-width: 0;
+}
+
+.dp-colour .dp-h {
+  font-size: clamp(2.5rem, 18.4cqi, 6.75rem);
+}
+
+.dp-colour .dp-sub {
+  max-width: 17.5em;
+  font-size: clamp(1.0625rem, 6cqi, 2.25rem);
+}
+
+/* Three round stickers of colour, each with the white rim. */
+.dp-swatches {
+  display: flex;
+  gap: clamp(14px, 5cqi, 30px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-swatch {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: clamp(72px, 16.5cqi, 116px);
+}
+
+.dp-swatch > i {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: clamp(8px, 2cqi, 14px);
+  border: clamp(5px, 1.25cqi, 9px) solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 clamp(5px, 1.2cqi, 9px) clamp(14px, 3.6cqi, 24px) -4px color-mix(in srgb, var(--dp-ink) 34%, transparent);
+}
+
+/* The new colour fades in over the one before, like the ground of the sheet. */
+.dp-swatch > i > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: dp-ground 0.28s linear both;
+}
+
+.dp-swatch b {
+  font-size: clamp(1rem, 3.75cqi, 1.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.dp-swatch span {
+  font-size: clamp(0.8125rem, 2.1cqi, 0.9375rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--dp-ink) 78%, var(--dp-page));
+}
+
+.dp-colour-note {
+  margin: 0;
+  rotate: -2deg;
+}
+
+/* The phone is as high as the window allows, so the whole film is seen at once. */
+.dp-colour-phone {
+  justify-self: center;
+  width: min(74%, 300px, max(210px, (100svh - 150px) / 2.1));
+}
+
+@container dp (min-width: 700px) {
+  .dp-colour-hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .dp-colour-phone {
+    width: min(100%, 420px, max(230px, (100svh - 170px) / 2.1));
+  }
+}
+
+/* Under it: the whole palette on the left, the test with the longest title on the right. */
+@container dp (min-width: 1000px) {
+  .dp-colour .ds-colour-notes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-colour-ground,
+  .dp-swatch > i > i {
+    animation: none;
+  }
+}
