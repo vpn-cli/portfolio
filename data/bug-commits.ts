@@ -786,5 +786,186 @@ export const BUG_COMMITS: Record<string, BugCommit> = {
         ]
       ]
     }
-  }
+  },
+  // punkrose: the design faults in its case study, from github.com/vpn-cli/spotify-wrapper.
+  "78859d3": {
+    "subject": "feat(lyrics): depth again, centred lines that get softer and fainter away from the current one",
+    "date": "2026-12-24",
+    "files": [
+      {
+        "path": "src/components/music/lyrics/__tests__/LyricLines.depth.test.tsx",
+        "add": 100,
+        "del": 0
+      },
+      {
+        "path": "src/components/music/lyrics/LyricLines.tsx",
+        "add": 56,
+        "del": 21
+      },
+      {
+        "path": "src/components/music/lyrics/lyrics.css",
+        "add": 62,
+        "del": 1
+      },
+      {
+        "path": "src/components/music/lyrics/LyricsView.tsx",
+        "add": 12,
+        "del": 12
+      },
+      {
+        "path": "src/components/music/lyrics/useLyricsScroll.ts",
+        "add": 19,
+        "del": 3
+      }
+    ],
+    "moreFiles": 0,
+    "totals": {
+      "add": 249,
+      "del": 37,
+      "count": 5
+    },
+    "excerpt": {
+      "file": "src/components/music/lyrics/lyrics.css",
+      "hunks": [
+        [
+          "+/* The depth of a line (LyricLines sets the two values by the distance from the current line). */",
+          "+.lyric-line {",
+          "+  opacity: var(--line-opacity, 1);",
+          "+  filter: var(--line-filter, none);",
+          "+}",
+          "+",
+          "+.lyric-line-active,",
+          "+.lyric-line-sung {",
+          "+  color: var(--color-dark);",
+          "+}",
+          "+",
+          "+.lyric-line-upcoming {",
+          "+  color: var(--lyric-dim);",
+          "+}"
+        ]
+      ]
+    }
+  },
+  "5871b64": {
+    "subject": "feat(player): one layout with and without a song, and a lower record box on low computer screens",
+    "date": "2026-12-24",
+    "files": [
+      {
+        "path": "src/components/music/now-playing/NowPlayingPanel.tsx",
+        "add": 100,
+        "del": 172
+      },
+      {
+        "path": "src/components/music/now-playing/__tests__/emptyPlayer.test.tsx",
+        "add": 82,
+        "del": 0
+      },
+      {
+        "path": "src/components/music/now-playing/recordParts.tsx",
+        "add": 60,
+        "del": 0
+      },
+      {
+        "path": "src/components/music/now-playing/VinylRecord.tsx",
+        "add": 3,
+        "del": 44
+      },
+      {
+        "path": "src/components/music/now-playing/now-playing.css",
+        "add": 27,
+        "del": 0
+      }
+    ],
+    "moreFiles": 6,
+    "totals": {
+      "add": 288,
+      "del": 227,
+      "count": 11
+    },
+    "excerpt": {
+      "file": "src/components/music/now-playing/__tests__/emptyPlayer.test.tsx",
+      "hunks": [
+        [
+          "+  // A second drawing for \"no song\" was forgotten once: it kept the look of the first version.",
+          "+  it.each([",
+          "+    ['a song', SONG],",
+          "+    ['no song', null],",
+          "+  ])('has the paper box, the road and the strip of controls with %s', (_, song) => {",
+          "+    const container = openPlayer(song);",
+          "+    expect(container.querySelector('.mw-np-stage .mw-np-stage-tape')).not.toBeNull();",
+          "+    expect(container.querySelector('.mw-np-stage .vinyl-tonearm')).not.toBeNull();",
+          "+    expect(container.querySelector('.mw-np-song')).not.toBeNull();",
+          "+    expect(screen.getByTestId('np-road')).toBeTruthy();",
+          "+    expect(screen.getByTestId('np-main-controls').className).toContain('mw-deck');",
+          "+  });"
+        ]
+      ]
+    }
+  },
+  "bd3e394": {
+    "subject": "fix(now-playing): the flying cover has the album's color in its shadow, not a fixed pink",
+    "date": "2026-12-25",
+    "files": [
+      {
+        "path": "src/components/music/now-playing/now-playing.css",
+        "add": 5,
+        "del": 0
+      },
+      {
+        "path": "src/components/music/now-playing/NowPlayingPanel.tsx",
+        "add": 1,
+        "del": 1
+      }
+    ],
+    "moreFiles": 0,
+    "totals": {
+      "add": 6,
+      "del": 1,
+      "count": 2
+    },
+    "excerpt": {
+      "file": "src/components/music/now-playing/now-playing.css",
+      "hunks": [
+        [
+          "   pointer-events: none;",
+          " }",
+          " ",
+          "+/* The cover that flies between the record and the mini player. Its shadow has the album's color, as the record. */",
+          "+.mw-np-flying-cover {",
+          "+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-vibrant) 34%, transparent), 0 0 0 1px var(--color-muted);",
+          "+}"
+        ]
+      ]
+    }
+  },
+  "dfff7af": {
+    "subject": "fix(header): the search field keeps its 44px height with the new edge",
+    "date": "2026-12-24",
+    "files": [
+      {
+        "path": "src/components/music/layout/PlayerHeader.tsx",
+        "add": 1,
+        "del": 1
+      }
+    ],
+    "moreFiles": 0,
+    "totals": {
+      "add": 1,
+      "del": 1,
+      "count": 1
+    },
+    "excerpt": {
+      "file": "src/components/music/layout/PlayerHeader.tsx",
+      "hunks": [
+        [
+          "           aria-label=\"Search songs, artists, playlists\"",
+          "           aria-keyshortcuts=\"Control+K Meta+K\"",
+          "           title={isMobile ? undefined : \"Search (Ctrl+K)\"}",
+          "-          className=\"mw-paper-field relative w-full min-h-[42px] rounded-full pl-9 pr-10 py-2 font-pixel text-base sm:text-body pointer-coarse:text-base text-[var(--color-dark)] placeholder:text-[var(--color-dark)]/75\"",
+          "+          className=\"mw-paper-field relative w-full min-h-[44px] rounded-full pl-9 pr-10 py-2 font-pixel text-base sm:text-body pointer-coarse:text-base text-[var(--color-dark)] placeholder:text-[var(--color-dark)]/75\"",
+          "         />"
+        ]
+      ]
+    }
+  },
 };
