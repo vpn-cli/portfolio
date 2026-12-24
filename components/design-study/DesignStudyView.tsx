@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ExternalLink, Mail } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import type { DesignStudy } from "@/data/punkrose";
 import { siteConfig } from "@/content/site";
-import { TransitionLink, usePageTransition } from "@/components/motion/RouteTransition";
-import { trackEvent, getReferrerDomain, getOutboundDestination } from "@/lib/analytics";
-import { whenPageRevealed } from "@/lib/page-reveal";
+import { TransitionLink } from "@/components/motion/RouteTransition";
+import { trackEvent, getOutboundDestination } from "@/lib/analytics";
 import { hand } from "@/components/surfaces/hand";
 import { ArtViewerProvider } from "@/components/about/ArtViewer";
 import { StarRail } from "@/components/case-study/StarRail";
@@ -19,6 +17,8 @@ import { Compare } from "./Compare";
 import { Film } from "./Film";
 import { Pic, PicSet } from "./Pic";
 import { picture } from "./pictures";
+import { StudySwitch } from "./StudySwitch";
+import { useStudyPage } from "./useStudyPage";
 
 import "@/components/surfaces/paper.css";
 import "@/components/projects/project-themes.css";
@@ -324,87 +324,9 @@ function Ending({ study }: { study: DesignStudy }) {
 }
 
 export function DesignStudyView({ study }: { study: DesignStudy }) {
-  const router = useRouter();
   const pageRef = useRef<HTMLElement>(null);
   const scoreChars = Math.max(2, ...study.metrics.map((metric) => metric.value.length));
-  const { previousPath, getPreviousPath } = usePageTransition();
-
-  // The same events as the four engineering case studies send.
-  useEffect(() => {
-    const fromPath = getPreviousPath() || previousPath || "external";
-    const payload: { project: string; from_path: string; referrer_domain?: string } = {
-      project: study.slug,
-      from_path: fromPath,
-    };
-    if (fromPath === "external") payload.referrer_domain = getReferrerDomain();
-    trackEvent("project_open", payload);
-  }, [study.slug, previousPath, getPreviousPath]);
-
-  useEffect(() => {
-    let maxScrollPct = 0;
-    const handleScroll = () => {
-      const docEl = document.documentElement;
-      const scrollTop = window.scrollY || docEl.scrollTop;
-      const scrollHeight = docEl.scrollHeight - window.innerHeight;
-      if (scrollHeight > 0) {
-        const pct = Math.min(100, Math.round((scrollTop / scrollHeight) * 100));
-        if (pct > maxScrollPct) maxScrollPct = pct;
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    let fired = false;
-    const fireOnLeave = () => {
-      if (fired) return;
-      if (maxScrollPct > 25) {
-        fired = true;
-        trackEvent("case_study_read", { project: study.slug, max_scroll_pct: maxScrollPct });
-      }
-    };
-    window.addEventListener("pagehide", fireOnLeave);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("pagehide", fireOnLeave);
-      fireOnLeave();
-    };
-  }, [study.slug]);
-
-  // Escape goes back to all work, unless a picture is open large: then it closes the picture.
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (document.querySelector(".art-viewer")) return;
-      router.push("/projects");
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [router]);
-
-  // Chapters and tiles arrive as they scroll in, once the page is uncovered.
-  useEffect(() => {
-    const page = pageRef.current;
-    if (!page) return;
-    const watched = Array.from(page.querySelectorAll<HTMLElement>("[data-watch]"));
-    let observer: IntersectionObserver | undefined;
-    const stop = whenPageRevealed(() => {
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            (entry.target as HTMLElement).dataset.seen = "true";
-            observer?.unobserve(entry.target);
-          }
-        },
-        { rootMargin: "0px 0px -12% 0px" }
-      );
-      watched.forEach((el) => observer!.observe(el));
-    });
-    return () => {
-      stop();
-      observer?.disconnect();
-    };
-  }, [study.slug]);
+  useStudyPage(study.slug, pageRef);
 
   // A fun project stands after the four engineering projects: the last of them comes before it, the first after.
   const projects = siteConfig.projects;
@@ -434,6 +356,8 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
                 <ArrowLeft className="cs-go-back" aria-hidden="true" />
                 <span>All work</span>
               </TransitionLink>
+
+              <StudySwitch side="design" />
 
               <div className="cs-top-steps">
                 <TransitionLink

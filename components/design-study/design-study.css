@@ -35,6 +35,65 @@ html.dark .ds-page .cs-paper,
   container: ds-block / inline-size;
 }
 
+/* ━━━ The switch between the two pages of the project: the design study and the system behind it ━━━ */
+.ds-switch {
+  display: inline-flex;
+  flex: none;
+  border-radius: 9999px;
+  background-color: var(--pt-chip);
+}
+
+/* Each side is a full 44 px to press. The ring in the switch's own colour makes the open one a pill inside it. */
+.ds-switch-side {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 4px solid transparent;
+  border-radius: 9999px;
+  background-clip: padding-box;
+  color: var(--pt-ink-2);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.3s var(--cs-out), color 0.3s var(--cs-out), scale 0.4s var(--cs-spring);
+}
+
+.ds-switch-side:hover {
+  color: var(--pt-ink);
+}
+
+.ds-switch-side:active {
+  scale: 0.96;
+}
+
+.ds-switch-side[aria-current="page"] {
+  background-color: var(--pt-ink);
+  color: var(--pt-field);
+}
+
+.ds-switch-side:focus-visible {
+  outline: 3px solid var(--pt-ink);
+  outline-offset: 2px;
+}
+
+/* Where the row is too narrow for three things, the switch takes a row of its own under the ways out. */
+@media (max-width: 859px) {
+  .ds-page .cs-top {
+    flex-wrap: wrap;
+  }
+
+  .ds-switch {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .ds-switch-side {
+    flex: 1;
+  }
+}
+
 /* ━━━ A picture ━━━ */
 .ds-pic {
   position: relative;
@@ -1152,8 +1211,9 @@ html.dark .ds-page .ds-wall {
   }
 }
 
-/* ━━━ The plate: the app's darkest tone, for the pictures that need the most room ━━━ */
-.ds-page .ds-plate[data-project-theme][data-tone="deep"] {
+/* ━━━ The plate: the app's darkest tone, for the pictures that need the most room ━━━
+   The same tone is the cover of the system page, and the band that leads to it. */
+.ds-page [data-project-theme][data-tone="deep"] {
   --pt-field: oklch(0.235 0.07 6);
   --pt-ink: oklch(0.955 0.026 352);
   --pt-ink-2: oklch(0.86 0.05 352);
