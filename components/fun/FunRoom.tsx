@@ -39,7 +39,7 @@ export function FunRoom({ place }: FunRoomProps) {
         </p>
       </div>
 
-      <div data-project-theme={project.slug} data-sr className="fun-panel">
+      <div data-project-theme={project.slug} data-tone="deep" data-sr className="fun-panel">
         <div className="fun-top">
           <div className="fun-words">
             <p className="fun-pills">

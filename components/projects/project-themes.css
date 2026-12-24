@@ -129,6 +129,21 @@
   color-scheme: light;
 }
 
+/* The same project on its darkest tone, the wine of the app's ink: the card in the Made for fun room,
+   the covers of its two pages, and the plate. On it the six album colours of the cover picture glow. */
+[data-project-theme="punkrose"][data-tone="deep"] {
+  --pt-field: oklch(0.235 0.07 6);
+  --pt-ink: oklch(0.955 0.026 352);
+  --pt-ink-2: oklch(0.86 0.05 352);
+  --pt-title: oklch(0.86 0.095 352);
+  --pt-chip: oklch(0.33 0.085 5);
+  --pt-panel: oklch(0.285 0.08 5);
+  --pt-accent: oklch(0.86 0.095 352);
+  --pt-accent-ink: oklch(0.22 0.07 5);
+  --pt-dot: oklch(0.86 0.095 352);
+  color-scheme: dark;
+}
+
 [data-project-theme] {
   --text-primary: var(--pt-ink);
   --text-secondary: var(--pt-ink-2);

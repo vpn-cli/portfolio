@@ -1,7 +1,7 @@
 /* "Made for fun": a room of its own after the four engineering projects, on the home page and on
-   /projects. One panel in the project's colours (project-themes.css), with the pictures first: the
-   player cut into six albums (design-study/pie.css), and a wall of its screens that runs off the
-   panel's lower edge. */
+   /projects. One panel on the project's darkest tone (project-themes.css, data-tone="deep"), with the
+   pictures first: the player cut into six albums (design-study/pie.css), and a wall of its screens
+   that runs off the panel's lower edge. */
 
 .fun-room-projects {
   padding-top: clamp(96px, 12vw, 176px);
@@ -41,6 +41,12 @@
   overflow: clip;
   padding: var(--fun-pad);
   border-radius: 34px;
+}
+
+/* On the dark page the dark panel keeps a thin lighter edge, so it still stands out. */
+html.dark .fun-panel {
+  outline: 1.5px solid color-mix(in oklch, var(--pt-title) 24%, transparent);
+  outline-offset: -1.5px;
 }
 
 .fun-top {
@@ -195,8 +201,8 @@
   inset: -9% -46% 6%;
   background-image: radial-gradient(
     closest-side,
-    oklch(0.8 var(--iph-tint) var(--iph-h) / 0.9),
-    oklch(0.82 var(--iph-tint) var(--iph-h) / 0.5) 45%,
+    oklch(0.72 var(--iph-tint) var(--iph-h) / 0.5),
+    oklch(0.66 var(--iph-tint) var(--iph-h) / 0.26) 48%,
     transparent
   );
 }

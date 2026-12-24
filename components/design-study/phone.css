@@ -53,12 +53,13 @@
   box-shadow: 0 0 0 0.2cqi oklch(0.2 0.004 300 / 0.7);
 }
 
+/* Until its picture is there, the screen has the page colour of its album, never black. */
 .iph-screen {
   position: relative;
   display: block;
   overflow: hidden;
   border-radius: 14.35cqi;
-  background-color: oklch(0.2 0.004 300);
+  background-color: oklch(0.93 min(0.045, var(--iph-c) * 0.6) var(--iph-h));
 }
 
 .iph-screen > img,

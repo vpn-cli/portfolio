@@ -349,7 +349,7 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
         <StarRail />
 
         {/* ━━━ COVER: the project's own colours ━━━ */}
-        <header id="hook" className="cs-band cs-cover" data-project-theme={study.slug} aria-label="Project overview">
+        <header id="hook" className="cs-band cs-cover" data-project-theme={study.slug} data-tone="deep" aria-label="Project overview">
           <div className="cs-wrap">
             <nav data-reveal data-reveal-order="1" aria-label="Case study navigation" className="cs-top">
               <TransitionLink href="/projects" trackLocation="case_study_nav" trackLabel="All work" className="cs-nav-pill">

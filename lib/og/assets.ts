@@ -50,7 +50,8 @@ export const PROJECT_THEMES: Record<string, { field: string; ink: string; inkSof
   sockets: { field: "#fade5c", ink: "#1a150b", inkSoft: "#473c24", title: "#ce110d", chip: "#e5c750", dot: "#db2d27" },
   "stream-mart": { field: "#051c30", ink: "#eef4fa", inkSoft: "#b2c3d4", title: "#4be3eb", chip: "#112f49", dot: "#43d5dc" },
   woodnote: { field: "#391f0e", ink: "#faf4ec", inkSoft: "#decab6", title: "#f0b782", chip: "#54331e", dot: "#e79f62" },
-  punkrose: { field: "#f6b7d2", ink: "#40091d", inkSoft: "#642337", title: "#a00047", chip: "#eba4c2", dot: "#bd1359" },
+  // punkrose on its deep tone ([data-tone="deep"]), as on its card and its covers
+  punkrose: { field: "#370c19", ink: "#ffe9f2", inkSoft: "#ecc4d4", title: "#ffb8d7", chip: "#581f2f", dot: "#ffb8d7" },
 };
 
 // components/typing/typing.css
