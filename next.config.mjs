@@ -1,3 +1,5 @@
+import { withPostHogConfig } from '@posthog/nextjs-config';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   skipTrailingSlashRedirect: true,
@@ -56,4 +58,15 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// With a PostHog key, the build uploads its source maps, so error reports show real file names and
+// lines, then deletes them so they are never served. Without one (locally), the build is unchanged.
+const { POSTHOG_API_KEY, POSTHOG_PROJECT_ID } = process.env;
+
+export default POSTHOG_API_KEY && POSTHOG_PROJECT_ID
+  ? withPostHogConfig(nextConfig, {
+      personalApiKey: POSTHOG_API_KEY,
+      projectId: POSTHOG_PROJECT_ID,
+      // A failed upload must not stop a deploy.
+      sourcemaps: { releaseName: 'portfolio', deleteAfterUpload: true, failOnError: false },
+    })
+  : nextConfig;

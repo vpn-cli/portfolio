@@ -25,6 +25,10 @@ This document describes the analytics implementation, event taxonomy, data priva
    - Routed via Next.js `/ingest` rewrite to avoid ad-blockers and protect client analytics data flow.
    - Preserves visitor geolocation data (`$geoip_country_name`, `$geoip_city_name`).
 
+4. **Readable Errors**:
+   - Production builds upload their source maps to PostHog through `@posthog/nextjs-config` (`next.config.mjs`), so error reports show real file names and lines. The maps are deleted from the build after the upload, so they are never served.
+   - It runs only when `POSTHOG_API_KEY` (a personal API key with *error tracking: write*) and `POSTHOG_PROJECT_ID` are set, which belongs in Vercel's production environment. A failed upload is logged and doesn't stop the deploy.
+
 ---
 
 ## Event Taxonomy
