@@ -372,6 +372,57 @@ const PUNKROSE: StoryChapter[] = [
   },
 ];
 
+// The second page of punkrose: the system behind the screens (data/punkrose-system.ts). The numbers
+// are the page's own: change both together.
+const PUNKROSE_SYSTEM: StoryChapter[] = [
+  {
+    id: "opening",
+    target: "#hook",
+    lines: [{ text: "This is the back of the same paper. No phones here. Only what happens after you press Play." }],
+  },
+  {
+    id: "map",
+    target: "#situation",
+    lines: [{ text: "Six parts, and five journeys through them. Choose one and watch its path light up." }],
+  },
+  {
+    id: "rules",
+    target: "#task",
+    lines: [{ text: "Three rules. My favourite is the third: never guess about a failure." }],
+  },
+  {
+    id: "keys",
+    target: "#keys",
+    lines: [{ text: "The login. Four cookies, and the refresh token never reaches the page." }],
+  },
+  {
+    id: "door",
+    target: "#request",
+    lines: [{ text: "One door, seven questions. Send a request through and see where it ends." }],
+  },
+  {
+    id: "memory",
+    target: "#cache",
+    lines: [{ text: "How wrong may a list be, and for how long? Each kind of list got its own answer." }],
+  },
+  {
+    id: "budget",
+    target: "#limits",
+    lines: [{ text: "30 requests in 30 seconds. Press the button and fill the window. I did. Twice.", blush: true }],
+  },
+  {
+    id: "failures",
+    target: "#failures",
+    lines: [{ text: "Every failure has one answer, and Vipin chose it before the failure came." }],
+  },
+  {
+    id: "ending",
+    target: "#result",
+    lines: [{ text: "11 of 12 answers came from memory. Measured by hand on one evening, and the page says so." }],
+    link: { href: "/work/punkrose", label: "The design study" },
+  },
+];
+
 // Every page with a story.
 export const STORY_PAGES = [
   "/",
@@ -379,6 +430,7 @@ export const STORY_PAGES = [
   "/projects",
   ...Object.keys(CASE_STUDY_OPENINGS).map((slug) => `/work/${slug}`),
   "/work/punkrose",
+  "/work/punkrose/system",
 ];
 
 export function storyFor(pathname: string): StoryChapter[] {
@@ -386,6 +438,7 @@ export function storyFor(pathname: string): StoryChapter[] {
   if (pathname === "/about") return ABOUT;
   if (pathname === "/projects") return PROJECTS;
   if (pathname === "/work/punkrose") return PUNKROSE;
+  if (pathname === "/work/punkrose/system") return PUNKROSE_SYSTEM;
   if (pathname.startsWith("/work/")) return caseStudy(pathname.slice("/work/".length));
   return [];
 }

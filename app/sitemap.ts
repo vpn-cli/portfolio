@@ -14,6 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/projects", 0.9),
     ...siteConfig.projects.map((project) => page(`/work/${project.slug}`, 0.8)),
     ...FUN_PROJECTS.map((project) => page(`/work/${project.slug}`, 0.8)),
+    // punkrose has a second page: the system behind the screens.
+    page("/work/punkrose/system", 0.7),
     page("/about", 0.7),
   ];
 }

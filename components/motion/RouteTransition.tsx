@@ -61,6 +61,9 @@ export function getRouteLabel(path: string): string {
   if (clean === "/resume") return "Résumé";
   if (clean === "/work") return "Work";
 
+  // The second page of punkrose: the system behind the screens.
+  if (clean === "/work/punkrose/system") return "punkrose: the system";
+
   if (clean.startsWith("/work/")) {
     const slug = clean.slice("/work/".length);
     const project = siteConfig.projects.find((p) => p.slug === slug) ?? funProject(slug);
