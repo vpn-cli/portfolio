@@ -40,7 +40,7 @@ function day(iso: string) {
 }
 
 // The commit that fixed the bug, as git tells it: its message, what it touched, and the lines that did it.
-function CommitReceipt({ commit, url }: { commit: BugCommit; url: string }) {
+export function CommitReceipt({ commit, url }: { commit: BugCommit; url: string }) {
   const { totals } = commit;
   return (
     <div className="cs-receipt">

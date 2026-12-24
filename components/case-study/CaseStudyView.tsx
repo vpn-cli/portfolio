@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { CaseStudy } from "@/data/projects";
 import { siteConfig } from "@/content/site";
@@ -12,7 +12,7 @@ import { whenPageRevealed } from "@/lib/page-reveal";
 import { hand } from "@/components/surfaces/hand";
 
 import { StarRail } from "./StarRail";
-import { Squiggle } from "./CaseStudyBits";
+import { Chapter } from "./CaseStudyBits";
 import { CaseStudyHero } from "./CaseStudyHero";
 import { ProblemSplitVisual } from "./ProblemSplitVisual";
 import { InteractiveArchitecture } from "./InteractiveArchitecture";
@@ -24,24 +24,6 @@ import { NextStepsSection } from "./NextStepsSection";
 import "@/components/surfaces/paper.css";
 import "@/components/projects/project-themes.css";
 import "./case-study.css";
-
-// A chapter opens like a page of an alphabet book: the letter, and what it is for.
-function Chapter({ letter, word, children }: { letter: string; word: string; children: ReactNode }) {
-  return (
-    <div className="cs-chapter">
-      <div className="cs-mark cs-enter" data-watch>
-        <p className="cs-mark-inner">
-          <span className="cs-letter">{letter}</span>{" "}
-          <span className="cs-isfor">
-            is for <b>{word}</b>
-            <Squiggle />
-          </span>
-        </p>
-      </div>
-      <div className="cs-body">{children}</div>
-    </div>
-  );
-}
 
 export function CaseStudyView({ project }: { project: CaseStudy }) {
   const router = useRouter();

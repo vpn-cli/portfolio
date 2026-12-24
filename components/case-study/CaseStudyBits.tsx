@@ -35,6 +35,24 @@ export function Squiggle() {
   );
 }
 
+// A chapter opens like a page of an alphabet book: the letter, and what it is for.
+export function Chapter({ letter, word, children }: { letter: string; word: string; children: ReactNode }) {
+  return (
+    <div className="cs-chapter">
+      <div className="cs-mark cs-enter" data-watch>
+        <p className="cs-mark-inner">
+          <span className="cs-letter">{letter}</span>{" "}
+          <span className="cs-isfor">
+            is for <b>{word}</b>
+            <Squiggle />
+          </span>
+        </p>
+      </div>
+      <div className="cs-body">{children}</div>
+    </div>
+  );
+}
+
 export function HandArrow({ className }: { className?: string }) {
   return (
     <svg
