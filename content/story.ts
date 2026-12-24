@@ -108,6 +108,14 @@ const HOME: StoryChapter[] = [
     ],
   },
   {
+    id: "fun",
+    target: section("home-fun"),
+    lines: [
+      { text: "And one with no trouble at all. Vipin built a music player for fun and decorated it by hand: paper, tape and 35 stickers." },
+      { text: "He says it was only for fun. Then he wrote 142 browser tests for it. Sure." },
+    ],
+  },
+  {
     id: "proof",
     target: section("home-more"),
     lines: [
@@ -231,6 +239,14 @@ const PROJECTS: StoryChapter[] = [
     ],
   },
   {
+    id: "punkrose",
+    target: "#made-for-fun",
+    lines: [
+      { text: "This room is different. punkrose is a music player that looks handmade. Nobody asked for it. Vipin made it for fun." },
+      { text: "Every song brings its own colours, from its album cover. I asked for a sticker of me. Still waiting.", blush: true },
+    ],
+  },
+  {
     id: "person",
     target: "[aria-labelledby='work-contact']",
     lines: [{ text: "Four troubles, four endings. Now meet the person behind them. I’ll introduce you." }],
@@ -288,18 +304,88 @@ function caseStudy(slug: string): StoryChapter[] {
   ];
 }
 
+// punkrose is a design study, so its chapters follow its own page (data/punkrose.ts) and not the
+// engineering casebook. The numbers are the page's own: change both together.
+const PUNKROSE: StoryChapter[] = [
+  {
+    id: "opening",
+    target: "#hook",
+    lines: [
+      { text: "This one is different. Nothing is on fire. punkrose is a music player that Vipin built for fun, and this is how it got its look." },
+    ],
+  },
+  {
+    id: "trouble",
+    target: "#situation",
+    lines: [{ text: "First, the trouble. On day one it worked, and it looked like a small computer screen. Drag the line and see for yourself." }],
+  },
+  {
+    id: "plan",
+    target: "#task",
+    lines: [{ text: "And this is what Vipin set out to do about it: three goals, and every screen checked against them." }],
+  },
+  {
+    id: "materials",
+    target: "#materials",
+    lines: [{ text: "Paper, tape, stickers and one record. That’s the whole kit. I counted twice." }],
+  },
+  {
+    id: "colour",
+    target: "#colour",
+    lines: [{ text: "Now the clever part. The app has no colours of its own. Each song brings them, from its album cover." }],
+  },
+  {
+    id: "choices",
+    target: "#choices",
+    lines: [{ text: "He drew the options on real screens before he built one. The ones that lost are here too. Brave." }],
+  },
+  {
+    id: "gestures",
+    target: "#gestures",
+    lines: [{ text: "Three moves for a thumb: hold, slide and swipe. Each one also works with a plain tap. I don’t have thumbs, so thank you." }],
+  },
+  {
+    id: "stickers",
+    target: "#stickers",
+    lines: [{ text: "45 stickers were cut from one sheet, and 35 got a job. The other ten are still waiting. I know the feeling.", blush: true }],
+  },
+  {
+    id: "seasons",
+    target: "#seasons",
+    lines: [{ text: "At Christmas it snows in here, and on New Year’s Eve a clock counts down. Nobody has to switch it on." }],
+  },
+  {
+    id: "faults",
+    target: "#faults",
+    lines: [{ text: "The honest chapter: four things Vipin got wrong first, and the commit that fixed each one. I only laughed a little." }],
+  },
+  {
+    id: "screens",
+    target: "#screens",
+    lines: [{ text: "One design, six albums, and then a computer and an iPhone. Vipin doesn’t own an iPhone, so a Mac at GitHub took the pictures." }],
+  },
+  {
+    id: "ending",
+    target: "#result",
+    lines: [{ text: "And this is how it ended. Every number says where it was measured. I insisted." }],
+    link: { href: "/about", label: "Meet Vipin" },
+  },
+];
+
 // Every page with a story.
 export const STORY_PAGES = [
   "/",
   "/about",
   "/projects",
   ...Object.keys(CASE_STUDY_OPENINGS).map((slug) => `/work/${slug}`),
+  "/work/punkrose",
 ];
 
 export function storyFor(pathname: string): StoryChapter[] {
   if (pathname === "/") return HOME;
   if (pathname === "/about") return ABOUT;
   if (pathname === "/projects") return PROJECTS;
+  if (pathname === "/work/punkrose") return PUNKROSE;
   if (pathname.startsWith("/work/")) return caseStudy(pathname.slice("/work/".length));
   return [];
 }
