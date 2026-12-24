@@ -46,6 +46,31 @@ export function Band({ id, slug, album = "rose", labelledBy, className, style, c
   );
 }
 
+// ━━━ 02. A Spotify player that looks decorated by hand ━━━
+// The first view of the app: three screens in a row, the middle one higher. They run off the sheet's lower edge.
+export function IdeaPanel({ slug, panel }: { slug: string; panel: Panels["idea"] }) {
+  return (
+    <Band id="idea" slug={slug} album="rose" labelledBy="dp-idea-h" className="dp-idea">
+      <div className="cs-wrap dp-wrap">
+        <div className="dp-hero dp-idea-hero">
+          <h2 id="dp-idea-h" className="dp-h">
+            {panel.heading}
+          </h2>
+          <PicSet shots={panel.shots}>
+            <ul className="dp-idea-row">
+              {panel.shots.map((shot) => (
+                <li key={shot.name}>
+                  <Pic shot={shot} shape="iphone" sizes="(min-width: 1400px) 370px, (min-width: 700px) 27vw, 60vw" />
+                </li>
+              ))}
+            </ul>
+          </PicSet>
+        </div>
+      </div>
+    </Band>
+  );
+}
+
 // ━━━ The first screen: "Put a record on." ━━━
 // What a visitor of the live demo sees first, on a phone and in a computer window. In the headline the
 // word "record" lies on a strip of the app's striped tape, as on the screen itself.

@@ -153,6 +153,54 @@
   rotate: -1.6deg;
 }
 
+/* ━━━ 02. A Spotify player that looks decorated by hand ━━━
+   Three phones in a row, the middle one higher. They run off the lower edge of the sheet: the band is
+   cut there, and the next sheet laps over them. On a narrow screen the row is swiped. */
+.ds-page .dp-idea {
+  padding-bottom: 0;
+  overflow: clip;
+}
+
+.dp-idea-hero {
+  display: grid;
+  gap: clamp(30px, 5cqi, 64px);
+}
+
+.dp-idea .dp-h {
+  max-width: 14.5em;
+}
+
+.dp-idea-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(14px, 3.75cqi, 60px);
+  margin: 0 0 calc(-1 * clamp(40px, 9cqi, 150px));
+  padding: 3.75cqi 0 0;
+  list-style: none;
+}
+
+.dp-idea-row li:nth-child(2) {
+  margin-top: -3.75cqi;
+}
+
+@container dp (max-width: 620px) {
+  .dp-idea-row {
+    grid-template-columns: repeat(3, 62cqi);
+    margin-inline: calc(-1 * var(--cs-gutter));
+    padding-inline: var(--cs-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--cs-gutter);
+    scrollbar-width: none;
+  }
+
+  .dp-idea-row li {
+    scroll-snap-align: center;
+  }
+}
+
 /* ━━━ The first screen: "Put a record on." ━━━
    The ground is the page colour of that screen itself, a pinker rose than the player's. */
 .ds-page .dp-start {
