@@ -7,7 +7,9 @@
 //
 // The sources are the screenshots kept beside the app, outside this repo:
 //   STUDY  D:/Projects/punkrose-portfolio             the pictures of the written study (invented songs)
-//   NEW    D:/Projects/spotify-wrapper-logs/portfolio-fun/pictures   the app on 25 Dec 2026, with my own playlists
+//   NEW    D:/Projects/spotify-wrapper-logs/portfolio-fun/pictures   the app on 25 Dec 2026, with my own playlists.
+//          Its phone pictures have the shape of an iPhone 17 Pro (402 x 874 points, three pixels a point): the
+//          picture tool draws the clock, the camera and the home bar on top. It is Chromium, not a real iPhone.
 // Nothing is drawn or changed here: a picture is cut to the part the page talks about, made smaller and
 // saved as WebP. Each one is saved at up to three widths, so a phone does not download a computer's copy.
 // docs/case-study-captures.md says what each picture shows.
@@ -79,11 +81,11 @@ const PICTURES = [
   ["real-computer-playlist", fresh("computer-playlist.png"), { max: 1760 }],
   ["real-computer-lyrics", fresh("computer-lyrics.png"), { max: 1760 }],
 
-  // ── The materials, close up ──
-  ["mat-record", fresh("phone-player.png"), { crop: [0, 210, 1170, 1150], max: 1170 }],
-  ["mat-deck", fresh("phone-player.png"), { crop: [0, 1890, 1170, 642], max: 1170 }],
-  ["mat-stickers", fresh("phone-home.png"), { crop: [0, 860, 1170, 800], max: 1170 }],
-  ["mat-shelf", fresh("phone-more.png"), { crop: [0, 440, 1170, 1320], max: 1170 }],
+  // ── The materials, close up: parts of the 1206 x 2622 phone pictures ──
+  ["mat-record", fresh("phone-player.png"), { crop: [0, 372, 1206, 1128], max: 1206 }],
+  ["mat-deck", fresh("phone-player.png"), { crop: [0, 2000, 1206, 540], max: 1206 }],
+  ["mat-stickers", fresh("phone-home.png"), { crop: [0, 990, 1206, 924], max: 1206 }],
+  ["mat-shelf", fresh("phone-more.png"), { crop: [0, 345, 1206, 1350], max: 1206 }],
 
   // ── One edge for everything (sample songs) ──
   ["edge-menu-before", cs("paper-edge/phone-more-before.png"), { crop: [0, 250, 585, 640] }],

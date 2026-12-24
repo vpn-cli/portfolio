@@ -123,33 +123,33 @@
   },
   "real-home": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.042,
-      351
+      0.036,
+      3
     ]
   },
   "real-player": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.075,
+      0.074,
       347
     ]
   },
   "real-side-b": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -162,7 +162,7 @@
   },
   "real-queue": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -170,12 +170,12 @@
     ],
     "tint": [
       0.02,
-      312
+      314
     ]
   },
   "real-lyrics": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -188,7 +188,7 @@
   },
   "real-playlist": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -196,12 +196,12 @@
     ],
     "tint": [
       0.023,
-      309
+      308
     ]
   },
   "real-playlists": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -214,33 +214,33 @@
   },
   "real-memories": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.056,
-      353
+      0.058,
+      348
     ]
   },
   "real-more": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.029,
-      350
+      0.028,
+      349
     ]
   },
   "real-blue-player": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -253,7 +253,7 @@
   },
   "real-cream-player": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -266,33 +266,33 @@
   },
   "real-green-player": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.033,
-      156
+      0.032,
+      155
     ]
   },
   "real-night-player": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.088,
+      0.087,
       254
     ]
   },
   "real-yellow-player": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -305,59 +305,59 @@
   },
   "real-cream-home": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.026,
-      50
+      0.031,
+      64
     ]
   },
   "real-green-home": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.023,
-      148
+      0.028,
+      130
     ]
   },
   "real-night-home": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.043,
-      253
+      0.032,
+      246
     ]
   },
   "real-xmas-home": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.046,
-      351
+      0.038,
+      360
     ]
   },
   "real-xmas-player": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
@@ -370,40 +370,40 @@
   },
   "real-eve-home": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.056,
-      351
+      0.049,
+      358
     ]
   },
   "real-newyear-home": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.057,
-      351
+      0.05,
+      358
     ]
   },
   "real-fireworks": {
     "w": 900,
-    "h": 1948,
+    "h": 1957,
     "widths": [
       360,
       558,
       900
     ],
     "tint": [
-      0.083,
+      0.084,
       354
     ]
   },
@@ -475,39 +475,39 @@
     ]
   },
   "mat-record": {
-    "w": 1170,
-    "h": 1150,
+    "w": 1206,
+    "h": 1128,
     "widths": [
-      468,
-      725,
-      1170
+      482,
+      748,
+      1206
     ]
   },
   "mat-deck": {
-    "w": 1170,
-    "h": 642,
+    "w": 1206,
+    "h": 540,
     "widths": [
-      468,
-      725,
-      1170
+      482,
+      748,
+      1206
     ]
   },
   "mat-stickers": {
-    "w": 1170,
-    "h": 800,
+    "w": 1206,
+    "h": 924,
     "widths": [
-      468,
-      725,
-      1170
+      482,
+      748,
+      1206
     ]
   },
   "mat-shelf": {
-    "w": 1170,
-    "h": 1320,
+    "w": 1206,
+    "h": 1350,
     "widths": [
-      468,
-      725,
-      1170
+      482,
+      748,
+      1206
     ]
   },
   "edge-menu-before": {
@@ -1265,8 +1265,8 @@
       "poster": "film-poster.webp"
     },
     "film-colour": {
-      "w": 390,
-      "h": 844,
+      "w": 402,
+      "h": 874,
       "mp4": "film-colour.mp4",
       "webm": "film-colour.webm",
       "poster": "film-colour-poster.webp",
@@ -1276,8 +1276,8 @@
       ]
     },
     "film-swipe": {
-      "w": 390,
-      "h": 844,
+      "w": 402,
+      "h": 874,
       "mp4": "film-swipe.mp4",
       "webm": "film-swipe.webm",
       "poster": "film-swipe-poster.webp",
@@ -1287,19 +1287,19 @@
       ]
     },
     "film-queue-drag": {
-      "w": 390,
-      "h": 844,
+      "w": 402,
+      "h": 874,
       "mp4": "film-queue-drag.mp4",
       "webm": "film-queue-drag.webm",
       "poster": "film-queue-drag-poster.webp",
       "tint": [
-        0.021,
-        319
+        0.02,
+        326
       ]
     },
     "film-snoopy": {
-      "w": 390,
-      "h": 844,
+      "w": 402,
+      "h": 874,
       "mp4": "film-snoopy.mp4",
       "webm": "film-snoopy.webm",
       "poster": "film-snoopy-poster.webp",
@@ -1309,8 +1309,8 @@
       ]
     },
     "film-record": {
-      "w": 390,
-      "h": 844,
+      "w": 402,
+      "h": 874,
       "mp4": "film-record.mp4",
       "webm": "film-record.webm",
       "poster": "film-record-poster.webp",
@@ -1320,14 +1320,14 @@
       ]
     },
     "film-christmas": {
-      "w": 390,
-      "h": 844,
+      "w": 402,
+      "h": 874,
       "mp4": "film-christmas.mp4",
       "webm": "film-christmas.webm",
       "poster": "film-christmas-poster.webp",
       "tint": [
-        0.043,
-        357
+        0.04,
+        356
       ]
     }
   }
