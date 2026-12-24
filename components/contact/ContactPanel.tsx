@@ -124,7 +124,8 @@ export function ContactPanel({ location }: { location: "home_contact" | "about_c
           </TransitionLink>
         </nav>
         <p>
-          © {new Date().getFullYear()} {siteConfig.name}. This site uses privacy-friendly analytics.
+          © {new Date().getFullYear()} {siteConfig.name}. This site records visits, including IP
+          addresses and clicks.
         </p>
       </footer>
     </section>

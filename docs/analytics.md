@@ -18,7 +18,7 @@ This document describes the analytics implementation, event taxonomy, data priva
    - **Owner visits**: opening any page with `?me=1` marks that browser as Vipin's (`localStorage` key `portfolio:me`). From then on neither PostHog nor Vercel Web Analytics records it (`lib/owner-visit.ts`, `components/providers/VercelAnalytics.tsx`). `?me=0` undoes it. The switch is removed from the address bar once read.
    - Zero IP addresses, cookies, or personal identifiers are stored in the database.
    - Localhost and non-production tracking are suppressed unless `NEXT_PUBLIC_POSTHOG_DEBUG=true`.
-   - **Footer Privacy Disclosure**: The homepage footer explicitly discloses *"This site uses privacy-friendly analytics."*
+   - **Footer Privacy Disclosure**: The contact panel's footer (home and About) says *"This site records visits, including IP addresses and clicks."* Keep it true when what is collected changes.
    - **PostHog IP Handling & Anonymization**: PostHog by default uses client IP for geographic enrichment (`$geoip_country_name`, etc.) and attaches `$ip`. That toggle, **"Discard client IP data"** under *Project Settings > Privacy*, is currently off, so PostHog stores `$ip` on each event. Switching it on drops the IP after GeoIP enrichment. Our application database ([Neon PostgreSQL](file:///d:/Projects/portfolio/lib/db)) stores zero IP addresses or personal identifiers.
 
 3. **Ingest Reverse Proxy**:
