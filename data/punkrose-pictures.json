@@ -1,0 +1,1110 @@
+{
+  "first-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "now-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "first-queue": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "now-queue": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "first-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "now-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "first-playlist": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "now-playlist": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "first-computer": {
+    "w": 2400,
+    "h": 1500,
+    "widths": [
+      960,
+      1488,
+      2400
+    ]
+  },
+  "now-computer": {
+    "w": 2400,
+    "h": 1500,
+    "widths": [
+      960,
+      1488,
+      2400
+    ]
+  },
+  "real-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-side-b": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-queue": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-lyrics": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-playlist": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-playlists": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-memories": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-more": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-blue-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-cream-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-green-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-night-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-yellow-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-cream-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-green-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-night-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-xmas-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-xmas-player": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-eve-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-newyear-home": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-fireworks": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "midnight-count": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "real-computer-home": {
+    "w": 2640,
+    "h": 1650,
+    "widths": [
+      1056,
+      1637,
+      2640
+    ]
+  },
+  "real-computer-blue": {
+    "w": 1760,
+    "h": 1100,
+    "widths": [
+      704,
+      1091,
+      1760
+    ]
+  },
+  "real-computer-yellow": {
+    "w": 1760,
+    "h": 1100,
+    "widths": [
+      704,
+      1091,
+      1760
+    ]
+  },
+  "real-computer-memories": {
+    "w": 1760,
+    "h": 1100,
+    "widths": [
+      704,
+      1091,
+      1760
+    ]
+  },
+  "real-computer-playlist": {
+    "w": 1760,
+    "h": 1100,
+    "widths": [
+      704,
+      1091,
+      1760
+    ]
+  },
+  "real-computer-lyrics": {
+    "w": 1760,
+    "h": 1100,
+    "widths": [
+      704,
+      1091,
+      1760
+    ]
+  },
+  "mat-record": {
+    "w": 1170,
+    "h": 1150,
+    "widths": [
+      468,
+      725,
+      1170
+    ]
+  },
+  "mat-deck": {
+    "w": 1170,
+    "h": 642,
+    "widths": [
+      468,
+      725,
+      1170
+    ]
+  },
+  "mat-stickers": {
+    "w": 1170,
+    "h": 800,
+    "widths": [
+      468,
+      725,
+      1170
+    ]
+  },
+  "mat-shelf": {
+    "w": 1170,
+    "h": 1320,
+    "widths": [
+      468,
+      725,
+      1170
+    ]
+  },
+  "edge-menu-before": {
+    "w": 585,
+    "h": 640,
+    "widths": [
+      363,
+      585
+    ]
+  },
+  "edge-menu-after": {
+    "w": 585,
+    "h": 640,
+    "widths": [
+      363,
+      585
+    ]
+  },
+  "edge-queue-before": {
+    "w": 585,
+    "h": 400,
+    "widths": [
+      363,
+      585
+    ]
+  },
+  "edge-queue-after": {
+    "w": 585,
+    "h": 400,
+    "widths": [
+      363,
+      585
+    ]
+  },
+  "edge-timer-before": {
+    "w": 585,
+    "h": 540,
+    "widths": [
+      363,
+      585
+    ]
+  },
+  "edge-timer-after": {
+    "w": 585,
+    "h": 540,
+    "widths": [
+      363,
+      585
+    ]
+  },
+  "colour-teal": {
+    "w": 683,
+    "h": 700,
+    "widths": [
+      423,
+      683
+    ]
+  },
+  "colour-yellow": {
+    "w": 683,
+    "h": 700,
+    "widths": [
+      423,
+      683
+    ]
+  },
+  "colour-ink": {
+    "w": 683,
+    "h": 700,
+    "widths": [
+      423,
+      683
+    ]
+  },
+  "under-before": {
+    "w": 720,
+    "h": 350,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "under-ticket": {
+    "w": 720,
+    "h": 350,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "under-strip": {
+    "w": 720,
+    "h": 350,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "under-words": {
+    "w": 720,
+    "h": 350,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "built-short": {
+    "w": 720,
+    "h": 1280,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "built-mid": {
+    "w": 720,
+    "h": 1480,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "built-tall": {
+    "w": 824,
+    "h": 1784,
+    "widths": [
+      511,
+      824
+    ]
+  },
+  "look-before": {
+    "w": 390,
+    "h": 638,
+    "widths": [
+      390
+    ]
+  },
+  "look-a": {
+    "w": 390,
+    "h": 638,
+    "widths": [
+      390
+    ]
+  },
+  "look-b": {
+    "w": 390,
+    "h": 638,
+    "widths": [
+      390
+    ]
+  },
+  "look-c": {
+    "w": 390,
+    "h": 638,
+    "widths": [
+      390
+    ]
+  },
+  "bar-before": {
+    "w": 1080,
+    "h": 210,
+    "widths": [
+      432,
+      670,
+      1080
+    ]
+  },
+  "bar-a": {
+    "w": 1080,
+    "h": 210,
+    "widths": [
+      432,
+      670,
+      1080
+    ]
+  },
+  "bar-b": {
+    "w": 1080,
+    "h": 210,
+    "widths": [
+      432,
+      670,
+      1080
+    ]
+  },
+  "drag-1": {
+    "w": 900,
+    "h": 838,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "drag-2": {
+    "w": 900,
+    "h": 838,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "drag-3": {
+    "w": 900,
+    "h": 838,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "drag-4": {
+    "w": 900,
+    "h": 838,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "menu-1": {
+    "w": 840,
+    "h": 672,
+    "widths": [
+      521,
+      840
+    ]
+  },
+  "menu-2": {
+    "w": 840,
+    "h": 672,
+    "widths": [
+      521,
+      840
+    ]
+  },
+  "menu-3": {
+    "w": 840,
+    "h": 672,
+    "widths": [
+      521,
+      840
+    ]
+  },
+  "pull-0": {
+    "w": 720,
+    "h": 1480,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "pull-1": {
+    "w": 720,
+    "h": 1480,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "pull-2": {
+    "w": 720,
+    "h": 1480,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "pull-3": {
+    "w": 720,
+    "h": 1480,
+    "widths": [
+      446,
+      720
+    ]
+  },
+  "loading-before": {
+    "w": 1500,
+    "h": 1040,
+    "widths": [
+      600,
+      930,
+      1500
+    ]
+  },
+  "loading-after": {
+    "w": 1500,
+    "h": 1040,
+    "widths": [
+      600,
+      930,
+      1500
+    ]
+  },
+  "start-before": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "start-after": {
+    "w": 900,
+    "h": 1957,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "state-search": {
+    "w": 780,
+    "h": 560,
+    "widths": [
+      484,
+      780
+    ]
+  },
+  "state-next": {
+    "w": 780,
+    "h": 508,
+    "widths": [
+      484,
+      780
+    ]
+  },
+  "sticker-change": {
+    "w": 900,
+    "h": 1879,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "job-sleep": {
+    "w": 780,
+    "h": 728,
+    "widths": [
+      484,
+      780
+    ]
+  },
+  "job-toast": {
+    "w": 780,
+    "h": 420,
+    "widths": [
+      484,
+      780
+    ]
+  },
+  "job-memories": {
+    "w": 780,
+    "h": 880,
+    "widths": [
+      484,
+      780
+    ]
+  },
+  "lyrics-flat": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "lyrics-depth": {
+    "w": 900,
+    "h": 1948,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "empty-before": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      484,
+      780
+    ]
+  },
+  "empty-after": {
+    "w": 780,
+    "h": 1688,
+    "widths": [
+      484,
+      780
+    ]
+  },
+  "glow-before": {
+    "w": 540,
+    "h": 600,
+    "widths": [
+      540
+    ]
+  },
+  "glow-after": {
+    "w": 540,
+    "h": 600,
+    "widths": [
+      540
+    ]
+  },
+  "iphone-home": {
+    "w": 900,
+    "h": 1957,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "iphone-player": {
+    "w": 900,
+    "h": 1957,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "iphone-queue": {
+    "w": 900,
+    "h": 1957,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "iphone-memories": {
+    "w": 900,
+    "h": 1957,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "iphone-xmas": {
+    "w": 900,
+    "h": 1957,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "iphone-fireworks": {
+    "w": 900,
+    "h": 1957,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "widget-large": {
+    "w": 900,
+    "h": 1060,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "widget-medium": {
+    "w": 900,
+    "h": 642,
+    "widths": [
+      360,
+      558,
+      900
+    ]
+  },
+  "widget-small": {
+    "w": 640,
+    "h": 860,
+    "widths": [
+      397,
+      640
+    ]
+  },
+  "stickers": {
+    "banana": [
+      188,
+      200
+    ],
+    "big-heart-woodstock": [
+      209,
+      200
+    ],
+    "cake": [
+      165,
+      200
+    ],
+    "blue-book": [
+      150,
+      200
+    ],
+    "blue-puffer": [
+      175,
+      200
+    ],
+    "bow-strawberries": [
+      144,
+      200
+    ],
+    "cat-suit": [
+      152,
+      200
+    ],
+    "chef": [
+      235,
+      200
+    ],
+    "cookie": [
+      154,
+      200
+    ],
+    "flowers-bunch": [
+      138,
+      200
+    ],
+    "giggle": [
+      141,
+      200
+    ],
+    "glasses-thumb": [
+      145,
+      200
+    ],
+    "grumpy": [
+      164,
+      200
+    ],
+    "guitar": [
+      195,
+      200
+    ],
+    "happy-dance": [
+      122,
+      200
+    ],
+    "head-heart": [
+      182,
+      133
+    ],
+    "headphones-black-record": [
+      161,
+      194
+    ],
+    "headphones-mauve-record": [
+      159,
+      200
+    ],
+    "headphones-pink-record": [
+      164,
+      200
+    ],
+    "heart-box": [
+      136,
+      200
+    ],
+    "heart-frame": [
+      222,
+      186
+    ],
+    "heart-wings": [
+      153,
+      150
+    ],
+    "hibiscus": [
+      151,
+      200
+    ],
+    "hug-bow": [
+      115,
+      200
+    ],
+    "love-letters": [
+      174,
+      191
+    ],
+    "mouse": [
+      164,
+      200
+    ],
+    "mummy": [
+      146,
+      190
+    ],
+    "nightcap": [
+      159,
+      200
+    ],
+    "pink-blanket": [
+      223,
+      167
+    ],
+    "pink-dino": [
+      158,
+      200
+    ],
+    "pink-puffer-heart": [
+      184,
+      174
+    ],
+    "pink-puffer-woodstock": [
+      233,
+      200
+    ],
+    "pompoms": [
+      225,
+      200
+    ],
+    "popcorn": [
+      183,
+      200
+    ],
+    "pyjama-hat": [
+      114,
+      200
+    ],
+    "red-flower-frame": [
+      197,
+      200
+    ],
+    "red-flowers": [
+      148,
+      200
+    ],
+    "skateboard": [
+      160,
+      200
+    ],
+    "skating": [
+      204,
+      200
+    ],
+    "snowman": [
+      147,
+      200
+    ],
+    "star-frame": [
+      198,
+      200
+    ],
+    "strawberries": [
+      147,
+      200
+    ],
+    "sunflower": [
+      230,
+      200
+    ],
+    "weights": [
+      193,
+      200
+    ],
+    "woodstock-flower": [
+      206,
+      200
+    ]
+  },
+  "films": {
+    "film": {
+      "w": 1600,
+      "h": 1000,
+      "mp4": "film.mp4",
+      "webm": "film.webm",
+      "poster": "film-poster.webp"
+    },
+    "film-colour": {
+      "w": 390,
+      "h": 844,
+      "mp4": "film-colour.mp4",
+      "webm": "film-colour.webm",
+      "poster": "film-colour-poster.webp"
+    },
+    "film-swipe": {
+      "w": 390,
+      "h": 844,
+      "mp4": "film-swipe.mp4",
+      "webm": "film-swipe.webm",
+      "poster": "film-swipe-poster.webp"
+    },
+    "film-queue-drag": {
+      "w": 390,
+      "h": 844,
+      "mp4": "film-queue-drag.mp4",
+      "webm": "film-queue-drag.webm",
+      "poster": "film-queue-drag-poster.webp"
+    },
+    "film-snoopy": {
+      "w": 390,
+      "h": 844,
+      "mp4": "film-snoopy.mp4",
+      "webm": "film-snoopy.webm",
+      "poster": "film-snoopy-poster.webp"
+    },
+    "film-record": {
+      "w": 390,
+      "h": 844,
+      "mp4": "film-record.mp4",
+      "webm": "film-record.webm",
+      "poster": "film-record-poster.webp"
+    },
+    "film-christmas": {
+      "w": 390,
+      "h": 844,
+      "mp4": "film-christmas.mp4",
+      "webm": "film-christmas.webm",
+      "poster": "film-christmas-poster.webp"
+    }
+  }
+}
