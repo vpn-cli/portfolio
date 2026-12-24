@@ -106,7 +106,7 @@ function Anatomy({ anatomy }: { anatomy: DesignStudy["task"]["anatomy"] }) {
       <h3 className="cs-h3 ds-anatomy-title">{anatomy.heading}</h3>
       <div className="ds-anatomy-stage">
         <div className="ds-anatomy-phone">
-          <Pic shot={anatomy.shot} shape="phone" sizes="(min-width: 640px) 320px, 70vw" />
+          <Pic shot={anatomy.shot} shape="iphone" sizes="(min-width: 640px) 320px, 70vw" />
           {/* Where there is no room beside the phone, a number on its edge stands for each note. */}
           {anatomy.points.map((point, at) => (
             <span
@@ -152,7 +152,7 @@ function Screens({ screens }: { screens: DesignStudy["screens"] }) {
           <ul className="ds-albums-row">
             {screens.albums.players.map(({ label, shot }) => (
               <li key={shot.name}>
-                <Pic shot={shot} shape="phone" sizes="(min-width: 1400px) 200px, (min-width: 900px) 15vw, 46vw" />
+                <Pic shot={shot} shape="iphone" sizes="(min-width: 1400px) 200px, (min-width: 900px) 15vw, 46vw" />
                 <span className="cs-hand ds-cap">{label}</span>
               </li>
             ))}
@@ -200,7 +200,7 @@ function Screens({ screens }: { screens: DesignStudy["screens"] }) {
           <ul className="ds-phone-wall cs-rise" data-watch>
             {screens.iphone.shots.map((shot) => (
               <li key={shot.name}>
-                <Pic shot={shot} shape="phone" sizes="(min-width: 1100px) 240px, (min-width: 640px) 30vw, 44vw" />
+                <Pic shot={shot} shape="iphone" sizes="(min-width: 1100px) 240px, (min-width: 640px) 30vw, 44vw" />
               </li>
             ))}
           </ul>
@@ -701,7 +701,7 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
               <ul className="ds-today-strip">
                 {result.wall.shots.map((shot) => (
                   <li key={shot.name}>
-                    <Pic shot={shot} shape="phone" sizes="(min-width: 640px) 250px, 56vw" />
+                    <Pic shot={shot} shape="iphone" sizes="(min-width: 640px) 250px, 56vw" />
                   </li>
                 ))}
               </ul>

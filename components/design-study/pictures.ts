@@ -7,6 +7,7 @@ interface Entry {
   w: number;
   h: number;
   widths: number[];
+  tint?: [number, number];
 }
 
 interface FilmEntry {
@@ -15,6 +16,7 @@ interface FilmEntry {
   mp4: string;
   webm?: string;
   poster: string;
+  tint?: [number, number];
 }
 
 const BASE = "/projects/punkrose";
@@ -29,6 +31,8 @@ export interface Picture {
   srcSet: string;
   width: number;
   height: number;
+  /** A whole phone screen: the colour it is mostly made of, as OKLCH chroma and hue. */
+  tint?: [number, number];
 }
 
 export function picture(name: string): Picture | null {
@@ -39,6 +43,7 @@ export function picture(name: string): Picture | null {
     srcSet: entry.widths.map((width) => `${BASE}/${name}-${width}.webp ${width}w`).join(", "),
     width: entry.w,
     height: entry.h,
+    tint: entry.tint,
   };
 }
 
@@ -58,5 +63,6 @@ export function film(name: string) {
     poster: `${BASE}/${entry.poster}`,
     width: entry.w,
     height: entry.h,
+    tint: entry.tint,
   };
 }

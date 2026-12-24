@@ -1,0 +1,132 @@
+/* An iPhone around a whole phone screen (Phone.tsx). The picture inside already shows the clock, the
+   camera and the home bar, so this file draws only the body: metal edge, black bezel, side buttons.
+
+   Every measure is a share of the phone's own width (1cqi = 1% of it), in the proportions of a
+   402 x 874 pt screen: 1 pt = 0.2313cqi. Screen corner 62 pt, bezel 11 pt (2.55% of the width),
+   metal edge 4 pt. The shadow takes the colour of the album on the screen: --iph-c and --iph-h are
+   the mean chroma and hue of the picture, so --iph-tint is that hue at a strength that shows. */
+
+.iph {
+  --iph-c: 0.05;
+  --iph-h: 355;
+  --iph-tint: min(0.17, var(--iph-c) * 2.2);
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  /* The shape a focus ring follows */
+  border-radius: 17.8% / 8.5%;
+}
+
+.iph-box {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+}
+
+.iph-body {
+  position: relative;
+  display: block;
+  padding: 0.95cqi;
+  border-radius: 17.85cqi;
+  background-color: oklch(0.66 0.008 75);
+  background-image: linear-gradient(
+    158deg,
+    oklch(0.84 0.008 80) 0%,
+    oklch(0.6 0.008 75) 18%,
+    oklch(0.76 0.008 80) 42%,
+    oklch(0.5 0.008 70) 68%,
+    oklch(0.72 0.008 80) 100%
+  );
+  box-shadow:
+    inset 0 0 0 0.24cqi oklch(1 0 0 / 0.36),
+    0 0.5cqi 1.4cqi oklch(0.22 0.03 var(--iph-h) / 0.3),
+    0 8cqi 13cqi -6cqi oklch(0.42 var(--iph-tint) var(--iph-h) / 0.6);
+}
+
+.iph-glass {
+  display: block;
+  padding: 2.55cqi;
+  border-radius: 16.9cqi;
+  background-color: oklch(0.12 0.004 300);
+  box-shadow: 0 0 0 0.2cqi oklch(0.2 0.004 300 / 0.7);
+}
+
+.iph-screen {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 14.35cqi;
+  background-color: oklch(0.2 0.004 300);
+}
+
+.iph-screen > img,
+.iph-screen > video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Continuous corners, as the phone has them: the curve starts earlier on each side (1.528 x the
+   radius) and bends more gently, and at 45 degrees it is where the plain round corner was.
+   A browser that cannot draw them keeps the round corners above. */
+@supports (corner-shape: superellipse(1.7)) {
+  .iph-body,
+  .iph-glass,
+  .iph-screen {
+    corner-shape: superellipse(1.7);
+  }
+
+  .iph-body {
+    border-radius: 27.28cqi;
+  }
+
+  .iph-glass {
+    border-radius: 25.82cqi;
+  }
+
+  .iph-screen {
+    border-radius: 21.93cqi;
+  }
+}
+
+/* The side buttons: the action button and the two volume buttons on the left, the side button on
+   the right. They stand behind the body, and only their outer edge shows. */
+.iph-keys {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.iph-keys i {
+  position: absolute;
+  left: -0.6cqi;
+  width: 2cqi;
+  border-radius: 0.45cqi;
+  background-color: oklch(0.56 0.008 75);
+  box-shadow: inset 0 0.25cqi 0 oklch(1 0 0 / 0.3);
+}
+
+.iph-keys i:nth-child(1) {
+  top: 18.9%;
+  height: 3.4%;
+}
+
+.iph-keys i:nth-child(2) {
+  top: 25.6%;
+  height: 6.6%;
+}
+
+.iph-keys i:nth-child(3) {
+  top: 34.2%;
+  height: 6.6%;
+}
+
+.iph-keys i:nth-child(4) {
+  top: 28%;
+  right: -0.6cqi;
+  left: auto;
+  height: 10.4%;
+}

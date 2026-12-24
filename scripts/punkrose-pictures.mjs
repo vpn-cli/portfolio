@@ -3,6 +3,7 @@
 //
 //   node scripts/punkrose-pictures.mjs            every picture
 //   node scripts/punkrose-pictures.mjs real- film  only the pictures whose name starts with one of these
+//   node scripts/punkrose-pictures.mjs --tints     no new pictures: only read each phone screen's colour again
 //
 // The sources are the screenshots kept beside the app, outside this repo:
 //   STUDY  D:/Projects/punkrose-portfolio             the pictures of the written study (invented songs)
@@ -187,8 +188,70 @@ const SAVED_AS = { "birthday-cake": "cake" };
 /** A phone screen is shown at most 450 px wide, so 900 px is twice that. Wider pictures say so with max. */
 const PHONE = 900;
 
-const only = process.argv.slice(2);
+const TINTS_ONLY = process.argv.includes("--tints");
+const only = process.argv.slice(2).filter((word) => !word.startsWith("--"));
 const wanted = (name) => only.length === 0 || only.some((start) => name.startsWith(start));
+
+/** A picture this tall is a whole phone screen: the page draws a phone around it (components/design-study/Phone.tsx). */
+const WHOLE_PHONE = 1.9;
+
+/** sRGB (0 to 255) as OKLab. */
+function oklab(r, g, b) {
+  const linear = (value) => {
+    const v = value / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const [R, G, B] = [linear(r), linear(g), linear(b)];
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+// The colour a phone screen is mostly made of, as OKLCH [chroma, hue]. The app mixes every screen from
+// the colour of the album, so this is the album's colour again. The phone's shadow on the page takes it.
+// It is the mean of all pixels, and a pixel counts more the more colour it has.
+async function tintOf(file) {
+  const { data, info } = await sharp(file)
+    .resize(40, 86, { fit: "fill" })
+    .flatten({ background: "#ffffff" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let a = 0;
+  let b = 0;
+  let weight = 0;
+  for (let at = 0; at < data.length; at += info.channels) {
+    const [, A, B] = oklab(data[at], data[at + 1], data[at + 2]);
+    const chroma = Math.hypot(A, B);
+    a += A * chroma;
+    b += B * chroma;
+    weight += chroma;
+  }
+  if (!weight) return [0.02, 0];
+  const hue = (Math.atan2(b / weight, a / weight) * 180) / Math.PI;
+  const chroma = Math.min(0.14, Math.max(0.02, Math.hypot(a / weight, b / weight)));
+  return [Number(chroma.toFixed(3)), Math.round((hue + 360) % 360)];
+}
+
+if (TINTS_ONLY) {
+  const saved = JSON.parse(readFileSync(LIST, "utf8"));
+  for (const [name, entry] of Object.entries(saved)) {
+    if (!entry.widths || entry.h / entry.w < WHOLE_PHONE) continue;
+    entry.tint = await tintOf(join(OUT, `${name}-${Math.min(...entry.widths)}.webp`));
+    console.log(`${name}  ${entry.tint.join(" ")}`);
+  }
+  for (const [name, entry] of Object.entries(saved.films ?? {})) {
+    if (entry.h / entry.w < WHOLE_PHONE) continue;
+    entry.tint = await tintOf(join(OUT, entry.poster));
+    console.log(`${name}  ${entry.tint.join(" ")}`);
+  }
+  writeFileSync(LIST, `${JSON.stringify(saved, null, 2)}\n`);
+  process.exit(0);
+}
 
 mkdirSync(OUT, { recursive: true });
 // A full run starts from nothing, so a picture that left the list above leaves the JSON too.
@@ -222,6 +285,7 @@ async function make(name, source, { crop, max } = {}) {
       .toFile(join(OUT, `${name}-${width}.webp`));
   }
   list[name] = { w: largest, h: Math.round((largest * box.height) / box.width), widths: widths.sort((a, b) => a - b) };
+  if (box.height / box.width >= WHOLE_PHONE) list[name].tint = await tintOf(join(OUT, `${name}-${widths[0]}.webp`));
   console.log(`${name}  ${list[name].w} x ${list[name].h}  [${list[name].widths.join(", ")}]`);
 }
 
@@ -274,6 +338,7 @@ if (wanted("film")) {
       mp4: `${name}.mp4`,
       ...(existsSync(fresh(`${name}.webm`)) ? { webm: `${name}.webm` } : {}),
       poster: `${name}-poster.webp`,
+      ...(height / width >= WHOLE_PHONE ? { tint: await tintOf(poster) } : {}),
     };
   }
   list.films = films;

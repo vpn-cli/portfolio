@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { useArtViewer, type ViewerPiece } from "@/components/about/ArtViewer";
 import type { Shot } from "@/data/punkrose";
+import { PhoneBody, phoneTint } from "./Phone";
 import { picture } from "./pictures";
 
 // What the large view says under a picture, so nobody takes invented songs for my own.
@@ -48,8 +49,11 @@ interface PicProps {
   shot: Shot;
   /** How wide the picture is drawn, as the browser's sizes attribute: it picks the copy to download. */
   sizes: string;
-  /** phone: a whole phone screen, with the screen's round corners. crop: a part of a screen. screen: a computer. */
-  shape?: "phone" | "crop" | "screen" | "bare";
+  /**
+   * iphone: a whole phone screen, inside the phone. phone: a whole screen without the phone, for a
+   * before / after pair. crop: a part of a screen. screen: a computer.
+   */
+  shape?: "iphone" | "phone" | "crop" | "screen" | "bare";
   /** Above the fold: load at once. Everything else waits until it is near. */
   eager?: boolean;
   /** A press opens the picture large. */
@@ -66,8 +70,10 @@ export function Pic({ shot, sizes, shape = "crop", eager = false, zoom = true, c
 
   if (!pic) return null;
 
-  const frame = `ds-pic ds-pic-${shape}${className ? ` ${className}` : ""}`;
-  const image = (
+  const inPhone = shape === "iphone";
+  const frame = `${inPhone ? "iph" : `ds-pic ds-pic-${shape}`}${className ? ` ${className}` : ""}`;
+  const frameStyle = inPhone ? { ...phoneTint(pic.tint), ...style } : style;
+  const img = (
     // eslint-disable-next-line @next/next/no-img-element -- the copies are made ahead by scripts/punkrose-pictures.mjs
     <img
       src={pic.src}
@@ -82,10 +88,11 @@ export function Pic({ shot, sizes, shape = "crop", eager = false, zoom = true, c
       draggable={false}
     />
   );
+  const image = inPhone ? <PhoneBody>{img}</PhoneBody> : img;
 
   if (!zoom) {
     return (
-      <span className={frame} style={style}>
+      <span className={frame} style={frameStyle}>
         {image}
       </span>
     );
@@ -109,7 +116,7 @@ export function Pic({ shot, sizes, shape = "crop", eager = false, zoom = true, c
       }}
       type="button"
       className={`${frame} ds-zoom`}
-      style={style}
+      style={frameStyle}
       data-cursor-label="View"
       data-sound="custom"
       onClick={open}

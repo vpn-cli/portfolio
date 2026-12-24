@@ -6,6 +6,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.056,
+      357
     ]
   },
   "now-player": {
@@ -15,6 +19,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.044,
+      357
     ]
   },
   "first-queue": {
@@ -24,6 +32,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.044,
+      359
     ]
   },
   "now-queue": {
@@ -33,6 +45,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.024,
+      2
     ]
   },
   "first-home": {
@@ -42,6 +58,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.05,
+      9
     ]
   },
   "now-home": {
@@ -51,6 +71,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.047,
+      10
     ]
   },
   "first-playlist": {
@@ -60,6 +84,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.04,
+      358
     ]
   },
   "now-playlist": {
@@ -69,6 +97,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.037,
+      357
     ]
   },
   "first-computer": {
@@ -96,6 +128,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.042,
+      351
     ]
   },
   "real-player": {
@@ -105,6 +141,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.075,
+      347
     ]
   },
   "real-side-b": {
@@ -114,6 +154,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.048,
+      347
     ]
   },
   "real-queue": {
@@ -123,6 +167,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.02,
+      312
     ]
   },
   "real-lyrics": {
@@ -132,6 +180,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.02,
+      342
     ]
   },
   "real-playlist": {
@@ -141,6 +193,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.023,
+      309
     ]
   },
   "real-playlists": {
@@ -150,6 +206,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.034,
+      345
     ]
   },
   "real-memories": {
@@ -159,6 +219,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.056,
+      353
     ]
   },
   "real-more": {
@@ -168,6 +232,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.029,
+      350
     ]
   },
   "real-blue-player": {
@@ -177,6 +245,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.051,
+      223
     ]
   },
   "real-cream-player": {
@@ -186,6 +258,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.022,
+      53
     ]
   },
   "real-green-player": {
@@ -195,6 +271,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.033,
+      156
     ]
   },
   "real-night-player": {
@@ -204,6 +284,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.088,
+      254
     ]
   },
   "real-yellow-player": {
@@ -213,6 +297,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.042,
+      93
     ]
   },
   "real-cream-home": {
@@ -222,6 +310,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.026,
+      50
     ]
   },
   "real-green-home": {
@@ -231,6 +323,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.023,
+      148
     ]
   },
   "real-night-home": {
@@ -240,6 +336,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.043,
+      253
     ]
   },
   "real-xmas-home": {
@@ -249,6 +349,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.046,
+      351
     ]
   },
   "real-xmas-player": {
@@ -258,6 +362,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.075,
+      347
     ]
   },
   "real-eve-home": {
@@ -267,6 +375,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.056,
+      351
     ]
   },
   "real-newyear-home": {
@@ -276,6 +388,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.057,
+      351
     ]
   },
   "real-fireworks": {
@@ -285,6 +401,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.083,
+      354
     ]
   },
   "midnight-count": {
@@ -294,6 +414,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.109,
+      4
     ]
   },
   "real-computer-home": {
@@ -504,6 +628,10 @@
     "widths": [
       446,
       720
+    ],
+    "tint": [
+      0.033,
+      355
     ]
   },
   "built-tall": {
@@ -512,6 +640,10 @@
     "widths": [
       511,
       824
+    ],
+    "tint": [
+      0.03,
+      355
     ]
   },
   "look-before": {
@@ -635,6 +767,10 @@
     "widths": [
       446,
       720
+    ],
+    "tint": [
+      0.029,
+      81
     ]
   },
   "pull-1": {
@@ -643,6 +779,10 @@
     "widths": [
       446,
       720
+    ],
+    "tint": [
+      0.027,
+      82
     ]
   },
   "pull-2": {
@@ -651,6 +791,10 @@
     "widths": [
       446,
       720
+    ],
+    "tint": [
+      0.033,
+      86
     ]
   },
   "pull-3": {
@@ -659,6 +803,10 @@
     "widths": [
       446,
       720
+    ],
+    "tint": [
+      0.041,
+      87
     ]
   },
   "loading-before": {
@@ -686,6 +834,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.082,
+      2
     ]
   },
   "start-after": {
@@ -695,6 +847,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.14,
+      3
     ]
   },
   "state-search": {
@@ -720,6 +876,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.022,
+      6
     ]
   },
   "job-sleep": {
@@ -753,6 +913,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.025,
+      355
     ]
   },
   "lyrics-depth": {
@@ -762,6 +926,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.02,
+      355
     ]
   },
   "empty-before": {
@@ -770,6 +938,10 @@
     "widths": [
       484,
       780
+    ],
+    "tint": [
+      0.036,
+      351
     ]
   },
   "empty-after": {
@@ -778,6 +950,10 @@
     "widths": [
       484,
       780
+    ],
+    "tint": [
+      0.076,
+      355
     ]
   },
   "glow-before": {
@@ -801,6 +977,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.047,
+      11
     ]
   },
   "iphone-player": {
@@ -810,6 +990,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.043,
+      358
     ]
   },
   "iphone-queue": {
@@ -819,6 +1003,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.023,
+      3
     ]
   },
   "iphone-memories": {
@@ -828,6 +1016,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.035,
+      359
     ]
   },
   "iphone-xmas": {
@@ -837,6 +1029,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.055,
+      8
     ]
   },
   "iphone-fireworks": {
@@ -846,6 +1042,10 @@
       360,
       558,
       900
+    ],
+    "tint": [
+      0.103,
+      6
     ]
   },
   "widget-large": {
@@ -1069,42 +1269,66 @@
       "h": 844,
       "mp4": "film-colour.mp4",
       "webm": "film-colour.webm",
-      "poster": "film-colour-poster.webp"
+      "poster": "film-colour-poster.webp",
+      "tint": [
+        0.076,
+        346
+      ]
     },
     "film-swipe": {
       "w": 390,
       "h": 844,
       "mp4": "film-swipe.mp4",
       "webm": "film-swipe.webm",
-      "poster": "film-swipe-poster.webp"
+      "poster": "film-swipe-poster.webp",
+      "tint": [
+        0.076,
+        346
+      ]
     },
     "film-queue-drag": {
       "w": 390,
       "h": 844,
       "mp4": "film-queue-drag.mp4",
       "webm": "film-queue-drag.webm",
-      "poster": "film-queue-drag-poster.webp"
+      "poster": "film-queue-drag-poster.webp",
+      "tint": [
+        0.021,
+        319
+      ]
     },
     "film-snoopy": {
       "w": 390,
       "h": 844,
       "mp4": "film-snoopy.mp4",
       "webm": "film-snoopy.webm",
-      "poster": "film-snoopy-poster.webp"
+      "poster": "film-snoopy-poster.webp",
+      "tint": [
+        0.036,
+        342
+      ]
     },
     "film-record": {
       "w": 390,
       "h": 844,
       "mp4": "film-record.mp4",
       "webm": "film-record.webm",
-      "poster": "film-record-poster.webp"
+      "poster": "film-record-poster.webp",
+      "tint": [
+        0.05,
+        346
+      ]
     },
     "film-christmas": {
       "w": 390,
       "h": 844,
       "mp4": "film-christmas.mp4",
       "webm": "film-christmas.webm",
-      "poster": "film-christmas-poster.webp"
+      "poster": "film-christmas-poster.webp",
+      "tint": [
+        0.043,
+        357
+      ]
     }
   }
 }

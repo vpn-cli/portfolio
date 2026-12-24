@@ -468,7 +468,7 @@ function Seasons({ block }: { block: Of<"seasons"> }) {
                 {clip && film(clip.name) ? (
                   <Film clip={clip} />
                 ) : (
-                  <Pic shot={shot} shape="phone" sizes="(min-width: 640px) 230px, 58vw" />
+                  <Pic shot={shot} shape="iphone" sizes="(min-width: 640px) 230px, 58vw" />
                 )}
                 <span className="ds-day-label">{label}</span>
               </li>
