@@ -5,6 +5,8 @@ import { PageFooter, PageHeader, pageContainer } from "@/components/surfaces/Pag
 import { ProjectShowcase, type ShowcaseItem } from "@/components/projects/ProjectShowcase";
 import { ArrowDown } from "lucide-react";
 import { PROJECT_WORK_META } from "@/data/project-work-meta";
+import { FunRoom } from "@/components/fun/FunRoom";
+import { FUN_PROJECTS } from "@/content/fun";
 import "@/components/surfaces/paper.css";
 
 export const metadata: Metadata = {
@@ -76,6 +78,11 @@ export default function ProjectsPage() {
                 <ArrowDown className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
               </a>
             ))}
+            {/* The room after the four projects: one made for fun, told from the design side. */}
+            <a href="#made-for-fun" data-project-theme={FUN_PROJECTS[0].slug} className="project-jump">
+              Made for fun
+              <ArrowDown className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
+            </a>
           </nav>
         </section>
       </div>
@@ -84,6 +91,8 @@ export default function ProjectsPage() {
       <ProjectShowcase items={items} containerClassName={`${pageContainer} pt-24 pb-20 sm:pb-24 lg:py-[6vh]`} />
 
       <div className={pageContainer}>
+        <FunRoom place="projects" />
+
         <section
           aria-labelledby="work-contact"
           className="mt-20 mb-6 rounded-[28px] bg-[var(--bg-canvas-subtle)] px-6 py-14 sm:px-12 sm:py-20 lg:mt-32"

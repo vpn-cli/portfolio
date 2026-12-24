@@ -1,0 +1,224 @@
+/* "Made for fun": a room of its own after the four engineering projects, on the home page and on
+   /projects. One panel in the project's colours (project-themes.css), with the pictures first: the
+   film of the app, and a wall of its screens that runs off the panel's lower edge. */
+
+.fun-room-projects {
+  padding-top: clamp(96px, 12vw, 176px);
+}
+
+.fun-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  margin-bottom: 36px;
+}
+
+.fun-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 5.75rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+.fun-say {
+  max-width: 44ch;
+  padding-bottom: 0.3em;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.fun-panel {
+  --fun-pad: clamp(12px, 1.5vw, 22px);
+  --fun-edge: color-mix(in oklch, var(--pt-title) 30%, transparent);
+  --fun-lip: color-mix(in oklch, var(--pt-title) 42%, transparent);
+  position: relative;
+  overflow: clip;
+  padding: var(--fun-pad);
+  border-radius: 34px;
+}
+
+.fun-top {
+  display: grid;
+  gap: 8px clamp(20px, 3vw, 48px);
+}
+
+.fun-words {
+  container-type: inline-size;
+  display: grid;
+  gap: 18px;
+  align-content: center;
+  justify-items: start;
+  padding: clamp(14px, 2.4vw, 40px) clamp(10px, 2vw, 34px);
+}
+
+.fun-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: none;
+}
+
+.fun-title {
+  margin-left: -0.045em;
+  font-family: var(--font-display);
+  /* Sized from the column, so the name never runs under the film. */
+  font-size: clamp(3.25rem, 21.5cqi, 9.5rem);
+  font-weight: 680;
+  line-height: 0.86;
+  letter-spacing: -0.058em;
+  color: var(--pt-title);
+}
+
+/* The name is the link, and the link is the whole panel. */
+.fun-link {
+  outline: none;
+}
+
+.fun-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+}
+
+.fun-link:focus-visible::after {
+  outline: 3px solid var(--pt-ink);
+  outline-offset: -7px;
+}
+
+.fun-lead {
+  max-width: 34ch;
+  font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
+  font-weight: 500;
+  line-height: 1.34;
+  letter-spacing: -0.012em;
+  color: var(--pt-ink);
+  text-wrap: pretty;
+}
+
+.fun-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.fun-cta {
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.fun-cta svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  transition: translate 420ms var(--m-ease-out);
+}
+
+/* Above the panel's link, so it is pressed on its own. */
+.fun-demo {
+  position: relative;
+  z-index: 1;
+}
+
+.fun-demo:hover svg {
+  translate: 2px -2px;
+}
+
+.fun-panel:hover .fun-cta:not(.fun-demo) svg {
+  translate: 4px 0;
+}
+
+.fun-film {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 24px;
+  background-color: var(--pt-panel);
+  box-shadow:
+    0 0 0 1.5px var(--fun-edge),
+    0 6px 0 0 var(--fun-lip);
+}
+
+.fun-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The screens stand in a row and run off the panel's lower edge: about two fifths of each is cut. */
+.fun-wall {
+  --cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(10px, 1.8vw, 28px);
+  margin: clamp(22px, 3vw, 44px) 0 calc(-86.6% / var(--cols) - var(--fun-pad));
+  padding: 0 clamp(6px, 2vw, 34px);
+  list-style: none;
+}
+
+.fun-wall li {
+  overflow: hidden;
+  border-radius: 11.5% / 5.3%;
+  background-color: var(--pt-panel);
+  box-shadow:
+    0 0 0 1.5px var(--fun-edge),
+    0 5px 0 0 var(--fun-lip);
+  transition: translate 700ms var(--m-ease-out);
+  transition-delay: calc(var(--i) * 40ms);
+}
+
+.fun-wall li:nth-child(even) {
+  margin-top: clamp(14px, 2.4vw, 38px);
+}
+
+.fun-wall li:nth-child(n + 4) {
+  display: none;
+}
+
+.fun-wall img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (hover: hover) {
+  .fun-panel:hover .fun-wall li {
+    translate: 0 -10px;
+  }
+}
+
+@media (min-width: 720px) {
+  .fun-wall {
+    --cols: 5;
+  }
+
+  .fun-wall li:nth-child(n + 4) {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fun-top {
+    grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fun-wall li,
+  .fun-cta svg {
+    transition: none;
+  }
+}
