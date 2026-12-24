@@ -1,5 +1,5 @@
 /* Each project's own colours, taken from its UI: AppForge's violet, Sportz's scoreboard yellow,
-   StreamMart's infra navy, and the wooden bars of woodnote's demo. Used by the /projects field,
+   StreamMart's infra navy, the wooden bars of woodnote's demo, and punkrose's pink paper. Used by the /projects field,
    the home page strip and the loader.
 
    Inside an element with [data-project-theme], the site's tokens follow the project, so text,
@@ -113,6 +113,20 @@
   --pt-accent-ink: oklch(0.27 0.06 52);
   --pt-dot: oklch(0.76 0.115 60);
   color-scheme: dark;
+}
+
+/* punkrose (the Made for fun room): the app's own pink page, its rose as the title and its wine as the ink. */
+[data-project-theme="punkrose"] {
+  --pt-field: oklch(0.845 0.08 352);
+  --pt-ink: oklch(0.25 0.085 4);
+  --pt-ink-2: oklch(0.36 0.095 4);
+  --pt-title: oklch(0.45 0.185 5);
+  --pt-chip: oklch(0.795 0.092 352);
+  --pt-panel: oklch(0.82 0.086 352);
+  --pt-accent: oklch(0.27 0.095 4);
+  --pt-accent-ink: oklch(0.94 0.045 352);
+  --pt-dot: oklch(0.52 0.2 5);
+  color-scheme: light;
 }
 
 [data-project-theme] {
