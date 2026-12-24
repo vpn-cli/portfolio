@@ -67,6 +67,19 @@ Each featured project includes an in-depth case study analyzing real production 
 
 ---
 
+## 🎨 Made for Fun
+
+One project stands apart from the four above. It has no brief and no client, and its case study is told from the design side.
+
+### [punkrose](https://github.com/vpn-cli/spotify-wrapper): a music player for Spotify that looks handmade
+> **Category:** Made for fun · Design case study · [Live Demo](https://punkrose.vercel.app) · [Read Case Study](https://vipin-kaushik.vercel.app/work/punkrose) · [GitHub](https://github.com/vpn-cli/spotify-wrapper)
+- **What it is:** Paper, tape and stickers, a record that spins, and colours taken from each album cover. Built from 14 to 25 Dec 2026.
+- **The case study:** The same casebook as the engineering studies (S, T, A, R), with pictures first: the first day beside today, the materials, the colour, the options I drew before building, three gestures, the seasons, four mistakes and their commits.
+- **Where it lives in this repo:** `app/work/punkrose/` (page and link preview), `components/design-study/` (the view), `data/punkrose.ts` (text and sources), `content/fun.ts` (the "Made for fun" room on the home page and on /projects, `components/fun/`), `scripts/punkrose-pictures.mjs` (makes the WebP copies in `public/projects/punkrose/`). What each picture shows and where each figure comes from: `docs/case-study-captures.md`.
+- **Not one of `siteConfig.projects`:** those stay the four engineering projects.
+
+---
+
 ## ⚡ Portfolio Architecture & Engineering Highlights
 
 ```
@@ -125,11 +138,14 @@ portfolio/
 │   ├── api/                    # API routes (Arcjet defense, telemetry, pats-regions)
 │   ├── projects/               # Project listing & filter views
 │   ├── work/[slug]/            # Deep-dive case studies (StreamMart, Sportz, AppForge, woodnote)
+│   ├── work/punkrose/          # The design case study of punkrose (made for fun)
 │   ├── globals.css             # Tailwind CSS v4 design tokens & locked film-grain
 │   └── layout.tsx              # Root layout with providers, fonts, and metadata
 ├── components/                 # Modular React components
 │   ├── about/                  # About hero, workbench, experience, and principles
 │   ├── case-study/             # Case study view, hero clips, architecture diagrams, bugs
+│   ├── design-study/           # The design case study: pictures, films, comparisons
+│   ├── fun/                    # The "Made for fun" room on the home page and on /projects
 │   ├── motion/                 # BentoGrid, CustomCursor, Lenis provider, RouteTransition
 │   ├── stageshow/              # Frame, browser chrome, and screen preview wrappers
 │   ├── three/                  # Three.js canvas, prism shaders, and the mascot

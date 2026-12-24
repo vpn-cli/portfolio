@@ -1,6 +1,6 @@
 # Case Study Visual Captures & Analysis
 
-This document catalogs every captured visual asset for Sportz, AppForge, StreamMart, and woodnote, maps each to its engineering story beat, and details the visual curation decisions.
+This document catalogs every captured visual asset for Sportz, AppForge, StreamMart, and woodnote, maps each to its engineering story beat, and details the visual curation decisions. Section 5 does the same for punkrose, the project made for fun, whose case study is about design.
 
 ---
 
@@ -154,3 +154,38 @@ All of them come from one visit, made by `node scripts/record-woodnote-demo.mjs`
 - **Code excerpts**: copied from `src/attach.ts`, `src/cues.ts`, `src/tuning.ts`, `src/synth.ts` and README.md at `e93f5cc` (`v1.0.0`).
 - **Next step**: listening to every kit on the package's `/review/` page comes from the rating the user asked Claude to act on (2026-12-23), and the rule that a noticeable sound change waits for a major version from the README's Versioning section at `v1.0.0`.
 - **The theme's colours**: the demo's wood bars, `--mat-lo #93603c` to `--mat-hi #d39f72`.
+---
+
+## 5. PUNKROSE (Made for fun, design case study)
+
+### Live Demo
+- **URL**: `https://punkrose.vercel.app`. The page opens for everyone. Signing in works only for Spotify accounts that were added to the app, because Spotify limits a personal app to a few listeners.
+- **Repository**: `https://github.com/vpn-cli/spotify-wrapper`.
+- **Version shown**: commit `4c76004` (25 Dec 2026), the 612th commit. The first one is `ce5ce4e` (14 Dec 2026).
+
+### Where the pictures come from
+`node scripts/punkrose-pictures.mjs` reads two folders outside this repo and writes WebP copies (quality 82, up to three widths each) to `public/projects/punkrose/`, and their sizes to `data/punkrose-pictures.json`. Run it again when a source picture changes, then `node scripts/og-images.mjs` for the link preview.
+
+1. **Pictures of 25 Dec 2026** (names that start with `real-`, the `mat-` close views, and all films). The real app at `4c76004` in its test mode, filled with my own public playlists, songs and album covers. Two things in them are sample text, and no caption calls them real: the lyrics (also the small sung line over a song's title) and the notes on the memory cards. "Playing" is the app's test player, so no sound played.
+2. **Pictures of the study folder** (all other names: `first-`, `now-`, `edge-`, `under-`, `look-`, `bar-`, `drag-`, `menu-`, `pull-`, `loading-`, `start-`, `state-`, `job-`, `lyrics-`, `empty-`, `glow-`, `colour-`, `built-`, `iphone-`, `widget-`). They were taken while the app was built, in mock mode: **every song, artist and playlist in them is invented**. The page says so in the captions, and the large view of each picture carries the tag "Sample songs, not a real account".
+3. **`first-*`**: the version of 14 Dec, started again from the project's history, with the same invented songs as the `now-*` pictures beside them.
+4. **`iphone-*` and `widget-*`**: Apple's iPhone simulator on a Mac at GitHub Actions. No picture comes from a real iPhone.
+5. **Stickers** (`public/projects/punkrose/stickers/`): the 45 drawings a script cut from one sheet, at 200 px high. 35 are used by the app, 10 are kept for later.
+
+Left out on purpose: the Mix screen.
+
+### Films
+`film.mp4 / .webm` (1600 x 1000) is the cover film and the film of the "Made for fun" room: three phones, three albums, three gestures. One film per choice stands beside it in chapter A: `film-record` (materials), `film-colour` (colour), `film-queue-drag`, `film-snoopy` and `film-swipe` (gestures), `film-christmas` (seasons). The light dot is the finger. The films were taken slowed down and are shown at real speed, without sound. A film loads when it is near the screen, plays only while it is in view, and is its still picture under reduced motion.
+
+### Where the figures come from
+- **612 commits, 14 to 25 Dec 2026**: `git rev-list --count 4c76004`, and the dates of `ce5ce4e` and `4c76004`.
+- **45 stickers cut, 35 in the app, 10 for later**: the cut sheet, and the files in `public/stickers/snoopy-v2` (27) and `public/stickers/snoopy-winter` (8) at `4c76004`. **27 new files, 356 KB**: commit `74cad8c`.
+- **360 px**: MOTION_PLAN.md names the widths 360, 390 and 412 px, and the browser tests in `e2e/` set a 360 px screen.
+- **1,353 unit tests, all passing, and 142 browser tests**: the test run at `4c76004`, and the "e2e" workflow in GitHub Actions.
+- **Lost pictures 2 and 4, then 0 and 0** (and 14 to 2 on a busy computer): a test browser slowed down 4 times, commit `8e4e39b`.
+- **243 to 470 ms, then 45 to 159 ms**: a slowed-down test browser on a test version. It shows the direction, not the times of a real phone.
+- **Two arrows of 24 x 24 px, then hold and drag**: commit `1806625`.
+- **The palette values and the contrasts 13.3 to 1 and 5.87 to 1**: DESIGN.md of the app.
+- **Fault receipts**: the four records in `data/bug-commits.ts` (`78859d3`, `5871b64`, `bd3e394`, `dfff7af`), each from `git show` in the app's repo.
+- **Every commit on the page** links to GitHub, and each link answered 200 when the page was built.
+- **The theme's colours** (`components/projects/project-themes.css`): taken from the app's default rose palette in DESIGN.md.
