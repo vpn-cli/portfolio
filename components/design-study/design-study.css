@@ -1,0 +1,1340 @@
+/* The design case study (punkrose). It stands in the same casebook as the four engineering studies:
+   the cover, the sheets, the big letters, the tiles and the notes all come from case-study.css.
+   This file adds only what a study of pictures needs: the frame around a picture, the rows and
+   walls that pictures stand in, the line that compares two of them, and the dark plate.
+
+   One idea holds every picture: the app's own paper edge, a thin ring with a thicker lower lip.
+   Layouts follow the width of their own column (container queries), because the same block is
+   wide on a tablet and narrow beside the big letter on a small laptop. */
+
+.cs-page[data-slug="punkrose"] {
+  --cs-deep: oklch(0.47 0.185 5);
+  --cs-pop: oklch(0.83 0.1 352);
+}
+
+.ds-page {
+  --ds-edge: color-mix(in oklch, var(--cs-deep) 30%, transparent);
+  --ds-lip: color-mix(in oklch, var(--cs-deep) 40%, transparent);
+  --ds-shade: oklch(0.3 0.08 5 / 0.45);
+  --ds-gap: clamp(14px, 1.8vw, 24px);
+}
+
+html.dark .ds-page .cs-paper,
+.ds-page .ds-plate,
+.ds-page .ds-night {
+  --ds-edge: color-mix(in oklch, var(--cs-pop) 26%, transparent);
+  --ds-lip: color-mix(in oklch, var(--cs-pop) 38%, transparent);
+  --ds-shade: oklch(0 0 0 / 0.7);
+}
+
+.ds-page figure {
+  margin: 0;
+}
+
+.ds-page .cs-block {
+  container: ds-block / inline-size;
+}
+
+/* ━━━ A picture ━━━ */
+.ds-pic {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background-color: var(--surface-tile-elevated);
+  box-shadow:
+    0 0 0 1.5px var(--ds-edge),
+    0 5px 0 0 var(--ds-lip),
+    0 28px 36px -26px var(--ds-shade);
+}
+
+.ds-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A whole phone screen keeps the screen's round corners. */
+.ds-pic-phone {
+  border-radius: 11.5% / 5.3%;
+}
+
+.ds-pic-screen {
+  border-radius: clamp(8px, 1.1vw, 16px);
+}
+
+.ds-pic-bare {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ds-zoom {
+  cursor: zoom-in;
+  transition: translate 0.5s var(--cs-spring), scale 0.4s var(--cs-spring);
+}
+
+@media (hover: hover) {
+  .ds-zoom:hover {
+    translate: 0 -4px;
+  }
+}
+
+.ds-zoom:active {
+  scale: 0.985;
+}
+
+.ds-zoom:focus-visible,
+.ds-film-play:focus-visible {
+  outline: 3px solid var(--cs-accent);
+  outline-offset: 4px;
+}
+
+/* A handwritten word under a picture */
+.ds-cap {
+  display: block;
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ds-part-words {
+  display: grid;
+  gap: 8px;
+  max-width: 62ch;
+  min-width: 0;
+}
+
+/* Pictures of different shapes in one row, all at one height: each takes a share of the row as
+   wide as its own shape. */
+.ds-rows {
+  display: grid;
+  gap: clamp(18px, 2vw, 26px);
+  min-width: 0;
+}
+
+.ds-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-gap);
+  min-width: 0;
+}
+
+.ds-row-item {
+  flex: var(--ratio, 1) 1 0%;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 699px) {
+  .ds-row {
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .ds-row-item {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* ━━━ A film of one phone ━━━ */
+.ds-film video,
+.ds-film img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ds-film-play {
+  position: absolute;
+  right: 10px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background-color: oklch(0.2 0.05 5 / 0.78);
+  color: oklch(0.97 0.012 352);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.25s var(--cs-out), scale 0.4s var(--cs-spring);
+}
+
+.ds-film:hover .ds-film-play,
+.ds-film-play:focus-visible {
+  opacity: 1;
+}
+
+.ds-film-play:active {
+  scale: 0.92;
+}
+
+@media (hover: none) {
+  .ds-film-play {
+    opacity: 1;
+  }
+}
+
+.ds-film-play svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ━━━ Cover ━━━ */
+.ds-cover-go {
+  display: grid;
+  gap: 10px;
+}
+
+.ds-demo-note {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--pt-ink-2);
+}
+
+.ds-stage-cap {
+  color: var(--pt-ink-2);
+}
+
+/* ━━━ S: the first day beside today ━━━ */
+.ds-shift {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.ds-shift-tabs {
+  max-width: 100%;
+}
+
+.ds-shift-stage {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+}
+
+.ds-shift-stage .ds-compare {
+  order: -1;
+  justify-self: center;
+  width: min(100%, 320px);
+}
+
+.ds-shift-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ds-shift-side .cs-hand {
+  margin: 0;
+}
+
+.ds-shift-side ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-shift-side li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.ds-shift-side li::before {
+  content: "";
+  position: absolute;
+  top: 0.48em;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: color-mix(in oklch, var(--text-secondary) 50%, transparent);
+}
+
+.ds-shift-now li {
+  color: var(--text-primary);
+}
+
+.ds-shift-now li::before {
+  background-color: var(--cs-accent);
+}
+
+.ds-shift-was .cs-hand {
+  color: var(--text-secondary);
+}
+
+@container ds-block (max-width: 380px) {
+  .ds-shift-tabs .cs-seg-btn {
+    padding: 0 11px;
+    font-size: 14.5px;
+  }
+}
+
+@container ds-block (min-width: 520px) {
+  .ds-shift-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 30px;
+  }
+
+  .ds-shift-stage .ds-compare {
+    grid-column: 1 / -1;
+  }
+}
+
+@container ds-block (min-width: 800px) {
+  .ds-shift-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ds-shift-stage .ds-compare {
+    order: 0;
+    grid-column: auto;
+    width: 100%;
+  }
+
+  /* The lists on both sides already name the two days. */
+  .ds-shift-stage .ds-compare-labels {
+    display: none;
+  }
+}
+
+/* Two pictures in one frame, with a line between them */
+.ds-compare {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ds-compare-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ds-compare-labels span {
+  font-size: 1.375rem;
+  transition: opacity 0.25s var(--cs-out);
+}
+
+.ds-compare-labels [data-on="false"] {
+  opacity: 0.3;
+}
+
+.ds-compare-stage {
+  container-type: inline-size;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ds-compare-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  pointer-events: none;
+}
+
+.ds-compare-was {
+  clip-path: inset(0 calc(100% - var(--at) * 1%) 0 0);
+}
+
+.ds-compare-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  margin-left: -22px;
+  translate: calc(var(--at) * 1cqi) 0;
+  touch-action: none;
+}
+
+.ds-compare-line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background-color: oklch(0.99 0.008 352);
+  box-shadow: 0 0 0 1px oklch(0.25 0.085 4 / 0.32);
+}
+
+.ds-compare-knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: oklch(0.99 0.008 352);
+  color: oklch(0.27 0.095 4);
+  box-shadow:
+    0 0 0 1.5px oklch(0.25 0.085 4 / 0.3),
+    0 4px 0 0 oklch(0.25 0.085 4 / 0.3);
+}
+
+.ds-compare-knob svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ds-compare-range:focus-visible ~ .ds-compare-line .ds-compare-knob {
+  outline: 3px solid var(--cs-accent);
+  outline-offset: 3px;
+}
+
+.ds-computer {
+  display: grid;
+  gap: 18px;
+}
+
+/* ━━━ T: one screen with notes beside it ━━━ */
+.ds-anatomy {
+  display: grid;
+  gap: 22px;
+}
+
+.ds-anatomy-stage {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+}
+
+.ds-anatomy-phone {
+  width: min(100%, 300px);
+}
+
+.ds-anatomy-notes {
+  display: grid;
+  gap: 12px 22px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-anatomy-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.4375rem;
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+/* Under the phone every arrow points up, at the picture. */
+.ds-anatomy-arrow {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--cs-accent);
+  rotate: -90deg;
+}
+
+@container ds-block (min-width: 520px) {
+  .ds-anatomy-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container ds-block (min-width: 760px) {
+  .ds-anatomy-notes {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ds-anatomy-notes li {
+    position: absolute;
+    top: var(--at);
+    align-items: center;
+    width: calc(50% - 150px - 20px);
+    translate: 0 -50%;
+  }
+
+  .ds-anatomy-notes li[data-side="left"] {
+    left: 0;
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  .ds-anatomy-notes li[data-side="right"] {
+    right: 0;
+  }
+
+  .ds-anatomy-arrow {
+    width: 30px;
+    height: 30px;
+    rotate: 0deg;
+  }
+
+  .ds-anatomy-notes li[data-side="right"] .ds-anatomy-arrow {
+    scale: -1 1;
+  }
+}
+
+/* ━━━ A: the materials ━━━ */
+.ds-mat {
+  display: grid;
+  gap: 26px var(--ds-gap);
+}
+
+.ds-mat-film,
+.ds-mix-film,
+.ds-gesture-film {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-self: center;
+  width: min(100%, 250px);
+}
+
+@container ds-block (min-width: 700px) {
+  .ds-mat[data-film="true"] {
+    grid-template-columns: minmax(0, 0.38fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ds-mat-film {
+    width: 100%;
+  }
+}
+
+.ds-edge,
+.ds-loading,
+.ds-choice,
+.ds-gesture {
+  display: grid;
+  gap: 22px;
+}
+
+.ds-edge-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.ds-edge-head .ds-part-words {
+  flex: 1 1 300px;
+}
+
+/* A plain pair of buttons is pressed or not; the casebook's own switch is a tab list. */
+.ds-page .cs-seg-btn[aria-pressed="true"] {
+  background-color: var(--text-primary);
+  color: var(--surface-tile);
+}
+
+.ds-flip {
+  position: relative;
+  display: block;
+}
+
+.ds-flip-after,
+.ds-flip-before {
+  display: block;
+}
+
+.ds-flip-before {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s var(--cs-out);
+}
+
+.ds-flip[data-side="before"] .ds-flip-before {
+  opacity: 1;
+}
+
+.ds-flip-before .ds-pic,
+.ds-flip-before img {
+  height: 100%;
+}
+
+.ds-flip-before img {
+  object-fit: cover;
+}
+
+/* ━━━ A: the colour ━━━ */
+.ds-mix {
+  display: grid;
+  gap: clamp(22px, 2.8vw, 36px);
+}
+
+.ds-mix-words {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
+
+@container ds-block (min-width: 700px) {
+  .ds-mix[data-film="true"] {
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.ds-chips {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-chip {
+  display: grid;
+  grid-template-columns: 44px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1px 12px;
+}
+
+.ds-chip-colour {
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1.5px var(--ds-edge),
+    0 3px 0 0 var(--ds-lip);
+}
+
+.ds-chip-name {
+  font-size: 15.5px;
+  font-weight: 620;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.ds-chip-hex {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: var(--text-tertiary);
+}
+
+.ds-chip-use {
+  grid-column: 2 / -1;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.ds-stress {
+  display: grid;
+  gap: 18px;
+}
+
+.ds-note-wide {
+  max-width: 68ch;
+}
+
+/* ━━━ A: the choices ━━━ */
+.ds-options {
+  display: grid;
+  gap: 20px var(--ds-gap);
+}
+
+.ds-option {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ds-option-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 38px;
+}
+
+.ds-option-cap .cs-hand {
+  font-size: 1.375rem;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.ds-choice[data-layout="phones"] .ds-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container ds-block (min-width: 560px) {
+  .ds-choice[data-layout="crops"] .ds-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container ds-block (min-width: 640px) {
+  .ds-choice[data-layout="phones"] .ds-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Drawn by hand around the one that was built */
+.ds-chosen {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 5px 16px 7px;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cs-accent);
+  rotate: -3deg;
+}
+
+.ds-chosen svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ds-lineup {
+  display: grid;
+  gap: 20px clamp(24px, 3vw, 40px);
+  padding-top: 8px;
+}
+
+.ds-lineup-phones {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--ds-gap);
+}
+
+.ds-lineup-phones figure {
+  flex: var(--w) 1 0%;
+  display: grid;
+  gap: 10px;
+  max-width: calc(var(--w) * 0.6px);
+  min-width: 0;
+}
+
+@container ds-block (min-width: 760px) {
+  .ds-lineup {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+/* ━━━ A: the gestures ━━━ */
+.ds-gesture-head {
+  display: grid;
+  gap: 16px 34px;
+}
+
+.ds-facts,
+.ds-night-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-facts li,
+.ds-night-facts li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.ds-facts li::before,
+.ds-night-facts li::before {
+  content: "";
+  position: absolute;
+  top: 0.5em;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--cs-accent);
+}
+
+.ds-gesture-show {
+  display: grid;
+  gap: 26px var(--ds-gap);
+}
+
+.ds-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px var(--ds-gap);
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-strip li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ds-strip-cap {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ds-strip-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--cs-accent);
+  color: var(--surface-tile);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-strip-cap .cs-hand {
+  padding-top: 1px;
+  font-size: 1.25rem;
+  line-height: 1.08;
+  color: var(--text-primary);
+}
+
+@container ds-block (min-width: 700px) {
+  .ds-gesture-head {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ds-gesture[data-film="true"] .ds-gesture-show {
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ds-gesture[data-film="false"] .ds-strip,
+  .ds-strip[data-tall="true"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ds-strip[data-tall="true"] {
+    align-self: center;
+  }
+}
+
+/* ━━━ A: the quiet states ━━━ */
+.ds-start {
+  display: grid;
+  gap: 24px 44px;
+  align-items: center;
+}
+
+.ds-start-pair,
+.ds-fault-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ds-start-pair figure,
+.ds-fault-pair figure {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: min(38vw, 205px);
+  min-width: 0;
+}
+
+.ds-fault-pair figcaption {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+}
+
+.ds-fault-arrow {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--cs-accent);
+}
+
+@container ds-block (min-width: 760px) {
+  .ds-start {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* ━━━ A: the stickers ━━━ */
+/* The sheet is light in both themes: the stickers were cut for light paper. */
+.ds-page .ds-wall {
+  --cs-accent: var(--cs-deep);
+  display: grid;
+  gap: 18px;
+  background-color: oklch(0.972 0.016 352);
+}
+
+html.dark .ds-page .ds-wall {
+  background-color: oklch(0.925 0.024 352);
+}
+
+.ds-wall-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 16px) clamp(10px, 1.6vw, 22px);
+  padding: clamp(2px, 1vw, 12px);
+}
+
+.ds-wall-grid span {
+  display: block;
+  height: clamp(52px, 6.4vw, 90px);
+  aspect-ratio: var(--ratio);
+  rotate: var(--tilt, 0deg);
+}
+
+.ds-wall-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ds-wall-grid [data-later] {
+  opacity: 0.3;
+}
+
+.ds-jobs {
+  display: grid;
+  gap: 28px var(--ds-gap);
+}
+
+.ds-jobs-sheet {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  justify-self: center;
+  width: min(100%, 290px);
+}
+
+@container ds-block (min-width: 760px) {
+  .ds-jobs {
+    grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* ━━━ A: the seasons, on a night of their own ━━━ */
+.ds-night {
+  --text-primary: oklch(0.95 0.028 352);
+  --text-secondary: oklch(0.87 0.044 352);
+  --text-tertiary: oklch(0.8 0.05 352);
+  --cs-accent: var(--cs-pop);
+  --surface-tile-elevated: oklch(0.3 0.07 5);
+  --ds-pad: clamp(20px, 2.6vw, 34px);
+  display: grid;
+  gap: 24px;
+  padding: var(--ds-pad);
+  border-radius: var(--cs-tile-r);
+  background-color: oklch(0.205 0.058 8);
+  color: var(--text-primary);
+  color-scheme: dark;
+}
+
+/* The days stand on one line of time. The row scrolls sideways, and bleeds to the panel's edges. */
+.ds-days {
+  display: flex;
+  gap: 18px;
+  margin: 0 calc(var(--ds-pad) * -1);
+  padding: 6px var(--ds-pad) 22px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: var(--ds-pad);
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--cs-pop) 55%, transparent) transparent;
+  overscroll-behavior-x: contain;
+}
+
+.ds-day {
+  position: relative;
+  flex: none;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  width: min(58vw, 230px);
+  padding-top: 26px;
+  scroll-snap-align: start;
+}
+
+.ds-day::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: -18px;
+  left: 0;
+  height: 2px;
+  background-color: color-mix(in oklch, var(--cs-pop) 40%, transparent);
+}
+
+.ds-day:last-child::before {
+  right: 0;
+}
+
+.ds-day::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--cs-pop);
+}
+
+.ds-day-when {
+  font-size: 15.5px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.ds-day-label {
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.ds-night-source {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+@container ds-block (min-width: 700px) {
+  .ds-night-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 30px;
+  }
+}
+
+/* ━━━ A: the mistakes ━━━ */
+.ds-fault .cs-bug-col p {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
+.ds-fault-body {
+  display: grid;
+  gap: 24px 36px;
+}
+
+.ds-fault-words {
+  display: grid;
+  gap: 16px 24px;
+  align-content: start;
+}
+
+.ds-fault-pair figure {
+  width: min(36vw, 180px);
+}
+
+@container ds-block (min-width: 760px) {
+  .ds-fault[data-pair="true"] .ds-fault-body {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ds-fault[data-pair="false"] .ds-fault-words {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ━━━ The plate: the app's darkest tone, for the pictures that need the most room ━━━ */
+.ds-page .ds-plate[data-project-theme][data-tone="deep"] {
+  --pt-field: oklch(0.235 0.07 6);
+  --pt-ink: oklch(0.955 0.026 352);
+  --pt-ink-2: oklch(0.86 0.05 352);
+  --pt-title: oklch(0.86 0.095 352);
+  --pt-chip: oklch(0.33 0.085 5);
+  --pt-panel: oklch(0.285 0.08 5);
+  --pt-accent: oklch(0.86 0.095 352);
+  --pt-accent-ink: oklch(0.22 0.07 5);
+  --pt-dot: oklch(0.86 0.095 352);
+  color-scheme: dark;
+}
+
+.ds-plate-inner {
+  display: grid;
+  gap: clamp(64px, 8vw, 128px);
+}
+
+.ds-plate-intro .cs-h2 {
+  max-width: 17ch;
+  font-size: clamp(2.25rem, 5.2vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.044em;
+}
+
+.ds-plate-intro {
+  margin-bottom: calc(clamp(64px, 8vw, 128px) * -0.45);
+}
+
+.ds-albums {
+  display: grid;
+  gap: 26px;
+}
+
+.ds-albums-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-albums-row li {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ds-albums-row .ds-cap {
+  font-size: 1.25rem;
+}
+
+.ds-albums figcaption {
+  justify-self: center;
+  max-width: 70ch;
+  text-align: center;
+}
+
+@media (min-width: 700px) {
+  .ds-albums-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 34px 22px;
+  }
+}
+
+/* Side by side: one design in six albums. Every second phone hangs a little lower. */
+@media (min-width: 1000px) {
+  .ds-albums-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 clamp(12px, 1.5vw, 22px);
+    padding-bottom: 40px;
+  }
+
+  .ds-albums-row li:nth-child(even) {
+    translate: 0 40px;
+  }
+}
+
+.ds-computers {
+  display: grid;
+  gap: clamp(22px, 2.6vw, 36px);
+}
+
+.ds-wide {
+  display: grid;
+  gap: 20px;
+}
+
+.ds-wide-cap {
+  display: grid;
+  gap: 10px 48px;
+}
+
+.ds-wide-cap .cs-text {
+  max-width: 70ch;
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+}
+
+@media (min-width: 900px) {
+  .ds-wide-cap {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.ds-trio {
+  display: grid;
+  gap: 24px 18px;
+}
+
+.ds-trio figure {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (min-width: 800px) {
+  .ds-trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ds-iphone,
+.ds-widget {
+  display: grid;
+  gap: 30px clamp(28px, 4.4vw, 72px);
+}
+
+.ds-iphone-words {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  max-width: 62ch;
+}
+
+.ds-h2-small {
+  max-width: 16ch;
+  font-size: clamp(1.75rem, 2.8vw, 2.625rem);
+}
+
+.ds-phone-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .ds-phone-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px clamp(14px, 1.8vw, 24px);
+    padding-bottom: 48px;
+  }
+
+  .ds-phone-wall li:nth-child(3n + 2) {
+    translate: 0 48px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .ds-iphone,
+  .ds-widget {
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+    align-items: start;
+  }
+
+  .ds-iphone-words {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+/* ━━━ R ━━━ */
+.ds-tests {
+  max-width: 70ch;
+}
+
+/* The app as it is today, from one edge of the window to the other */
+.ds-today {
+  display: grid;
+  gap: 14px;
+  margin: clamp(56px, 7vw, 104px) calc(var(--cs-gutter) * -1) 0;
+}
+
+.ds-today-strip {
+  display: flex;
+  gap: clamp(14px, 1.6vw, 22px);
+  margin: 0;
+  padding: 10px var(--cs-gutter) 26px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: var(--cs-gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--pt-ink) 40%, transparent) transparent;
+  overscroll-behavior-x: contain;
+}
+
+.ds-today-strip li {
+  flex: none;
+  width: min(56vw, 250px);
+  scroll-snap-align: start;
+}
+
+.ds-today-strip li:nth-child(even) {
+  margin-top: 34px;
+}
+
+.ds-today-cap {
+  padding: 0 var(--cs-gutter);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ━━━ The last band: the next project, then one small line alone in its corner ━━━ */
+.ds-page .ds-next-band.cs-band:last-child {
+  padding-bottom: 16px;
+}
+
+.ds-page .ds-fan-line {
+  max-width: 1320px;
+  margin-top: clamp(52px, 7vw, 104px);
+  text-align: right;
+}
+
+.ds-fan-line small {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--pt-ink-2);
+}
