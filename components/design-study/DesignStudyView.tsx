@@ -107,15 +107,30 @@ function Anatomy({ anatomy }: { anatomy: DesignStudy["task"]["anatomy"] }) {
       <div className="ds-anatomy-stage">
         <div className="ds-anatomy-phone">
           <Pic shot={anatomy.shot} shape="phone" sizes="(min-width: 640px) 320px, 70vw" />
+          {/* Where there is no room beside the phone, a number on its edge stands for each note. */}
+          {anatomy.points.map((point, at) => (
+            <span
+              key={point.text}
+              className="ds-anatomy-dot"
+              data-side={point.side}
+              style={{ "--at": `${point.at}%` } as CSSProperties}
+              aria-hidden="true"
+            >
+              {at + 1}
+            </span>
+          ))}
         </div>
-        <ul className="ds-anatomy-notes">
-          {anatomy.points.map((point) => (
+        <ol className="ds-anatomy-notes">
+          {anatomy.points.map((point, at) => (
             <li key={point.text} data-side={point.side} style={{ "--at": `${point.at}%` } as CSSProperties}>
+              <span className="ds-anatomy-n" aria-hidden="true">
+                {at + 1}
+              </span>
               <HandArrow className="ds-anatomy-arrow" />
               <span>{point.text}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
       <figcaption className="cs-small">{anatomy.caption}</figcaption>
     </figure>
@@ -157,9 +172,17 @@ function Screens({ screens }: { screens: DesignStudy["screens"] }) {
         </figure>
 
         <div className="ds-trio cs-rise" data-watch>
-          {screens.computer.more.map((shot) => (
+          {screens.computer.more.map((shot, at) => (
             <figure key={shot.name}>
-              <Pic shot={shot} shape="screen" sizes="(min-width: 1400px) 430px, (min-width: 800px) 31vw, 94vw" />
+              <Pic
+                shot={shot}
+                shape="screen"
+                sizes={
+                  at < 3
+                    ? "(min-width: 1400px) 430px, (min-width: 800px) 31vw, 94vw"
+                    : "(min-width: 1400px) 650px, (min-width: 800px) 47vw, 94vw"
+                }
+              />
               <figcaption className="cs-hand ds-cap">{shot.title.replace(" on a computer", "").toLowerCase()}</figcaption>
             </figure>
           ))}

@@ -429,7 +429,41 @@ html.dark .ds-page .cs-paper,
 }
 
 .ds-anatomy-phone {
+  position: relative;
   width: min(100%, 300px);
+}
+
+/* A number on the phone's edge, and the same number before its note under the phone. */
+.ds-anatomy-dot,
+.ds-anatomy-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--cs-accent);
+  color: var(--surface-tile);
+  font-family: var(--font-sans, inherit);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ds-anatomy-dot {
+  position: absolute;
+  top: var(--at);
+  translate: 0 -50%;
+  box-shadow: 0 0 0 2.5px var(--surface-tile);
+}
+
+.ds-anatomy-dot[data-side="left"] {
+  left: -12px;
+}
+
+.ds-anatomy-dot[data-side="right"] {
+  right: -12px;
 }
 
 .ds-anatomy-notes {
@@ -453,13 +487,11 @@ html.dark .ds-page .cs-paper,
   text-wrap: balance;
 }
 
-/* Under the phone every arrow points up, at the picture. */
+/* Under the phone a note has its number. Beside the phone it has an arrow. */
 .ds-anatomy-arrow {
+  display: none;
   flex: none;
-  width: 24px;
-  height: 24px;
   color: var(--cs-accent);
-  rotate: -90deg;
 }
 
 @container ds-block (min-width: 520px) {
@@ -495,9 +527,14 @@ html.dark .ds-page .cs-paper,
   }
 
   .ds-anatomy-arrow {
+    display: block;
     width: 30px;
     height: 30px;
-    rotate: 0deg;
+  }
+
+  .ds-anatomy-dot,
+  .ds-anatomy-n {
+    display: none;
   }
 
   .ds-anatomy-notes li[data-side="right"] .ds-anatomy-arrow {
@@ -987,6 +1024,20 @@ html.dark .ds-page .ds-wall {
   color-scheme: dark;
 }
 
+.ds-night-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.ds-night-hint svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
 /* The days stand on one line of time. The row scrolls sideways, and bleeds to the panel's edges. */
 .ds-days {
   display: flex;
@@ -1220,9 +1271,18 @@ html.dark .ds-page .ds-wall {
   min-width: 0;
 }
 
+/* Three in a row, then two larger ones under them. */
 @media (min-width: 800px) {
   .ds-trio {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .ds-trio figure {
+    grid-column: span 2;
+  }
+
+  .ds-trio figure:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 
@@ -1284,7 +1344,7 @@ html.dark .ds-page .ds-wall {
 }
 
 /* The app as it is today, from one edge of the window to the other */
-.ds-today {
+.ds-page .ds-today {
   display: grid;
   gap: 14px;
   margin: clamp(56px, 7vw, 104px) calc(var(--cs-gutter) * -1) 0;
@@ -1327,10 +1387,11 @@ html.dark .ds-page .ds-wall {
   padding-bottom: 16px;
 }
 
+/* The narrator stands in the right corner of the window, so the line takes the left one. */
 .ds-page .ds-fan-line {
   max-width: 1320px;
   margin-top: clamp(52px, 7vw, 104px);
-  text-align: right;
+  text-align: left;
 }
 
 .ds-fan-line small {

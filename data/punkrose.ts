@@ -148,6 +148,8 @@ export type ActionBlock =
       heading: string;
       say: string;
       /** A day with a film shows the film in place of its picture, where the film exists. */
+      /** Said over the row of days, which is longer than the page is wide. */
+      rail: string;
       days: { when: string; label: string; shot: Shot; film?: Film }[];
       facts: string[];
       source: string;
@@ -1061,6 +1063,7 @@ export const punkrose: DesignStudy = {
       hand: "the seasons",
       heading: "Christmas and New Year come by themselves",
       say: "The app looked the same on every day of the year. Now the date on the phone decides. From 23 to 30 December there is snow, a string of lights and a skating rink on Home, and Snoopy skates along the song. On 31 December a clock counts down. The last ten seconds and the fireworks fill the screen. Nobody has to switch anything on or off.",
+      rail: "six moments, from 23 Dec to 2 Jan: slide the row",
       days: [
         {
           when: "23 to 30 Dec",
@@ -1286,8 +1289,20 @@ export const punkrose: DesignStudy = {
           "Memories on a computer",
           "Memories on a computer: four paper cards, each with a note, a photo of an album and a date, beside the player column."
         ),
+        own(
+          "real-computer-playlist",
+          "A playlist on a computer",
+          "The playlist stay bright, sunshine on a computer: the cover as a stack of photos, the buttons Play and Shuffle, and a numbered list of songs in the middle column. The player stays on the right."
+        ),
+        ownText(
+          "real-computer-lyrics",
+          "Lyrics on a computer",
+          "The lyrics on a computer: they take the middle column, with the line that is sung now dark and the lines further away softer. The record keeps turning on the right.",
+          "The lines are sample text, not the song's real words."
+        ),
       ],
-      source: "The app on 25 Dec 2026 at 1440 x 900, with my own playlists. The notes on the memory cards are sample text.",
+      source:
+        "The app on 25 Dec 2026 at 1440 x 900, with my own playlists. The lyrics and the notes on the memory cards are sample text.",
     },
     iphone: {
       heading: "On an iPhone that I do not have",

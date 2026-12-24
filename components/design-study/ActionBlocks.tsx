@@ -456,6 +456,10 @@ function Seasons({ block }: { block: Of<"seasons"> }) {
       <BlockIntro hand={block.hand} heading={block.heading} say={block.say} />
 
       <div className="ds-night cs-rise" data-watch>
+        <p className="cs-hand ds-night-hint">
+          <span>{block.rail}</span>
+          <HandArrow />
+        </p>
         <PicSet shots={block.days.map((day) => day.shot)}>
           <ol className="ds-days" aria-label="From 23 December to 2 January, day by day">
             {block.days.map(({ when, label, shot, film: clip }) => (
