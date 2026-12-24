@@ -157,40 +157,62 @@
   object-fit: cover;
 }
 
-/* The screens stand in a row and run off the panel's lower edge: about two fifths of each is cut. */
-.fun-wall {
+/* The phones stand in a row and run off the panel's lower edge: about two fifths of each is cut.
+   Behind each one the paper takes a soft light in the colour of its album (.fun-lights), as in the film. */
+.fun-row {
   --cols: 3;
+  position: relative;
+  margin: clamp(22px, 3vw, 44px) 0 calc(-86.6% / var(--cols) - var(--fun-pad));
+}
+
+.fun-wall,
+.fun-lights {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: clamp(10px, 1.8vw, 28px);
-  margin: clamp(22px, 3vw, 44px) 0 calc(-86.6% / var(--cols) - var(--fun-pad));
   padding: 0 clamp(6px, 2vw, 34px);
   list-style: none;
 }
 
+.fun-wall {
+  position: relative;
+}
+
+.fun-lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fun-lights span {
+  position: relative;
+}
+
+.fun-lights span::before {
+  content: "";
+  position: absolute;
+  inset: -9% -46% 6%;
+  background-image: radial-gradient(
+    closest-side,
+    oklch(0.8 var(--iph-tint) var(--iph-h) / 0.9),
+    oklch(0.82 var(--iph-tint) var(--iph-h) / 0.5) 45%,
+    transparent
+  );
+}
+
 .fun-wall li {
-  overflow: hidden;
-  border-radius: 11.5% / 5.3%;
-  background-color: var(--pt-panel);
-  box-shadow:
-    0 0 0 1.5px var(--fun-edge),
-    0 5px 0 0 var(--fun-lip);
   transition: translate 700ms var(--m-ease-out);
   transition-delay: calc(var(--i) * 40ms);
 }
 
-.fun-wall li:nth-child(even) {
+.fun-wall li:nth-child(even),
+.fun-lights span:nth-child(even) {
   margin-top: clamp(14px, 2.4vw, 38px);
 }
 
-.fun-wall li:nth-child(n + 4) {
+.fun-wall li:nth-child(n + 4),
+.fun-lights span:nth-child(n + 4) {
   display: none;
-}
-
-.fun-wall img {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 @media (hover: hover) {
@@ -200,11 +222,12 @@
 }
 
 @media (min-width: 720px) {
-  .fun-wall {
+  .fun-row {
     --cols: 5;
   }
 
-  .fun-wall li:nth-child(n + 4) {
+  .fun-wall li:nth-child(n + 4),
+  .fun-lights span:nth-child(n + 4) {
     display: block;
   }
 }

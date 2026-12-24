@@ -4,6 +4,7 @@ import { useRef, type CSSProperties, type PointerEvent } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { FUN_PROJECTS } from "@/content/fun";
 import { TransitionLink } from "@/components/motion/RouteTransition";
+import { PhoneBody, phoneTint } from "@/components/design-study/Phone";
 import { film, picture } from "@/components/design-study/pictures";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
 import { useOnShow } from "@/lib/use-on-show";
@@ -124,28 +125,37 @@ export function FunRoom({ place }: FunRoomProps) {
           )}
         </div>
 
-        <ul className="fun-wall">
-          {project.wall.map((shot, at) => {
-            const pic = picture(shot.name);
-            if (!pic) return null;
-            return (
-              <li key={shot.name} style={{ "--i": at } as CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- the copies are made ahead by scripts/punkrose-pictures.mjs */}
-                <img
-                  src={pic.src}
-                  srcSet={pic.srcSet}
-                  sizes="(min-width: 1600px) 290px, (min-width: 720px) 18vw, 30vw"
-                  width={pic.width}
-                  height={pic.height}
-                  alt={shot.alt}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                />
-              </li>
-            );
-          })}
-        </ul>
+        <div className="fun-row">
+          <div className="fun-lights" aria-hidden="true">
+            {project.wall.map((shot) => (
+              <span key={shot.name} className="iph" style={phoneTint(picture(shot.name)?.tint)} />
+            ))}
+          </div>
+          <ul className="fun-wall">
+            {project.wall.map((shot, at) => {
+              const pic = picture(shot.name);
+              if (!pic) return null;
+              return (
+                <li key={shot.name} className="iph" style={{ "--i": at, ...phoneTint(pic.tint) } as CSSProperties}>
+                  <PhoneBody>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the copies are made ahead by scripts/punkrose-pictures.mjs */}
+                    <img
+                      src={pic.src}
+                      srcSet={pic.srcSet}
+                      sizes="(min-width: 1600px) 290px, (min-width: 720px) 18vw, 30vw"
+                      width={pic.width}
+                      height={pic.height}
+                      alt={shot.alt}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  </PhoneBody>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
   );
