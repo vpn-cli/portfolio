@@ -1265,19 +1265,19 @@
       "poster": "film-poster.webp"
     },
     "film-colour": {
-      "w": 402,
-      "h": 874,
+      "w": 804,
+      "h": 1748,
       "mp4": "film-colour.mp4",
       "webm": "film-colour.webm",
       "poster": "film-colour-poster.webp",
       "tint": [
-        0.076,
+        0.077,
         346
       ]
     },
     "film-swipe": {
-      "w": 402,
-      "h": 874,
+      "w": 804,
+      "h": 1748,
       "mp4": "film-swipe.mp4",
       "webm": "film-swipe.webm",
       "poster": "film-swipe-poster.webp",
@@ -1287,19 +1287,19 @@
       ]
     },
     "film-queue-drag": {
-      "w": 402,
-      "h": 874,
+      "w": 804,
+      "h": 1748,
       "mp4": "film-queue-drag.mp4",
       "webm": "film-queue-drag.webm",
       "poster": "film-queue-drag-poster.webp",
       "tint": [
         0.02,
-        326
+        327
       ]
     },
     "film-snoopy": {
-      "w": 402,
-      "h": 874,
+      "w": 804,
+      "h": 1748,
       "mp4": "film-snoopy.mp4",
       "webm": "film-snoopy.webm",
       "poster": "film-snoopy-poster.webp",
@@ -1309,8 +1309,8 @@
       ]
     },
     "film-record": {
-      "w": 402,
-      "h": 874,
+      "w": 804,
+      "h": 1748,
       "mp4": "film-record.mp4",
       "webm": "film-record.webm",
       "poster": "film-record-poster.webp",
@@ -1320,14 +1320,14 @@
       ]
     },
     "film-christmas": {
-      "w": 402,
-      "h": 874,
+      "w": 804,
+      "h": 1748,
       "mp4": "film-christmas.mp4",
       "webm": "film-christmas.webm",
       "poster": "film-christmas-poster.webp",
       "tint": [
         0.04,
-        356
+        357
       ]
     }
   }
