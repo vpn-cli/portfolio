@@ -145,20 +145,14 @@ html.dark .ds-page .cs-paper,
   font-size: clamp(1.75rem, calc(100cqi / (var(--chars) * 0.6)), 6rem);
 }
 
+/* The narrator and her speech bubble stand in the right corner of the window, about 370 px wide.
+   The receipt's answers are the point of this cover, so the receipt keeps to the left of that strip
+   wherever the window is wide enough for both. */
 .sy-cover-see {
+  --sy-narrator: 372px;
   display: grid;
-  justify-items: center;
+  justify-items: start;
   align-content: start;
-}
-
-@media (min-width: 1024px) {
-  .sy-cover .cs-cover-grid {
-    grid-template-columns: minmax(0, 6.4fr) minmax(0, 5.6fr);
-  }
-
-  .sy-cover-see {
-    padding-top: 10px;
-  }
 }
 
 /* One request, written down as a receipt. The paper is light in both themes, as paper is. */
@@ -166,8 +160,42 @@ html.dark .ds-page .cs-paper,
   display: grid;
   gap: 16px;
   justify-items: center;
-  width: min(100%, 440px);
+  width: min(100%, 440px, max(280px, calc(100vw - var(--sy-narrator) - var(--cs-gutter))));
   filter: drop-shadow(0 26px 26px oklch(0.1 0.04 5 / 0.5));
+}
+
+/* On a phone the bubble is nearly as wide as the page, so the receipt takes its full width there. */
+@media (max-width: 639px) {
+  .sy-cover-see {
+    justify-items: center;
+  }
+
+  .sy-receipt {
+    width: min(100%, 440px);
+  }
+}
+
+/* Between these widths two columns would push the receipt under the bubble: it stands under the words. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .sy-cover .cs-cover-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "say" "see" "facts";
+  }
+}
+
+@media (min-width: 1280px) {
+  .sy-cover .cs-cover-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .sy-cover-see {
+    padding: 10px calc(var(--sy-narrator) - max(var(--cs-gutter), (100vw - 1320px) / 2)) 0 clamp(0px, (100vw - 1280px) * 0.3, 48px);
+  }
+
+  .sy-receipt {
+    width: min(100%, 440px);
+  }
 }
 
 .sy-receipt > figcaption {
