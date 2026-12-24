@@ -185,6 +185,9 @@ export function ColourPanel({ slug, panel, block }: { slug: string; panel: Panel
           </div>
           {block.film && (
             <div className="dp-colour-phone">
+              {/* The shadow under the phone has the album's colour: the new one fades in over the one before. */}
+              <i className="dp-colour-glow" style={{ "--glow": before.colour } as CSSProperties} aria-hidden="true" />
+              <i key={now.at} className="dp-colour-glow" data-new style={{ "--glow": album.colour } as CSSProperties} aria-hidden="true" />
               <Film clip={block.film} moments={moments} onMoment={onMoment} />
             </div>
           )}

@@ -390,6 +390,8 @@
 
 /* The phone is as high as the window allows, so the whole film is seen at once. */
 .dp-colour-phone {
+  position: relative;
+  container-type: inline-size;
   justify-self: center;
   width: min(74%, 300px, max(210px, (100svh - 150px) / 2.1));
 }
@@ -404,6 +406,27 @@
   }
 }
 
+/* The film has four albums, so the phone's own shadow (one colour for the whole film) is taken off,
+   and a shadow in the colour of the album that plays lies under the phone. */
+.ds-page .dp-colour-phone .iph-body {
+  box-shadow:
+    inset 0 0 0 0.24cqi oklch(1 0 0 / 0.36),
+    0 0.5cqi 1.4cqi rgb(0 0 0 / 0.26);
+}
+
+.dp-colour-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 17.85cqi;
+  box-shadow: 0 8cqi 13cqi -6cqi
+    color-mix(in oklch, color-mix(in oklch, var(--glow) 66%, black) 62%, transparent);
+  pointer-events: none;
+}
+
+.dp-colour-glow[data-new] {
+  animation: dp-ground 0.28s linear both;
+}
+
 /* Under it: the whole palette on the left, the test with the longest title on the right. */
 @container dp (min-width: 1000px) {
   .dp-colour .ds-colour-notes {
@@ -414,6 +437,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dp-colour-ground,
+  .dp-colour-glow[data-new],
   .dp-swatch > i > i {
     animation: none;
   }
