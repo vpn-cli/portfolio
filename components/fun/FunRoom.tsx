@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, type CSSProperties, type PointerEvent } from "react";
+import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { FUN_PROJECTS } from "@/content/fun";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { PhoneBody, phoneTint } from "@/components/design-study/Phone";
-import { film, picture } from "@/components/design-study/pictures";
+import { Pie } from "@/components/design-study/Pie";
+import { picture } from "@/components/design-study/pictures";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
-import { useOnShow } from "@/lib/use-on-show";
 import "@/components/projects/project-themes.css";
 import "./fun-room.css";
 
@@ -20,18 +20,7 @@ interface FunRoomProps {
 // The whole panel opens the design case study. The live demo keeps a button of its own.
 export function FunRoom({ place }: FunRoomProps) {
   const project = FUN_PROJECTS[0];
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const onShow = useOnShow(videoRef);
-  const clip = film("film");
   const location = place === "home" ? "home_fun" : "projects_fun";
-
-  // As on the work cards: the film plays only while a mouse rests on the panel. Touch shows the still.
-  const play = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    void videoRef.current?.play().catch(() => {});
-  };
-  const pause = () => videoRef.current?.pause();
 
   return (
     <section
@@ -50,7 +39,7 @@ export function FunRoom({ place }: FunRoomProps) {
         </p>
       </div>
 
-      <div data-project-theme={project.slug} data-sr className="fun-panel" onPointerEnter={play} onPointerLeave={pause}>
+      <div data-project-theme={project.slug} data-sr className="fun-panel">
         <div className="fun-top">
           <div className="fun-words">
             <p className="fun-pills">
@@ -104,25 +93,11 @@ export function FunRoom({ place }: FunRoomProps) {
             </div>
           </div>
 
-          {clip && (
-            <div className="fun-film">
-              <video
-                ref={videoRef}
-                muted
-                loop
-                playsInline
-                preload="none"
-                poster={onShow ? clip.poster : undefined}
-                width={clip.width}
-                height={clip.height}
-                aria-hidden="true"
-                tabIndex={-1}
-              >
-                {clip.webm && <source src={clip.webm} type="video/webm" />}
-                <source src={clip.mp4} type="video/mp4" />
-              </video>
-            </div>
-          )}
+          <Pie
+            className="fun-pie"
+            alt="The player of punkrose on a phone, cut like a pie into six slices. Each slice is the same screen in the colour of another album."
+            sizes="(min-width: 1024px) 330px, 62vw"
+          />
         </div>
 
         <div className="fun-row">

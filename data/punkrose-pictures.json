@@ -1257,13 +1257,6 @@
     ]
   },
   "films": {
-    "film": {
-      "w": 1600,
-      "h": 1000,
-      "mp4": "film.mp4",
-      "webm": "film.webm",
-      "poster": "film-poster.webp"
-    },
     "film-colour": {
       "w": 804,
       "h": 1748,
@@ -1330,5 +1323,14 @@
         357
       ]
     }
+  },
+  "pie-player": {
+    "w": 1206,
+    "h": 2622,
+    "widths": [
+      482,
+      748,
+      1206
+    ]
   }
 }

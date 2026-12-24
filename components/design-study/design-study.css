@@ -266,6 +266,158 @@ html.dark .ds-page .cs-paper,
   color: var(--pt-ink-2);
 }
 
+/* The poster: the cover picture (pie.css) and the words. On a narrow screen the words stand above the
+   picture. From 1200 px the picture takes the whole sheet, and the words lie on it as a paper note
+   with a white rim, as the stickers in the app have. */
+.ds-poster {
+  display: grid;
+  gap: clamp(24px, 4vw, 36px);
+  margin-top: clamp(22px, 3vw, 44px);
+}
+
+.ds-poster-say {
+  display: grid;
+  gap: clamp(18px, 2vw, 26px);
+  align-content: start;
+}
+
+.ds-poster-see {
+  display: grid;
+  min-width: 0;
+}
+
+.ds-poster-pie {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 340px;
+  box-shadow:
+    0 0 0 1.5px var(--ds-edge),
+    0 6px 0 0 var(--ds-lip),
+    0 30px 40px -28px var(--ds-shade);
+}
+
+/* The narrator stands in the lower right corner of the window, 372 px wide, and her bubble lies over
+   whatever is there. So the phone keeps to the left of her: --pie-free is the part of the picture
+   she can cover, and only the plain colours of the pie run under it. */
+@media (min-width: 1024px) {
+  .ds-poster-pie {
+    --pie-free: max(0px, 372px - max(var(--cs-gutter), (100vw - 1320px) / 2));
+    --pie-x: calc((100cqi - var(--pie-free)) / 2);
+    --pie-w: min(81cqh, 100cqi - var(--pie-free) - 40px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .ds-poster {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .ds-poster-say,
+  .ds-poster-see {
+    grid-area: 1 / 1;
+  }
+
+  /* As high as the window leaves under the name, so the whole record shows before the first scroll. */
+  .ds-poster-pie {
+    --say-w: clamp(380px, 37cqi, 480px);
+    --say-in: clamp(22px, 2.6cqi, 36px);
+    --pie-left: calc(var(--say-in) + var(--say-w) + 28px);
+    --pie-right: calc(100cqi - var(--pie-free) - 20px);
+    --pie-x: calc((var(--pie-left) + var(--pie-right)) / 2);
+    --pie-w: min(81cqh, var(--pie-right) - var(--pie-left));
+    aspect-ratio: auto;
+    min-height: clamp(430px, calc(100svh - 410px), 600px);
+  }
+
+  .ds-poster-say {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    justify-self: start;
+    box-sizing: border-box;
+    width: clamp(380px, 37%, 480px);
+    margin: 22px 0 28px clamp(22px, 2.6%, 36px);
+    padding: 30px 28px 26px;
+    border: 5px solid oklch(0.992 0.006 352);
+    border-radius: 30px;
+    background-color: var(--pt-field);
+    box-shadow:
+      0 6px 0 0 oklch(0.3 0.09 5 / 0.3),
+      0 26px 34px -20px oklch(0.2 0.08 5 / 0.55);
+  }
+
+  /* A strip of the app's striped tape holds the note. */
+  .ds-poster-say::before {
+    content: "";
+    position: absolute;
+    top: -17px;
+    left: 38px;
+    width: 104px;
+    height: 28px;
+    border-radius: 3px;
+    background-color: oklch(0.93 0.035 352);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 8px,
+      oklch(0.8 0.1 352 / 0.75) 8px 16px
+    );
+    box-shadow: 0 2px 5px -2px oklch(0.2 0.08 5 / 0.5);
+    rotate: -4deg;
+  }
+
+  .ds-poster-say .cs-lead {
+    font-size: clamp(1.25rem, 1.72vw, 1.5625rem);
+  }
+}
+
+/* Under the poster: what the six slices are, and the facts of the project. */
+.ds-cover-foot {
+  display: grid;
+  gap: 26px clamp(28px, 4.4vw, 72px);
+  margin-top: clamp(20px, 2.2vw, 28px);
+}
+
+@media (min-width: 1024px) {
+  .ds-cover-foot {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+}
+
+.ds-pie-words {
+  display: grid;
+  gap: 12px;
+}
+
+.ds-pie-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+  font-weight: 580;
+  line-height: 1.3;
+  color: var(--pt-ink);
+}
+
+.ds-pie-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Each colour as a small round sticker, with the white rim. */
+.ds-pie-key i {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px oklch(0.992 0.006 352);
+}
+
 /* ━━━ S: the first day beside today ━━━ */
 .ds-shift {
   display: grid;

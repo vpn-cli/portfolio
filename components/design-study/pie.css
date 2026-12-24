@@ -1,0 +1,64 @@
+/* The cover picture (Pie.tsx): one player cut into six albums, on a pie of the same six colours.
+
+   The place it stands in gives the element its size (a height, or a ratio). Inside it lies a box of
+   that size, and the phone and the slices are measured from that box (cqi and cqh are 1% of its
+   width and height). The box is its own element because a browser measures cqh wrongly on an
+   element whose height comes from min-height. The phone is as wide as the height allows, so it
+   always shows from its top to just under the record: that is 1.19 times its width. --pie-x is
+   the middle of the phone, --pie-top the room above it.
+
+   The middle of the pie is the middle of the record. Seen from the phone's top left corner that is
+   half its width across and 0.7529 of its width down: 3.5% for the metal edge and the bezel, and
+   35.5% of a screen that is 2.022 times as high as the phone is wide (phone.css, 402 x 874 pt).
+   The first cut is 24 degrees past twelve o'clock, as in the picture (scripts/punkrose-pictures.mjs). */
+
+.pie {
+  --pie-top: 3cqh;
+  --pie-w: min(72cqi, 81cqh);
+  --pie-x: 50cqi;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: clamp(18px, 2.4vw, 30px);
+  background-color: var(--pie-5);
+}
+
+.pie-box {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+}
+
+.pie-field {
+  position: absolute;
+  inset: 0;
+  /* A tenth of a degree between two colours, so the cuts are smooth lines. */
+  background-image: conic-gradient(
+    from 24deg at var(--pie-x) calc(var(--pie-top) + var(--pie-w) * 0.7529),
+    var(--pie-1) 0.05deg 59.95deg,
+    var(--pie-2) 60.05deg 119.95deg,
+    var(--pie-3) 120.05deg 179.95deg,
+    var(--pie-4) 180.05deg 239.95deg,
+    var(--pie-5) 240.05deg 299.95deg,
+    var(--pie-6) 300.05deg 359.95deg,
+    var(--pie-1) 360deg
+  );
+}
+
+.pie .pie-phone {
+  --iph-c: 0.05;
+  --iph-h: 350;
+  position: absolute;
+  top: var(--pie-top);
+  left: calc(var(--pie-x) - var(--pie-w) / 2);
+  width: var(--pie-w);
+}
+
+/* The phone stands on the colours without its coloured glow: the six slices are the light here. */
+.pie .iph-body {
+  box-shadow:
+    inset 0 0 0 0.24cqi oklch(1 0 0 / 0.36),
+    0 0.6cqi 1.6cqi oklch(0.2 0.05 350 / 0.34),
+    0 7cqi 12cqi -5cqi oklch(0.2 0.06 350 / 0.5);
+}

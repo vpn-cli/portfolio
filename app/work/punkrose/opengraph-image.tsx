@@ -4,9 +4,9 @@ import { funProject } from "@/content/fun";
 import { PROJECT_THEMES, ogFonts, ogPicture } from "@/lib/og/assets";
 
 // The link preview of the punkrose study, drawn like the previews of the four engineering studies:
-// the project's colour field, the name set large, the pills, one sentence, and the still of its film
-// running off the bottom edge.
-export const alt = `The cover of a design case study by ${siteConfig.name}: the name punkrose, one sentence about it, and three phones with the app in three album colours.`;
+// the project's colour field, the name set large, the pills, one sentence, and the cover picture running
+// off the bottom edge: the player cut like a pie into six albums (scripts/og-images.mjs).
+export const alt = `The cover of a design case study by ${siteConfig.name}: the name punkrose, one sentence about it, and the app's player on a phone, cut like a pie into six album colours.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -96,9 +96,9 @@ export default async function Image() {
         {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
         <img
           src={poster}
-          width={620}
-          height={388}
-          style={{ position: "absolute", right: 60, bottom: -44, borderRadius: 18 }}
+          width={560}
+          height={420}
+          style={{ position: "absolute", right: 60, bottom: -34, borderRadius: 22 }}
         />
 
         <div style={{ display: "flex", position: "absolute", left: 60, bottom: 38, fontSize: 19, color: theme.inkSoft }}>

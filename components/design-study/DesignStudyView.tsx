@@ -14,8 +14,8 @@ import { Chapter, Fold, HandArrow } from "@/components/case-study/CaseStudyBits"
 
 import { ActionBlocks } from "./ActionBlocks";
 import { Compare } from "./Compare";
-import { Film } from "./Film";
 import { Pic, PicSet } from "./Pic";
+import { Pie, PIE_ALBUMS } from "./Pie";
 import { picture } from "./pictures";
 import { StudySwitch } from "./StudySwitch";
 import { useStudyPage } from "./useStudyPage";
@@ -394,8 +394,9 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
               </h1>
             </div>
 
-            <div className="cs-cover-grid">
-              <div className="cs-cover-say">
+            {/* The poster: the cover picture with the words on a paper note. On a narrow screen the words stand above it. */}
+            <div className="ds-poster">
+              <div className="ds-poster-say">
                 <p data-reveal data-reveal-order="3" className="cs-tags">
                   <span className="pt-pill">
                     <span className="pt-pill-dot" aria-hidden="true" />
@@ -440,14 +441,30 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
                 </div>
               </div>
 
-              <div data-reveal data-reveal-order="6" className="cs-cover-see">
-                <div className="cs-media">
-                  <Film clip={cover.film} shape="frame" eager />
-                  <p className="cs-caption ds-stage-cap">{cover.caption}</p>
-                </div>
+              <div data-reveal data-reveal-order="6" className="ds-poster-see">
+                <Pie
+                  className="ds-poster-pie"
+                  alt={cover.alt}
+                  sizes="(min-width: 1200px) 440px, (min-width: 700px) 46vw, 72vw"
+                  eager
+                />
+              </div>
+            </div>
+
+            <div className="ds-cover-foot">
+              <div className="ds-pie-words">
+                <p className="cs-caption ds-stage-cap">{cover.caption}</p>
+                <ul className="ds-pie-key">
+                  {PIE_ALBUMS.map((album) => (
+                    <li key={album.song}>
+                      <i style={{ backgroundColor: album.colour }} aria-hidden="true" />
+                      {album.song}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              <dl className="cs-facts cs-cover-facts">
+              <dl className="cs-facts ds-cover-facts">
                 <div className="cs-fact">
                   <dt>role</dt>
                   <dd>{study.role}</dd>

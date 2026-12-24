@@ -14,7 +14,6 @@
 // saved as WebP. Each one is saved at up to three widths, so a phone does not download a computer's copy.
 // docs/case-study-captures.md says what each picture shows.
 
-import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -167,11 +166,24 @@ const PICTURES = [
   ["widget-small", top("iphone/rounded/widget-small.png"), { crop: [0, 0, 640, 860] }],
 ];
 
-// The films (NEW): each one is a short loop with no sound; the light dot in it is the finger. The films
-// of one phone are copied as they are. The wide film stands on the cover, where it loads before the first
-// scroll, so ffmpeg (on the PATH) packs it again at about half the weight.
-const FILMS = ["film", "film-colour", "film-swipe", "film-queue-drag", "film-snoopy", "film-record", "film-christmas"];
-const COVER_FILM = "film";
+// The films (NEW): each one is a short loop of one phone with no sound; the light dot in it is the finger.
+// They are copied as they are.
+const FILMS = ["film-colour", "film-swipe", "film-queue-drag", "film-snoopy", "film-record", "film-christmas"];
+
+// The cover picture: one player, cut like a pie into six albums. The six pictures are the same screen
+// with six songs, so only the colours and the record change from slice to slice. The cuts meet in the
+// middle of the record (201, 310.3 of the 402 x 874 pt screen), the first one 24 degrees past twelve
+// o'clock, and the small face in the middle is whole (from the rose player). The page draws the same six
+// slices behind the phone in CSS (components/design-study/pie.css), with the same middle and the same
+// angles, so the cuts run on from the screen onto the page.
+const PIE = {
+  name: "pie-player",
+  slices: ["phone-colour-blue-player", "phone-colour-cream-player", "phone-colour-night-player", "phone-colour-yellow-player", "phone-player", "phone-colour-green-player"],
+  face: "phone-player",
+  middle: [201 / 402, 310.3 / 874],
+  from: 24,
+  faceRadius: 31.2 / 402,
+};
 
 // The 45 stickers cut out of the sheet, as they are: small, with their own shape.
 const STICKERS = [
@@ -295,6 +307,69 @@ for (const [name, source, options] of PICTURES) {
   if (wanted(name)) await make(name, source, options);
 }
 
+// Each pixel takes the picture of the slice it lies in. Half a pixel from a cut it is a mix of the two
+// neighbours, so the cuts are smooth lines.
+async function makePie() {
+  const files = [...PIE.slices, PIE.face].map((file) => fresh(`${file}.png`));
+  const lost = files.filter((file) => !existsSync(file));
+  if (lost.length) {
+    missing.push(...lost.map((file) => `${PIE.name}: ${file}`));
+    return;
+  }
+  const { width, height } = await sharp(files[0]).metadata();
+  const raw = [];
+  for (const file of files) raw.push(await sharp(file).resize(width, height, { fit: "fill" }).removeAlpha().raw().toBuffer());
+  const face = raw[raw.length - 1];
+  const out = Buffer.alloc(width * height * 3);
+  const cx = PIE.middle[0] * width;
+  const cy = PIE.middle[1] * height;
+  const rim = PIE.faceRadius * width;
+  const count = PIE.slices.length;
+  const span = 360 / count;
+  const rad = Math.PI / 180;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const dx = x + 0.5 - cx;
+      const dy = y + 0.5 - cy;
+      const far = Math.hypot(dx, dy);
+      // Degrees clockwise from twelve o'clock, counted from the first cut.
+      const turn = (((Math.atan2(dx, -dy) / rad - PIE.from) % 360) + 360) % 360;
+      const slice = Math.min(count - 1, Math.floor(turn / span));
+      const into = turn - slice * span;
+      const before = far * Math.sin(into * rad);
+      const after = far * Math.sin((span - into) * rad);
+      let other = slice;
+      let share = 1;
+      if (before < 0.5) {
+        other = (slice + count - 1) % count;
+        share = 0.5 + before;
+      } else if (after < 0.5) {
+        other = (slice + 1) % count;
+        share = 0.5 + after;
+      }
+      // The face in the middle is one picture, whole.
+      const inFace = Math.min(1, Math.max(0, rim - far + 0.5));
+      const at = (y * width + x) * 3;
+      for (let c = 0; c < 3; c++) {
+        const cut = raw[slice][at + c] * share + raw[other][at + c] * (1 - share);
+        out[at + c] = Math.round(face[at + c] * inFace + cut * (1 - inFace));
+      }
+    }
+  }
+  const largest = width;
+  const widths = widthsFor(largest);
+  for (const size of widths) {
+    await sharp(out, { raw: { width, height, channels: 3 } })
+      .resize({ width: size, kernel: "lanczos3" })
+      .webp({ quality: 84, effort: 5, smartSubsample: true })
+      .toFile(join(OUT, `${PIE.name}-${size}.webp`));
+  }
+  list[PIE.name] = { w: largest, h: height, widths: widths.sort((a, b) => a - b) };
+  console.log(`${PIE.name}  ${largest} x ${height}  [${widths.join(", ")}]`);
+}
+
+if (wanted(PIE.name)) await makePie();
+
 if (wanted("sticker-")) {
   const stickers = {};
   mkdirSync(join(OUT, "stickers"), { recursive: true });
@@ -327,12 +402,6 @@ if (wanted("film")) {
     const { width, height } = await sharp(poster).metadata();
     for (const file of [`${name}.mp4`, `${name}.webm`, `${name}-poster.webp`]) {
       if (existsSync(fresh(file))) copyFileSync(fresh(file), join(OUT, file));
-    }
-    if (name === COVER_FILM) {
-      const from = fresh(`${name}.mp4`);
-      const quiet = ["-y", "-v", "error", "-i", from, "-an", "-pix_fmt", "yuv420p"];
-      execFileSync("ffmpeg", [...quiet, "-c:v", "libvpx-vp9", "-crf", "38", "-b:v", "0", "-row-mt", "1", "-deadline", "good", "-cpu-used", "1", "-g", "150", join(OUT, `${name}.webm`)]);
-      execFileSync("ffmpeg", [...quiet, "-c:v", "libx264", "-crf", "25", "-preset", "veryslow", "-movflags", "+faststart", join(OUT, `${name}.mp4`)]);
     }
     films[name] = {
       w: width,

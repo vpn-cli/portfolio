@@ -168,7 +168,8 @@ export interface DesignStudy {
   stack: string[];
   links: { demo: string; repo: string; demoNote: string };
   metrics: StudyMetric[];
-  cover: { film: Film; caption: string };
+  /** The cover picture is drawn by components/design-study/Pie.tsx: one player, cut into six albums. */
+  cover: { alt: string; caption: string };
   situation: {
     heading: string;
     summary: string;
@@ -277,13 +278,9 @@ export const punkrose: DesignStudy = {
     },
   ],
   cover: {
-    film: {
-      name: "film",
-      label:
-        "Three phones with punkrose in three album colours. On the blue one a finger holds a song in the queue and moves it down. On the rose one the player opens from the small player and a finger swipes it away again. On the yellow one a thumb holds Snoopy and slides to Queue.",
-    },
+    alt: "The player of punkrose on a phone, cut like a pie into six slices. Each slice is the same screen with another song playing: light blue, sand, deep blue, yellow, rose and green. The record in the middle is cut the same way, and the small face on it is whole. Behind the phone the same six colours run on to the edges of the picture.",
     caption:
-      "Three phones, three albums, three gestures: moving a song in the queue, opening the player and swiping it away, and Snoopy's menu. The light dot is the finger.",
+      "One player, cut like a pie into six songs. The layout is the same in every slice. Only the colour changes, and the app takes it from the album cover. Clockwise from the top right:",
   },
 
   situation: {
