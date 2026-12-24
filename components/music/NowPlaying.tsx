@@ -113,8 +113,7 @@ function Progress({ progressMs, fetchedAt, durationMs }: { progressMs: number; f
 
 interface NowPlayingProps {
   className?: string;
-  // "feature" is the band on the home page. It keeps its place while the song loads and when there
-  // is none to show, and its children make a second column beside the song.
+  // "feature" is the band on the home page. Its children make a second column beside the song.
   variant?: "card" | "feature";
   children?: React.ReactNode;
 }
@@ -224,7 +223,18 @@ export function NowPlaying({ className = "", variant = "card", children }: NowPl
       </div>
     );
   }
-  if (!data || !track) return null;
+  // The card holds its place while the song loads and when there is none, so the cards after it never move.
+  if (!data || !track) {
+    return (
+      <div className={`np-card ${className}`} data-state={data?.status ?? "loading"}>
+        <span className="np-head">
+          <SiSpotify aria-hidden="true" />
+          Spotify
+        </span>
+        {data && <p className="np-quiet">Nothing is playing right now.</p>}
+      </div>
+    );
+  }
 
   return (
     <a
