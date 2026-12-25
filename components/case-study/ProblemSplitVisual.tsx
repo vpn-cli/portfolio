@@ -62,7 +62,7 @@ const SPLIT: Record<string, { before: (step: number) => SplitSide; after: SplitS
       rowLeft: "500-Seq Dedupe + Coalescing",
       rowRight: "98.649% ≤ 400ms",
       line: "1,000 gap requests = 1 Postgres query",
-      foot: "0.0ms server event-loop lag",
+      foot: "5,000 test clients on two servers",
     },
   },
   "stream-mart": {

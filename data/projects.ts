@@ -739,7 +739,7 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
     slug: "sockets",
     title: "Sportz",
     hookPitch:
-      "I scaled a WebSocket sports engine across multiple Node.js instances with Redis 7 Pub/Sub, zero-duplicate Docker-pause recovery, and stampede-coalesced gap replay.",
+      "I scaled a WebSocket sports engine across multiple Node.js instances with Redis 7 Pub/Sub, recovery from a Redis pause without repeated messages in the test, and stampede-coalesced gap replay.",
     tagline:
       "A horizontally scaled WebSocket sports broadcasting engine verified across 625,000 deliveries with Redis 7 Pub/Sub and stampede-coalesced replay.",
     category: "Distributed Systems & Real-Time",
@@ -747,7 +747,7 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
     role: "Backend & Systems Engineer",
     timeline: "Mar 2025 to Apr 2025",
     stack: [
-      "Node.js 24",
+      "Node.js",
       "Express 5",
       "ws",
       "Redis 7 (Pub/Sub & Hashes)",
@@ -777,19 +777,19 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
         value: "0 / 625k",
         label: "Undelivered messages",
         howMeasured:
-          "README.md 5-run benchmark: 2 instances × 5,000 WebSocket clients × 25 rounds × 5 runs = 625,000 expected deliveries; 0 missed within 2.0s window.",
+          "README.md 5-run benchmark: 2 instances × 5,000 WebSocket clients × 25 rounds × 5 runs = 625,000 expected deliveries; 0 missed within 2.0s window. Reaction messages, everything on one laptop.",
       },
       {
         value: "98.649%",
         label: "Deliveries ≤ 400ms SLA",
         howMeasured:
-          "README.md: 616,554 of 625,000 deliveries arrived within 400ms across 5 runs (Runs 4 & 5: 100.0%; p50 ≈ 26ms; 0.0ms server event-loop lag).",
+          "README.md: 616,554 of 625,000 deliveries arrived within 400ms across 5 runs (Runs 4 & 5: 100.0%). Reaction messages, everything on one laptop.",
       },
       {
         value: "1 / 1,000",
         label: "Gap replay DB coalescing",
         howMeasured:
-          "sportz-websockets-main/src/ws/server.js: inFlightReplayQueries deduplicates concurrent (matchId, lastSeq) requests so 1,000 clients trigger 1 Postgres query.",
+          "sportz-websockets-main/src/ws/server.js: inFlightReplayQueries deduplicates concurrent (matchId, lastSeq) requests so 1,000 clients trigger 1 Postgres query (in CI, one server; the test accepts 2).",
       },
     ],
     situation: {
@@ -815,7 +815,7 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
             "Await Redis channel subscription before acking subscribed, fan out via sportz:match:id & sportz:global, and sync reactions with atomic HINCRBY.",
         },
         {
-          title: "Zero-Duplicate Degraded & Gap Replay",
+          title: "Deduped Local Fallback & Gap Replay",
           target: "500-seq FIFO ring + 1-query coalescing",
           detail:
             "Fall back to local broadcast during Redis outages, dedupe returning Redis frames via recentlyBroadcastSeq, and coalesce concurrent gap-replay DB queries.",
@@ -906,14 +906,14 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
             stage: "3. Pause Shield",
             component: "recentlyBroadcastSeq (500 FIFO)",
             mechanism: "Degrades to local broadcast; skips returning Redis seqs",
-            guarantee: "0 duplicates across 2 instances on docker unpause",
+            guarantee: "No duplicate in the pause test (one event, two servers)",
             highlight: true,
           },
           {
             stage: "4. Gap Recovery",
             component: "inFlightReplayQueries Map",
             mechanism: "Coalesces concurrent (matchId, lastSeq) queries; >200 → snapshot",
-            guarantee: "1,000 reconnecting clients = 1 Postgres query",
+            guarantee: "1,000 reconnecting clients = 1 Postgres query (in CI, one server; the test accepts 2)",
           },
         ],
         branchNote: {
@@ -926,15 +926,15 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
         id: "sportz-latency-split",
         kind: "latency-anatomy",
         figureNumber: "Figure 3",
-        title: "625,000-Delivery Latency Buckets & Server Event-Loop Telemetry",
+        title: "625,000-Delivery Latency Buckets",
         caption:
           "Distribution of all 625,000 deliveries across the 2.0-second window on a single Ryzen 7 6800H host running 2 server instances, Redis 7, and 5,000 sockets.",
-        source: "vpn-cli/sportz README.md · perf_hooks.monitorEventLoopDelay",
+        source: "vpn-cli/sportz README.md",
         totalLabel: "Aggregate ≤400ms SLA (616,554 / 625,000)",
         totalValue: "98.649%",
         segments: [
           {
-            label: "≤ 400ms On-Time SLA (p50 ≈ 26ms)",
+            label: "≤ 400ms On-Time SLA",
             valueDisplay: "616,554 msgs",
             sharePct: 98.65,
             detail: "Delivered cleanly within 400ms target across all 5 runs",
@@ -957,9 +957,9 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
         ],
         callouts: [
           {
-            label: "Server Event-Loop Lag",
-            value: "0.0ms",
-            detail: "Pre-serialized JSON frames kept libuv lag <0.5ms on both servers.",
+            label: "Strings per Message",
+            value: "1, not 2,000",
+            detail: "One text for a whole room. In my 2,000-socket test it was not faster.",
           },
           {
             label: "Instance Tail Split",
@@ -975,9 +975,9 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
       },
     ],
     result: {
-      heading: "Zero dropped messages across 625,000 deliveries and horizontally scaled resilience",
+      heading: "All 625,000 test deliveries arrived, across two servers",
       summary:
-        "Sportz evolved from a single-process WebSocket server into a multi-instance Redis-backed cluster with proven 5,000-client delivery, zero-duplicate pause recovery, and stampede-proof replay.",
+        "Sportz evolved from a single-process WebSocket server into a multi-instance Redis-backed cluster tested with 5,000 clients, a pause of Redis, and 1,000 replay requests at once.",
       outcomes: [
         {
           metric: "Horizontal Delivery Reliability",
@@ -988,13 +988,13 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
         {
           metric: "Gap-Replay DB Load",
           before: "N reconnecting clients = N Postgres queries",
-          after: "1,000 concurrent gap requests coalesced into 1 Postgres query",
+          after: "1,000 concurrent gap requests coalesced into 1 Postgres query (in CI, one server; the test accepts 2)",
           source: "inFlightReplayQueries (server.js)",
         },
         {
           metric: "Outage & Security Posture",
           before: "Redis drop or Arcjet error risked blind spots",
-          after: "500-seq FIFO dedupe (0 dups on unpause) + fail-open arcjetErrors",
+          after: "500-seq FIFO dedupe + Arcjet errors let traffic through",
           source: "vitest & outage suite",
         },
       ],
@@ -1038,14 +1038,18 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
         codeSnippet: {
           filename: "sportz-websockets-main/src/routes/matches.js",
           language: "javascript",
-          code: `router.post('/:id/score', async (req, res) => {
-  const matchId = parseInt(req.params.id);
-  const { homeScore, awayScore } = scoreSchema.parse(req.body);
-  await db.update(matches)
-    .set({ homeScore, awayScore, updatedAt: new Date() })
-    .where(eq(matches.id, matchId));
-  broadcastScoreUpdate(matchId, { homeScore, awayScore });
-  res.json({ success: true });
+          code: `matchRouter.patch('/:id/score', async (req, res) => {
+  const paramsParsed = matchIdParamSchema.safeParse(req.params);
+  const bodyParsed = updateScoreSchema.safeParse(req.body);
+  // ... 400 for a bad id or body, 404 for an unknown match
+  if (existing.status !== MATCH_STATUS.LIVE) {
+    return res.status(409).json({ error: 'Match is not live' });
+  }
+  const [updated] = await db.update(matches)
+    .set({ homeScore: bodyParsed.data.homeScore, awayScore: bodyParsed.data.awayScore })
+    .where(eq(matches.id, matchId)).returning();
+  // ... then broadcastScoreUpdate() tells every watcher
+  res.json({ data: updated });
 });`,
           explanation:
             "Validates incoming score updates and triggers global cluster fanout; automated ingestor deduplicates unchanged scores.",
@@ -1148,7 +1152,7 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
       {
         chosenOver: "Chose Redis 7 Pub/Sub + 500-seq FIFO ring buffer over single-node isolation",
         tradeoffSummary:
-          "Scales across multiple Node instances with 0 duplicates on unpause, within a 500-seq outage window.",
+          "Scales across multiple Node instances and drops late repeats, for the last 500 events of a match.",
         optionsConsidered: [
           "Single-instance in-memory Map only",
           "Redis Pub/Sub with unguarded local fallback",
@@ -1184,20 +1188,20 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
         problemFaced:
           "An upstream Arcjet outage or missing User-Agent header should not take down live match delivery for legitimate spectators.",
         fullReasoning:
-          "Logging non-ALLOW/ERROR decisions loudly while incrementing arcjetErrors on GET /health keeps availability at 100% while preserving observability.",
+          "Logging non-ALLOW/ERROR decisions loudly while incrementing arcjetErrors on GET /health lets traffic through when Arcjet answers with an error. If the call itself fails in production, the request gets a 503.",
       },
       {
         chosenOver: "Chose pre-serialized broadcast buffers over per-client JSON.stringify",
         tradeoffSummary:
-          "Keeps server event-loop lag at 0.0ms across 5,000 sockets, requiring uniform frame envelopes.",
+          "One text for a whole room, not one for each watcher. The price: every watcher gets the same envelope.",
         optionsConsidered: [
           "Serialize JSON individually inside the ws.clients loop",
           "Serialize once per broadcast and stream identical string buffer",
         ],
         problemFaced:
-          "Calling JSON.stringify 5,000 times per event saturates the Node event loop during scoring bursts.",
+          "Making the same text once for each watcher is wasted work.",
         fullReasoning:
-          "Serializing once before iterating subscribers kept libuv event-loop lag at 0.0ms across all 625,000 benchmark deliveries.",
+          "One text before the loop, not 2,000 for a round. In my measurement the delivery time stayed the same, so I keep it because it is simpler, not because it is faster.",
       },
     ],
     bugsClaim: "Four concurrency and security bugs caught in testing",
