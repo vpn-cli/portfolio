@@ -434,7 +434,7 @@ export const punkroseSystem: SystemStudy = {
         ],
         lanes: [
           { ends: ["browser", "server"], from: { side: "bottom", at: 0.634 }, to: { x: 24, y: -66 }, gap: 30, bow: 12, chars: 9 },
-          { ends: ["browser", "server"], via: "side", from: { side: "bottom", at: 0.758 }, to: { side: "top", at: 0.4375 }, gap: 22, bow: -8, chars: [7, 6], nudge: [[0, -36], [-7, 0]] },
+          { ends: ["browser", "server"], via: "side", from: { side: "bottom", at: 0.742 }, to: { side: "top", at: 0.4 }, gap: 22, bow: -8, chars: [7, 6], nudge: [[0, -36], [-7, 0]] },
           { ends: ["server", "spotify"], from: { side: "left", at: 0.0838 }, to: { side: "right", at: 0.39 }, gap: 34, bow: -10, chars: 12, nudge: [[-7, 2], null] },
           { ends: ["server", "lrclib"], from: { side: "left", at: 0.4012 }, to: { side: "right", at: 0.5 }, gap: 34, bow: -10, chars: 12, nudge: [[-5, 0], null] },
           { ends: ["server", "redis"], from: { side: "left", at: 0.6662 }, to: { side: "right", at: 0.85 }, gap: 34, bow: 10, chars: 12, nudge: [null, [6, 0]], stamp: [[98, -12], [92, -12]] },
@@ -444,25 +444,26 @@ export const punkroseSystem: SystemStudy = {
         asides: [{ x: 90, y: 456, text: ONE_DOOR, chars: 13, hue: "rose" }],
       },
       // The small drawing for the design page: names only, and the first journey.
+      // The browser's name stands under it, so the sound can arrive at its upper edge.
       mini: {
         w: 680,
-        h: 340,
+        h: 348,
         places: [
-          { id: "browser", x: 16, y: 118, w: 138, h: 150 },
-          { id: "server", x: 262, y: 104, w: 168, h: 112, door: { x: 12, w: 40, h: 62 } },
-          { id: "redis", x: 250, y: 262, rx: 36, words: "right" },
-          { id: "postgres", x: 420, y: 252, rx: 30, tall: 36, words: "right" },
+          { id: "browser", x: 28, y: 96, w: 138, h: 150, words: "under" },
+          { id: "server", x: 262, y: 104, w: 168, h: 104, door: { x: 12, w: 40, h: 58 } },
+          { id: "redis", x: 250, y: 270, rx: 36, words: "right", logos: false },
+          { id: "postgres", x: 420, y: 274, rx: 30, tall: 36, words: "right", logos: false },
           { id: "spotify", x: 596, y: 84, rx: 66, ry: 44 },
           { id: "lrclib", x: 596, y: 214, rx: 66, ry: 44 },
         ],
         lanes: [
           { ends: ["browser", "server"], from: { side: "right", at: 0.42 }, to: { side: "left", at: 0.66 }, gap: [40, 34], bow: 14 },
-          { ends: ["server", "redis"], from: { side: "bottom", at: 0.2 }, to: { side: "top", at: 0.5 }, gap: 26, bow: -8 },
+          { ends: ["server", "redis"], from: { side: "bottom", at: 0.2 }, to: { side: "top", at: 0.5 }, gap: 30, bow: -8 },
           { ends: ["server", "postgres"], from: { side: "bottom", at: 0.8 }, to: { side: "top", at: 0.5 }, gap: 26, bow: 8 },
           { ends: ["server", "spotify"], from: { side: "right", at: 0.3 }, to: { side: "left", at: 0.6 }, gap: 26, bow: 10 },
           { ends: ["server", "lrclib"], from: { side: "right", at: 0.75 }, to: { side: "left", at: 0.45 }, gap: 26, bow: 10 },
         ],
-        threads: [{ ends: ["spotify", "browser"], from: [-58, -22], to: [120, -8], pull: [[-70, -50], [110, -70]], hue: "green", music: true }],
+        threads: [{ ends: ["spotify", "browser"], from: [-58, -22], to: [100, -8], pull: [[-70, -50], [40, -70]], hue: "green", music: true }],
       },
       journeys: [
         {
