@@ -282,8 +282,6 @@ export interface DesignStudy {
       jobs: { id: "sleep" | "search" | "next" | "toast"; label: string; shot: Shot }[];
       /** The stickers that stand on the cover when the song changes: six at a time, and a button for six more. */
       greeters: { label: string; more: string; back: string; alt: string; sets: string[][] };
-      /** Whose the characters are. Small, at the foot of the sheet. */
-      credit: string;
     };
     /** The page behind a shared link, in a computer window and on a phone, with 30 songs to choose from
      *  (data/punkrose-share.json has their names and the colours of their pages). */
@@ -1039,7 +1037,6 @@ export const punkrose: DesignStudy = {
           ["headphones-pink-record", "happy-dance", "strawberries", "headphones-mauve-record", "banana", "pompoms"],
         ],
       },
-      credit: "Snoopy © Peanuts Worldwide LLC · Hello Kitty © Sanrio · fan project, not for sale",
     },
     share: {
       heading: "Someone picked this song for you",

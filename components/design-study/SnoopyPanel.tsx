@@ -98,8 +98,6 @@ export function SnoopyPanel({
               <div className="dp-jobs-col">{column(["search", "next", "toast"])}</div>
             </div>
           </PicSet>
-
-          <p className="dp-credit">{panel.credit}</p>
         </div>
 
         <div className="dp-more">
