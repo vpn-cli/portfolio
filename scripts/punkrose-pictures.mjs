@@ -144,14 +144,13 @@ const PICTURES = [
   ["loading-after", cs("loading/after.png"), { max: 1500 }],
   ["start-before", cs("start/before-phone.png")],
   ["start-after", cs("start/after-iphone.png")],
-  ["state-search", cs("stickers/search-error.png"), { crop: [0, 0, 780, 560] }],
-  ["state-next", cs("stickers/next-empty.png"), { crop: [0, 1180, 780, 508] }],
 
-  // ── The stickers at work ──
+  // ── The stickers at work: each picture is one card of the app, cut at its own edge ──
   ["sticker-change", cs("stickers/song-change.png")],
   ["job-sleep", cs("stickers/sleep.png"), { crop: [0, 960, 780, 728] }],
-  ["job-toast", cs("stickers/toast.png"), { crop: [0, 1130, 780, 420] }],
-  ["job-memories", cs("stickers/memories.png"), { crop: [0, 130, 780, 880] }],
+  ["job-search", cs("stickers/search-error.png"), { crop: [90, 160, 600, 262] }],
+  ["job-next", cs("stickers/next-empty.png"), { crop: [191, 1487, 430, 139] }],
+  ["job-toast", cs("stickers/toast.png"), { crop: [33, 1263, 712, 101] }],
 
   // ── The faults: before and after ──
   ["lyrics-flat", cs("lyrics/before-phone.png")],

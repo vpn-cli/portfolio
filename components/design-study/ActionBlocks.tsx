@@ -310,17 +310,6 @@ function States({ block }: { block: Of<"states"> }) {
           </div>
         </PicSet>
       </div>
-
-      <PicSet shots={block.small.map((state) => state.shot)}>
-        <div className="ds-row cs-rise" data-watch>
-          {block.small.map(({ label, shot }) => (
-            <figure key={shot.name} className="ds-row-item" style={grow(shot)}>
-              <Pic shot={shot} sizes="(min-width: 1100px) 450px, (min-width: 700px) 46vw, 92vw" />
-              <figcaption className="cs-hand ds-cap">{label}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </PicSet>
     </section>
   );
 }
@@ -329,58 +318,45 @@ function States({ block }: { block: Of<"states"> }) {
 // comes out the same on every visit.
 const TILTS = [-7, 4, -3, 8, -5, 2, 6, -8, 3, -2, 7, -6, 5, -4, 1];
 
-function Stickers({ block }: { block: Of<"stickers"> }) {
+// Under the sheet with Snoopy's jobs: all 45 cut stickers, where the 35 work, and what changed at a song change.
+export function StickersNotes({ block }: { block: Of<"stickers"> }) {
   const later = new Set(block.later);
   const atWork = block.all.length - block.later.length;
 
   return (
-    <section id={block.id} aria-label="The stickers" className="cs-block">
-      <BlockIntro hand={block.hand} heading={block.heading} say={block.say} />
+    <div className="cs-block ds-stick">
+      <div className="ds-stick-main">
+        <p className="cs-say">{block.say}</p>
 
-      <figure className="cs-tile ds-wall cs-rise" data-watch>
-        <div className="ds-wall-grid" role="img" aria-label={`${block.all.length} stickers: ${atWork} at work in the app, ${later.size} kept for later`}>
-          {block.all.map((name, at) => {
-            const cut = sticker(name);
-            if (!cut) return null;
-            return (
-              <span
-                key={name}
-                data-later={later.has(name) || undefined}
-                style={{ "--tilt": `${TILTS[at % TILTS.length]}deg`, "--ratio": (cut.width / cut.height).toFixed(3) } as CSSProperties}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={cut.src} width={cut.width} height={cut.height} alt="" loading="lazy" decoding="async" draggable={false} />
-              </span>
-            );
-          })}
-        </div>
-        <figcaption className="cs-hand ds-cap">{block.wallNote}</figcaption>
-      </figure>
-
-      <PicSet shots={[block.change.shot, ...block.jobs.map((job) => job.shot)]}>
-        <div className="ds-jobs cs-rise" data-watch>
-          <figure className="ds-jobs-sheet">
-            <Pic shot={block.change.shot} sizes="(min-width: 1100px) 300px, (min-width: 700px) 36vw, 80vw" />
-            <figcaption className="cs-text">{block.change.text}</figcaption>
-          </figure>
-          <div className="ds-rows ds-jobs-list">
-            {[block.jobs.filter((job) => ratioOf(job.shot) > 1.6), block.jobs.filter((job) => ratioOf(job.shot) <= 1.6)]
-              .filter((row) => row.length > 0)
-              .map((row) => (
-                <div key={row[0].shot.name} className="ds-row">
-                  {row.map(({ label, shot }) => (
-                    <figure key={shot.name} className="ds-row-item" style={grow(shot)}>
-                      <Pic shot={shot} sizes="(min-width: 1100px) 520px, (min-width: 700px) 54vw, 92vw" />
-                      <figcaption className="cs-hand ds-cap">{label}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              ))}
+        <figure className="cs-tile ds-wall cs-rise" data-watch>
+          <div className="ds-wall-grid" role="img" aria-label={`${block.all.length} stickers: ${atWork} at work in the app, ${later.size} kept for later`}>
+            {block.all.map((name, at) => {
+              const cut = sticker(name);
+              if (!cut) return null;
+              return (
+                <span
+                  key={name}
+                  data-later={later.has(name) || undefined}
+                  style={{ "--tilt": `${TILTS[at % TILTS.length]}deg`, "--ratio": (cut.width / cut.height).toFixed(3) } as CSSProperties}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={cut.src} width={cut.width} height={cut.height} alt="" loading="lazy" decoding="async" draggable={false} />
+                </span>
+              );
+            })}
           </div>
-        </div>
-      </PicSet>
-      <p className="cs-small">{block.source}</p>
-    </section>
+            <figcaption className="cs-hand ds-cap">{block.wallNote}</figcaption>
+        </figure>
+
+        <p className="cs-text">{block.where}</p>
+        <p className="cs-small">{block.source}</p>
+      </div>
+
+      <figure className="ds-jobs-sheet cs-rise" data-watch>
+        <Pic shot={block.change.shot} sizes="(min-width: 700px) 290px, 80vw" />
+        <figcaption className="cs-text">{block.change.text}</figcaption>
+      </figure>
+    </div>
   );
 }
 
@@ -435,9 +411,10 @@ export function ActionBlocks({ blocks }: { blocks: ActionBlock[] }) {
     <>
       {blocks.map((block) => {
         switch (block.kind) {
-          // These two are sheets of their own (Panels.tsx).
+          // These are sheets of their own (Panels.tsx, SnoopyPanel.tsx).
           case "materials":
           case "colour":
+          case "stickers":
             return null;
           case "choices":
             return <Choices key={block.id} block={block} />;
@@ -445,8 +422,6 @@ export function ActionBlocks({ blocks }: { blocks: ActionBlock[] }) {
             return <Gestures key={block.id} block={block} />;
           case "states":
             return <States key={block.id} block={block} />;
-          case "stickers":
-            return <Stickers key={block.id} block={block} />;
           case "seasons":
             return <Seasons key={block.id} block={block} />;
           case "faults":

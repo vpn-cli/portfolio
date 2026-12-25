@@ -1039,9 +1039,18 @@ html.dark .ds-page .ds-wall {
   opacity: 0.3;
 }
 
-.ds-jobs {
+/* Under the sheet with Snoopy's jobs: the wall of all 45 and the words on the left, the sheet of the
+   song changes as a narrow column on the right. */
+.ds-page .ds-stick {
   display: grid;
-  gap: 28px var(--ds-gap);
+  gap: 30px clamp(24px, 3.4vw, 48px);
+}
+
+.ds-stick-main {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-gap);
+  min-width: 0;
 }
 
 .ds-jobs-sheet {
@@ -1050,11 +1059,12 @@ html.dark .ds-page .ds-wall {
   align-content: start;
   justify-self: center;
   width: min(100%, 290px);
+  margin: 0;
 }
 
-@container ds-block (min-width: 760px) {
-  .ds-jobs {
-    grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+@container dp (min-width: 860px) {
+  .ds-page .ds-stick {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 290px);
     align-items: start;
   }
 }

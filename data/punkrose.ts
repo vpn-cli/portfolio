@@ -129,7 +129,6 @@ export type ActionBlock =
       say: string;
       loading: { title: string; text: string; before: Shot; after: Shot; source: string };
       start: { title: string; text: string; before: Shot; after: Shot };
-      small: { label: string; shot: Shot }[];
     }
   | {
       kind: "stickers";
@@ -141,7 +140,8 @@ export type ActionBlock =
       all: string[];
       later: string[];
       wallNote: string;
-      jobs: { label: string; shot: Shot }[];
+      /** Where the 35 work, counted in the app's list of stickers. */
+      where: string;
       change: { text: string; shot: Shot };
       source: string;
     }
@@ -265,6 +265,15 @@ export interface DesignStudy {
       /** The whole cut picture in words, for a screen reader. */
       alt: string;
       cuts: { album: AlbumName; song: string; artist: string; shot: Shot }[];
+    };
+    /** Snoopy's jobs: real parts of the app, each with a sticker at work. The cards lie on the sheet as they are. */
+    snoopy: {
+      heading: string;
+      jobs: { id: "sleep" | "search" | "next" | "toast"; label: string; shot: Shot }[];
+      /** The stickers that stand on the cover when the song changes: six at a time, and a button for six more. */
+      greeters: { label: string; more: string; back: string; alt: string; sets: string[][] };
+      /** Whose the characters are. Small, at the foot of the sheet. */
+      credit: string;
     };
     /** The page behind a shared link, in a computer window and on a phone, with 30 songs to choose from
      *  (data/punkrose-share.json has their names and the colours of their pages). */
@@ -923,6 +932,58 @@ export const punkrose: DesignStudy = {
         },
       ],
     },
+    snoopy: {
+      heading: "35 stickers of Snoopy, each with a job",
+      jobs: [
+        {
+          id: "sleep",
+          label: "Says good night",
+          shot: sample(
+            "job-sleep",
+            "The sleep timer",
+            "The sleep timer: Snoopy in a nightcap sits beside the words Stop the music in, over buttons for 15, 30 and 45 minutes, 1 hour, and the end of this song."
+          ),
+        },
+        {
+          id: "search",
+          label: "Frowns when a search fails",
+          shot: sample(
+            "job-search",
+            "A search that failed",
+            "A card of the search page: Snoopy stands with his hands on his hips and frowns, over the words Error searching. Please try again!"
+          ),
+        },
+        {
+          id: "next",
+          label: "Sleeps when nothing is next",
+          shot: sample(
+            "job-next",
+            "Nothing is next",
+            "The small card for the next song when the queue is empty: Snoopy sleeps under a pink blanket beside the words Next, Nothing yet."
+          ),
+        },
+        {
+          id: "toast",
+          label: "Dances when you save a song",
+          shot: sample(
+            "job-toast",
+            "Added to a playlist",
+            "A dark message: a small dancing Snoopy, the words Added to Late Night Vibes, and an Undo button."
+          ),
+        },
+      ],
+      greeters: {
+        label: "Six of the 16 that greet a new song",
+        more: "six more",
+        back: "the first six",
+        alt: "Six Snoopy stickers of the 16 that stand on the cover, one after the other, when the song changes.",
+        sets: [
+          ["guitar", "skateboard", "cookie", "pink-dino", "cat-suit", "sunflower"],
+          ["headphones-pink-record", "happy-dance", "strawberries", "headphones-mauve-record", "banana", "pompoms"],
+        ],
+      },
+      credit: "Snoopy © Peanuts Worldwide LLC · Hello Kitty © Sanrio · fan project, not for sale",
+    },
     share: {
       heading: "Someone picked this song for you",
       text: "A press on Share makes a link. The page behind it needs no login. It shows a record, the song and two buttons: the song comes first, my app second.",
@@ -1301,7 +1362,7 @@ export const punkrose: DesignStudy = {
       id: "states",
       hand: "the quiet states",
       heading: "The states that nobody looks at",
-      say: "Loading, the first screen, a search that failed, an empty queue. Each is seen for a second, and together they decide whether the rest feels finished.",
+      say: "Loading and the first screen. Each is seen for a moment, and together they decide whether the rest feels finished.",
       loading: {
         title: "No empty page while it loads",
         text: "Kitty showed for under a second, and then came an empty pink page until the app was ready. Now Kitty becomes a sticker, a record slides out and turns, and at the end Kitty flies to her place at the top left. The loading picture ends as a part of the app, so the start feels like one movement.",
@@ -1332,24 +1393,6 @@ export const punkrose: DesignStudy = {
           "The first screen after, on the iPhone simulator: the words Put a record on, a large rose record with Kitty looking over its edge and a tonearm, and one Connect Spotify button at the bottom."
         ),
       },
-      small: [
-        {
-          label: "the search failed",
-          shot: sample(
-            "state-search",
-            "The search failed",
-            "The search page after a failed search: Snoopy stands with his arms down over the words Error searching. Please try again."
-          ),
-        },
-        {
-          label: "nothing is next",
-          shot: sample(
-            "state-next",
-            "Nothing is next",
-            "The bottom of the player when the queue is empty: the ticket shows a sleeping Snoopy and the words Next, Nothing yet."
-          ),
-        },
-      ],
     },
     {
       kind: "stickers",
@@ -1417,32 +1460,8 @@ export const punkrose: DesignStudy = {
         "weights",
       ],
       wallNote: "All 45, as the script cut them. The 10 pale ones wait for a job.",
-      jobs: [
-        {
-          label: "a nightcap for the sleep timer",
-          shot: sample(
-            "job-sleep",
-            "Sleep timer",
-            "The sleep timer: Snoopy in a nightcap sits beside the words Stop the music in, over buttons for 15, 30 and 45 minutes, 1 hour, and the end of this song."
-          ),
-        },
-        {
-          label: "flowers and hearts on the memory cards",
-          shot: sample(
-            "job-memories",
-            "Memory cards",
-            "Two memory cards: each has a note in quotation marks, a photo of the album, a date, and a small Snoopy sticker in its corner."
-          ),
-        },
-        {
-          label: "a small one when a song is saved",
-          shot: sample(
-            "job-toast",
-            "Added to a playlist",
-            "A dark message over Home: a small Snoopy, the words Added to Late Night Vibes, and an Undo button."
-          ),
-        },
-      ],
+      where:
+        "Of the 35 at work, 12 lie on the memory cards and 8 belong to the holidays. The other 15 have jobs like the ones above: a song change, a message, the sleep timer.",
       change: {
         text: "At a song change there are now 16 Snoopys instead of 4, and 5 more in winter. He stands in front of the cover, so the cover no longer cuts off his head.",
         shot: sample(
@@ -1452,7 +1471,7 @@ export const punkrose: DesignStudy = {
         ),
       },
       source:
-        "The 27 new files together have 356 KB, and each one loads only when it is needed (commit 74cad8c). A test checks that every name has a file.",
+        "The 27 new files together have 356 KB, and each one loads only when it is needed (commit 74cad8c). A test checks that every name has a file. The 35 are counted in the app's list, src/components/music/stickerConfig.ts.",
     },
     {
       kind: "seasons",

@@ -29,6 +29,7 @@ import {
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
 import { SharePanel } from "./SharePanel";
+import { SnoopyPanel } from "./SnoopyPanel";
 import { picture } from "./pictures";
 import { StudySwitch } from "./StudySwitch";
 import { useStudyPage } from "./useStudyPage";
@@ -584,7 +585,10 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
           <Sheet hand={study.screens.computer.hand}>
             <ComputerMore computer={study.screens.computer} />
           </Sheet>
-          {sheets(["stickers", "seasons", "faults"])}
+        </Paper>
+        <SnoopyPanel slug={study.slug} panel={study.panels.snoopy} block={block("stickers")} />
+        <Paper>
+          {sheets(["seasons", "faults"])}
           <Sheet hand={study.screens.iphone.hand}>
             <IphoneScreens screens={study.screens} />
           </Sheet>
