@@ -301,6 +301,16 @@ p.sy-receipt-source {
   margin-top: calc(clamp(84px, 11vw, 176px) * -1 + clamp(30px, 3.6vw, 52px));
 }
 
+/* A page that opens with its board: nothing stands over it. */
+.sy-board-row.sy-board-first {
+  margin-top: 0;
+}
+
+.sy-cover-plain .cs-lead {
+  margin-top: clamp(18px, 2.4vw, 34px);
+  max-width: 46ch;
+}
+
 .sy-map {
   display: grid;
   gap: 18px;
