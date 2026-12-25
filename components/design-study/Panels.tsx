@@ -5,7 +5,7 @@ import { ArrowUpRight, ExternalLink } from "lucide-react";
 import type { ActionBlock, AlbumName, DesignStudy } from "@/data/punkrose";
 import { HandArrow } from "@/components/case-study/CaseStudyBits";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
-import { ColourNotes } from "./ActionBlocks";
+import { ColourNotes, MaterialsNotes } from "./ActionBlocks";
 import { Film } from "./Film";
 import { Pic, PicSet } from "./Pic";
 import "./panels.css";
@@ -237,6 +237,54 @@ export function SixPanel({ slug, panel }: { slug: string; panel: Panels["six"] }
           ))}
         </ul>
       </PicSet>
+    </Band>
+  );
+}
+
+// ━━━ 05. Four materials, and nothing else ━━━
+// Each material is a part cut out of a real screen of the cream album. The sheet has that screen's
+// page colour, so the parts lie on it without a box around them.
+export function MaterialsPanel({ slug, panel, block }: { slug: string; panel: Panels["materials"]; block: Of<"materials"> }) {
+  const shots = useMemo(() => panel.parts.map((part) => part.shot), [panel.parts]);
+
+  return (
+    <Band id={block.id} slug={slug} album="cream" labelledBy="dp-mat-h" className="dp-mat">
+      <div className="cs-wrap dp-wrap">
+        <div className="dp-hero dp-mat-hero">
+          <div className="dp-mat-head">
+            <h2 id="dp-mat-h" className="dp-h">
+              {block.heading}
+            </h2>
+            <p className="dp-sub">{block.say}</p>
+          </div>
+          <PicSet shots={shots}>
+            <ul className="dp-mat-parts">
+              {panel.parts.map((part) => (
+                <li key={part.id} data-part={part.id}>
+                  <Pic
+                    shot={part.shot}
+                    shape="bare"
+                    className="dp-cut"
+                    sizes={
+                      part.id === "record"
+                        ? "(min-width: 1400px) 660px, (min-width: 800px) 46vw, 92vw"
+                        : "(min-width: 1400px) 570px, (min-width: 800px) 40vw, 92vw"
+                    }
+                  />
+                  <p className="dp-label">
+                    <b>{part.name}</b>
+                    <span>{part.text}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </PicSet>
+        </div>
+
+        <div className="dp-more">
+          <MaterialsNotes block={block} />
+        </div>
+      </div>
     </Band>
   );
 }

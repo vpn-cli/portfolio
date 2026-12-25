@@ -85,11 +85,12 @@ const PICTURES = [
   ["real-computer-playlist", fresh("computer-playlist.png"), { max: 1760 }],
   ["real-computer-lyrics", fresh("computer-lyrics.png"), { max: 1760 }],
 
-  // ── The materials, close up: parts of the 1206 x 2622 phone pictures ──
-  ["mat-record", fresh("phone-player.png"), { crop: [0, 372, 1206, 1128], max: 1206 }],
-  ["mat-deck", fresh("phone-player.png"), { crop: [0, 2000, 1206, 540], max: 1206 }],
-  ["mat-stickers", fresh("phone-home.png"), { crop: [0, 990, 1206, 924], max: 1206 }],
-  ["mat-shelf", fresh("phone-more.png"), { crop: [0, 345, 1206, 1350], max: 1206 }],
+  // ── The four materials: parts cut out of the cream player and the cream Home (1206 x 2622). They lie
+  //    on a sheet of the same cream, so they need no box around them. ──
+  ["cut-record", fresh("phone-colour-cream-player.png"), { crop: [24, 352, 1158, 1146], max: 1158 }],
+  ["cut-paper", fresh("phone-colour-cream-player.png"), { crop: [24, 2006, 1158, 274], max: 1158 }],
+  ["cut-tape", fresh("phone-colour-cream-home.png"), { crop: [36, 1030, 760, 156], max: 760 }],
+  ["cut-stickers", fresh("phone-colour-cream-home.png"), { crop: [30, 1200, 1010, 496], max: 1010 }],
 
   // ── One edge for everything (sample songs) ──
   ["edge-menu-before", cs("paper-edge/phone-more-before.png"), { crop: [0, 250, 585, 640] }],

@@ -89,7 +89,6 @@ export type ActionBlock =
       hand: string;
       heading: string;
       say: string;
-      closeups: { label: string; shot: Shot }[];
       film?: Film;
       edge: { heading: string; text: string; pairs: { label: string; before: Shot; after: Shot }[]; source: string };
     }
@@ -225,6 +224,8 @@ export interface DesignStudy {
       note: string;
       stripes: { album: AlbumName; song: string; artist: string; player: Shot; home: Shot }[];
     };
+    /** The four materials, each cut out of a real screen. They lie on the sheet without a box. */
+    materials: { parts: { id: "record" | "paper" | "tape" | "stickers"; name: string; text: string; shot: Shot }[] };
   };
   /** The plate between the casebook and the result: the same app in four places. */
   screens: {
@@ -644,6 +645,50 @@ export const punkrose: DesignStudy = {
         },
       ],
     },
+    materials: {
+      parts: [
+        {
+          id: "record",
+          name: "One record",
+          text: "printed with the cover of the album",
+          shot: own(
+            "cut-record",
+            "One record",
+            "The record of the player, cut out of the screen: a paper deck held by a strip of tape, a record printed with the cover of Be My Baby, a small smiling face in the middle and a tonearm on its edge."
+          ),
+        },
+        {
+          id: "paper",
+          name: "Paper",
+          text: "a thicker lower edge says “press me”",
+          shot: own(
+            "cut-paper",
+            "Paper",
+            "The play buttons of the player: a strip of white paper with a thicker lower edge and a strip of tape, and a round terracotta pause button in its middle."
+          ),
+        },
+        {
+          id: "tape",
+          name: "Tape",
+          text: "it holds a heading",
+          shot: own(
+            "cut-tape",
+            "Tape",
+            "A heading from Home: the words Continue Listening on a strip of striped tape, beside a small Snoopy in a green dinosaur suit."
+          ),
+        },
+        {
+          id: "stickers",
+          name: "Stickers",
+          text: "covers and Snoopys with a white rim",
+          shot: own(
+            "cut-stickers",
+            "Stickers",
+            "Two playlist covers from Home, cut as round stickers with a white rim. Each has a round play button."
+          ),
+        },
+      ],
+    },
   },
 
   action: [
@@ -652,47 +697,13 @@ export const punkrose: DesignStudy = {
       id: "materials",
       hand: "the materials",
       heading: "Four materials, and nothing else",
-      say: "Paper with a fine ring and a thicker lower edge. Tape that holds a heading. Stickers with a white rim. And one record. Every screen is made of these four, so a new screen does not need a new idea.",
+      say: "Every screen is made of these four, so a new screen does not need a new idea.",
       film: {
         name: "film-record",
         label:
           "The player on a phone. A finger taps the record and it turns over: side B has a white label with a memory of this song.",
         note: "a tap turns the record to side B",
       },
-      closeups: [
-        {
-          label: "the record and its arm",
-          shot: own(
-            "mat-record",
-            "The record",
-            "Close view of the record on its paper deck: the record is printed with the album's cover, a small face sits in the middle, and a tonearm rests on its edge. A strip of tape holds the deck."
-          ),
-        },
-        {
-          label: "paper you can press",
-          shot: own(
-            "mat-deck",
-            "Paper buttons",
-            "Close view of the lower part of the player: the play buttons on a strip of white paper with a strip of tape, then a Lyrics button, a ticket with the next song, and Snoopy on a round button. Each has a thicker lower edge."
-          ),
-        },
-        {
-          label: "tape and stickers",
-          shot: own(
-            "mat-stickers",
-            "Tape and stickers",
-            "Close view of Home: the heading Continue Listening on a strip of striped tape beside a small Snoopy, and playlist covers cut as round stickers with a white rim."
-          ),
-        },
-        {
-          label: "a shelf of stickers",
-          shot: own(
-            "mat-shelf",
-            "The menu",
-            "Close view of the menu: four paper tiles for Vibes, Library, Frequencies and Recent Plays, and under them my playlists as a shelf of sticker covers."
-          ),
-        },
-      ],
       edge: {
         heading: "One edge for everything",
         text: "The row for the iPhone widget had a fine ring and a thicker lower edge. The tiles next to it had a flat line, and the close buttons came in several sizes. I made one set of paper styles for tiles, buttons, fields and windows, and one close button: 44 px for a finger, 36 px for a mouse. The thicker lower edge says “you can press this”. When it is on everything that you can press, people learn it once.",

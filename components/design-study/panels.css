@@ -577,3 +577,93 @@
     inset: 0;
   }
 }
+
+/* A name and one line about it, under a part of a sheet. */
+.dp-label {
+  display: grid;
+  gap: 0.12em;
+  margin: 0;
+  max-width: none;
+}
+
+.dp-label b {
+  font-size: clamp(1.375rem, 2.65cqi, 2.625rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.dp-label span {
+  font-size: clamp(1.0625rem, 1.82cqi, 1.8125rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--dp-ink) 82%, var(--dp-page));
+}
+
+/* ━━━ 05. Four materials, and nothing else ━━━
+   The record on the left over the whole height, the three other parts in a column on the right. */
+.dp-mat-hero {
+  display: grid;
+  gap: clamp(30px, 5cqi, 70px);
+}
+
+.dp-mat-head {
+  display: grid;
+  gap: clamp(12px, 1.6cqi, 22px);
+}
+
+.dp-mat .dp-sub {
+  max-width: 30em;
+}
+
+.dp-mat-parts {
+  display: grid;
+  gap: clamp(34px, 6cqi, 50px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-mat-parts li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: clamp(10px, 1.7cqi, 24px);
+  min-width: 0;
+}
+
+/* Over the record's deck the cut shows the lower rims of two header buttons. They are cut away, and
+   the strip of tape that sticks out over the deck stays. */
+.dp-mat-parts li[data-part="record"] img {
+  clip-path: polygon(0 2.1%, 9.07% 2.1%, 23.3% 0.7%, 24.3% 0.7%, 24.3% 2.1%, 100% 2.1%, 100% 100%, 0 100%);
+}
+
+.dp-mat-parts li[data-part="tape"] .dp-cut {
+  width: 83%;
+}
+
+.dp-mat-parts li[data-part="stickers"] .dp-cut {
+  width: 86%;
+}
+
+@container dp (min-width: 760px) {
+  .dp-mat-parts {
+    grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+    gap: 2.4cqi 6.2cqi;
+  }
+
+  .dp-mat-parts li[data-part="record"] {
+    grid-row: 1 / span 3;
+  }
+
+  .dp-mat-parts li[data-part="record"] .dp-label {
+    padding-left: 2.4%;
+  }
+}
+
+/* Under it: the film of the record on the left, the one edge on the right. */
+@container dp (min-width: 900px) {
+  .dp-mat .ds-mat[data-film="true"] {
+    grid-template-columns: minmax(0, 0.26fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

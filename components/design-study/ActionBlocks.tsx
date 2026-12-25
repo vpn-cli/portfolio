@@ -91,37 +91,19 @@ function Switch({
 
 type Of<K extends ActionBlock["kind"]> = Extract<ActionBlock, { kind: K }>;
 
-function Materials({ block }: { block: Of<"materials"> }) {
+// Under the sheet of the four materials: the record turns over, and the one edge that everything got.
+export function MaterialsNotes({ block }: { block: Of<"materials"> }) {
   const [side, setSide] = useState<"before" | "after">("after");
-  const shots = block.closeups.map((closeup) => closeup.shot);
   const clip = block.film && film(block.film.name) ? block.film : null;
 
   return (
-    <section id={block.id} aria-label="The materials" className="cs-block">
-      <BlockIntro hand={block.hand} heading={block.heading} say={block.say} />
-
-      <PicSet shots={shots}>
-        <div className="ds-mat cs-rise" data-watch data-film={Boolean(clip)}>
-          {clip && (
-            <figure className="ds-mat-film">
-              <Film clip={clip} />
-              {clip.note && <figcaption className="cs-hand ds-cap">{clip.note}</figcaption>}
-            </figure>
-          )}
-          <div className="ds-rows">
-            {[block.closeups.slice(0, 2), block.closeups.slice(2)].map((row, at) => (
-              <div key={at} className="ds-row">
-                {row.map(({ label, shot }) => (
-                  <figure key={shot.name} className="ds-row-item" style={grow(shot)}>
-                    <Pic shot={shot} sizes="(min-width: 1100px) 380px, (min-width: 700px) 40vw, 92vw" />
-                    <figcaption className="cs-hand ds-cap">{label}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </PicSet>
+    <div className="cs-block ds-mat" data-film={Boolean(clip)}>
+      {clip && (
+        <figure className="ds-mat-film cs-rise" data-watch>
+          <Film clip={clip} />
+          {clip.note && <figcaption className="cs-hand ds-cap">{clip.note}</figcaption>}
+        </figure>
+      )}
 
       <div className="cs-tile ds-edge cs-rise" data-watch>
         <div className="ds-edge-head">
@@ -139,7 +121,7 @@ function Materials({ block }: { block: Of<"materials"> }) {
                 before={pair.before}
                 after={pair.after}
                 side={side}
-                sizes="(min-width: 1100px) 380px, (min-width: 700px) 40vw, 86vw"
+                sizes="(min-width: 1100px) 300px, (min-width: 700px) 30vw, 86vw"
               />
               <figcaption className="cs-hand ds-cap">{pair.label}</figcaption>
             </figure>
@@ -147,7 +129,7 @@ function Materials({ block }: { block: Of<"materials"> }) {
         </div>
         <p className="cs-small">{block.edge.source}</p>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -492,8 +474,8 @@ export function ActionBlocks({ blocks }: { blocks: ActionBlock[] }) {
     <>
       {blocks.map((block) => {
         switch (block.kind) {
+          // These two are sheets of their own (Panels.tsx).
           case "materials":
-            return <Materials key={block.id} block={block} />;
           case "colour":
             return null;
           case "choices":

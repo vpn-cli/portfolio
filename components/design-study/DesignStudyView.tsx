@@ -15,7 +15,7 @@ import { Chapter, Fold, HandArrow, Squiggle } from "@/components/case-study/Case
 import { ActionBlocks } from "./ActionBlocks";
 import { Compare } from "./Compare";
 import { fredoka } from "./fredoka";
-import { ColourPanel, IdeaPanel, SixPanel, StartPanel } from "./Panels";
+import { ColourPanel, IdeaPanel, MaterialsPanel, SixPanel, StartPanel } from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
 import { picture } from "./pictures";
@@ -609,11 +609,12 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
         {/* ━━━ The choices: coloured sheets in the app's own look, with paper between them ━━━ */}
         <ColourPanel slug={study.slug} panel={study.panels.colour} block={block("colour")} />
         <SixPanel slug={study.slug} panel={study.panels.six} />
+        <MaterialsPanel slug={study.slug} panel={study.panels.materials} block={block("materials")} />
 
         <div className="cs-band cs-paper warm-scope">
           <div className="cs-wrap cs-chapters">
             {study.action
-              .filter((each) => each.kind !== "colour")
+              .filter((each) => each.kind !== "colour" && each.kind !== "materials")
               .map((each) => (
                 <Sheet key={each.id} hand={each.hand}>
                   <ActionBlocks blocks={[each]} />
