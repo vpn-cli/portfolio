@@ -31,6 +31,7 @@ import { Pie, PIE_ALBUMS } from "./Pie";
 import { SeasonsPanel } from "./SeasonsPanel";
 import { SharePanel } from "./SharePanel";
 import { SnoopyPanel } from "./SnoopyPanel";
+import { SystemPanel, type SystemSide } from "./SystemPanel";
 import { picture } from "./pictures";
 import { StudySwitch } from "./StudySwitch";
 import { useStudyPage } from "./useStudyPage";
@@ -302,7 +303,7 @@ function Ending({ study }: { study: DesignStudy }) {
   );
 }
 
-export function DesignStudyView({ study }: { study: DesignStudy }) {
+export function DesignStudyView({ study, system }: { study: DesignStudy; system: SystemSide }) {
   const pageRef = useRef<HTMLElement>(null);
   const scoreChars = Math.max(2, ...study.metrics.map((metric) => metric.value.length));
   useStudyPage(study.slug, pageRef);
@@ -597,6 +598,8 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
         </Paper>
         {/* Beside the widget: both are punkrose outside of punkrose. */}
         <SharePanel slug={study.slug} panel={study.panels.share} />
+        {/* The last sheet before the result: the other side of the project, and the way to its page. */}
+        <SystemPanel slug={study.slug} panel={study.panels.system} system={system} />
 
         {/* ━━━ R: the ending, back on the project's colour ━━━ */}
         <div className="cs-band ds-result" data-project-theme={study.slug}>

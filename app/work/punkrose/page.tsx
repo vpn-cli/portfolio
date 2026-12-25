@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/content/site";
 import { punkrose } from "@/data/punkrose";
+import { punkroseSystem } from "@/data/punkrose-system";
 import { DesignStudyView } from "@/components/design-study/DesignStudyView";
+import type { SystemSide } from "@/components/design-study/SystemPanel";
 
 // A project made for fun, told from the design side. It is not one of siteConfig.projects (the four
 // engineering projects), so it has its own page here and not a place in [slug].
@@ -27,6 +29,18 @@ export const metadata: Metadata = {
   },
 };
 
+// What the design page shows of the system study: its own words and numbers, so the two pages agree.
+const system: SystemSide = {
+  href: `/work/${punkrose.slug}/system`,
+  gates: punkroseSystem.request.gates,
+  map: punkroseSystem.situation.map,
+  median: punkroseSystem.metrics[1].value,
+  hand: punkroseSystem.teaser.hand,
+  text: punkroseSystem.teaser.text,
+  source: punkroseSystem.teaser.source,
+  cta: punkroseSystem.teaser.cta,
+};
+
 export default function PunkrosePage() {
-  return <DesignStudyView study={punkrose} />;
+  return <DesignStudyView study={punkrose} system={system} />;
 }

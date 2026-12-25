@@ -305,6 +305,27 @@ export interface DesignStudy {
       commitHash: string;
       commitUrl: string;
     };
+    /** The system behind the screens, on the blue of an album: the seven questions of the door, three
+     *  numbers and the small map. The questions, the map, the middle number and the words of the link
+     *  come from the system study (data/punkrose-system.ts), so both pages say the same. */
+    system: {
+      heading: { first: string; second: string };
+      card: {
+        title: string;
+        /** Handwritten, on the card. */
+        hint: string;
+        /** The number of the question that is open when the sheet opens. */
+        first: number;
+        /** One short answer for each question, in the order of the questions. */
+        answers: { says: string; stamp?: boolean }[];
+      };
+      /** The big words on the right. The second value is the median of the system study. */
+      numbers: { value: string; text: string }[];
+      /** Small, after the system study's own source line. */
+      source: string;
+      /** Handwritten, under the small map. */
+      map: string;
+    };
   };
   /** The reading parts about the other screens, on paper: more of the computer, the iPhone simulator, the widget. */
   screens: {
@@ -1070,6 +1091,31 @@ export const punkrose: DesignStudy = {
         "The 30 pages, the two films and the card were taken on 25 Dec 2026 from the app at commit 4c76004 in its test mode, with songs of my own playlists. The app drew every page and chose every colour itself. The phone is a browser in the shape of an iPhone 17 Pro.",
       commitHash: "5a13469",
       commitUrl: commit("5a13469"),
+    },
+    system: {
+      heading: { first: "Spotify sets the limits.", second: "The app still has to feel quick." },
+      card: {
+        title: "Every list goes through one door",
+        hint: "press a question",
+        first: 3,
+        answers: [
+          { says: "yes" },
+          { says: "no" },
+          { says: "HIT", stamp: true },
+          { says: "share it" },
+          { says: "30 in 30 s" },
+          { says: "10 s at most" },
+          { says: "for later" },
+        ],
+      },
+      numbers: [
+        { value: "11 of 12", text: "answers came from the cache when I started the app a second time." },
+        { value: "", text: "for a typical answer: first start, second start. Measured by hand on 25 December 2026." },
+        { value: "No password here", text: "Sign-in happens at Spotify, with PKCE. The page's code cannot read the 30-day key." },
+      ],
+      source:
+        "The two times are the median of 12 reads on each start, on the same evening. One evening, not monitoring. The limits and the sign-in are in the app's code at commit 4c76004.",
+      map: "the six parts, on one board",
     },
   },
 
