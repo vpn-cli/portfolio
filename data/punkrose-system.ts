@@ -381,10 +381,10 @@ export const punkroseSystem: SystemStudy = {
           // The door: every Spotify request of the browser.
           { ends: ["browser", "server"], from: { side: "right", at: 0.562 }, to: { side: "left", at: 0.655 }, gap: [60, 42], bow: 24, chars: [16, 14], nudge: [null, [-14, 0]] },
           // A request that is not for Spotify does not use the door: it arrives higher up in the wall.
-          { ends: ["browser", "server"], via: "side", from: { side: "right", at: 0.29 }, to: { side: "left", at: 0.151 }, gap: [60, 44], bow: 20, chars: 16, nudge: [[-8, 0], null] },
+          { ends: ["browser", "server"], via: "side", from: { side: "right", at: 0.29 }, to: { side: "left", at: 0.151 }, gap: [60, 44], bow: 20, chars: 16, nudge: [[-4, 0], null] },
           { ends: ["server", "redis"], from: { side: "bottom", at: 0.368 }, to: { side: "top", at: 0.533 }, gap: 32, bow: -14, chars: 12, nudge: [[0, 7], null] },
-          { ends: ["server", "postgres"], from: { side: "bottom", at: 0.75 }, to: { side: "top", at: 0.49 }, gap: 30, bow: 14, chars: [15, 12] },
-          { ends: ["server", "spotify"], from: { side: "right", at: 0.254 }, to: { side: "left", at: 0.673 }, gap: [48, 38], bow: 22, chars: [19, 14] },
+          { ends: ["server", "postgres"], from: { side: "bottom", at: 0.79 }, to: { side: "top", at: 0.61 }, gap: 30, bow: 14, chars: [15, 12] },
+          { ends: ["server", "spotify"], from: { side: "right", at: 0.254 }, to: { side: "left", at: 0.673 }, gap: [48, 38], bow: 22, chars: [19, 14], nudge: [null, [-10, -6]] },
           { ends: ["server", "lrclib"], from: { side: "right", at: 0.754 }, to: { side: "left", at: 0.56 }, gap: [36, 32], bow: 18, chars: [19, 16] },
         ],
         threads: [
