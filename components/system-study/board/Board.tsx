@@ -611,7 +611,8 @@ export function Board({ board, journey, onChoose, name = "" }: { board: BoardDat
     };
     svg.addEventListener("wheel", onWheel, { passive: false });
     return () => svg.removeEventListener("wheel", onWheel);
-  }, [zoomAt, toBoard]);
+    // `ready`: when the page's code starts, the drawing is mounted again inside the live board. The listener must move to the new one.
+  }, [zoomAt, toBoard, ready]);
 
   const release = () => {
     grab.current = null;
