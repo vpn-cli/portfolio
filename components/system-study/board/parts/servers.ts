@@ -2,11 +2,16 @@
 // Its drawing may be improved by the page that uses it. Keep the shape of the function and the box
 // that it returns: the lanes of every board end at that box.
 
-import { seeded } from "../rough";
+import { dash, seeded } from "../rough";
 import type { BoardNode, Place } from "../types";
-import { caption, done, kit, machine, wrap, type Art, type Type } from "./kit";
+import { CAREFUL, caption, done, kit, machine, wrap, type Art, type Type } from "./kit";
 
-/** Several equal machines side by side, each with its name: instance A, instance B. */
+const STRIP = 26;
+
+/**
+ * Several equal machines side by side, each with its name: instance A, instance B.
+ * With one name it is one small machine, for a part that only passes things on (a proxy).
+ */
 export function servers(node: BoardNode, place: Place, type: Type): Art {
   const k = kit(type);
   const names = node.instances ?? ["A", "B"];
@@ -17,8 +22,16 @@ export function servers(node: BoardNode, place: Place, type: Type): Art {
   const each = (w - gap * (names.length - 1)) / names.length;
   names.forEach((name, at) => {
     const x = at * (each + gap);
-    machine(k.marks, rand, x, 0, each, h, 26);
-    k.words.push({ x: x + each / 2, y: 26 + (h - 26) / 2 + type.text * 0.34, lines: wrap(name, Math.floor((each - 16) / (type.text * 0.53))), c: "wb", a: "middle" });
+    machine(k.marks, rand, x, 0, each, h, STRIP);
+    // A machine of this size gets its three slots here: the shared box draws them only on a wide one.
+    if (each >= 110 && each <= 150) {
+      const from = x + each - Math.min(46, each * 0.3);
+      k.marks.push({ d: [-5, 1, 7].map((dy) => dash(rand, [from, STRIP / 2 + dy], [x + each - 16, STRIP / 2 + dy], CAREFUL)).join(""), c: "bl n" });
+    }
+    // The name stands in the middle of the room under the strip, also when it needs two lines.
+    const lines = wrap(name, Math.max(4, Math.floor((each - 16) / (type.text * 0.53))));
+    const middle = STRIP + (h - STRIP) / 2;
+    k.words.push({ x: x + each / 2, y: middle - ((lines.length - 1) * type.lead) / 2 + type.text * 0.34, lines, c: "wb", a: "middle" });
   });
   caption(k, node, place, [0, 0, w, h], "above");
   return done(k, [0, 0, w, h]);
