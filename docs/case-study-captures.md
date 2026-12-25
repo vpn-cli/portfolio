@@ -163,22 +163,51 @@ All of them come from one visit, made by `node scripts/record-woodnote-demo.mjs`
 - **Repository**: `https://github.com/vpn-cli/spotify-wrapper`.
 - **Version shown**: commit `4c76004` (25 Dec 2026), the 612th commit. The first one is `ce5ce4e` (14 Dec 2026).
 
-### Where the pictures come from
-`node scripts/punkrose-pictures.mjs` reads two folders outside this repo and writes WebP copies (quality 82, up to three widths each) to `public/projects/punkrose/`, and their sizes to `data/punkrose-pictures.json`. Run it again when a source picture changes, then `node scripts/og-images.mjs` for the link preview.
+### The page
+The study has two kinds of parts. The cover and thirteen large sheets look like the app: its rounded letters (Fredoka, `components/design-study/fredoka.ts`), the page colour of an album as the ground, the phones as they are. Between them stand the casebook's own paper sheets with the reading parts. A sheet is light in both themes, as the app is.
 
-1. **Pictures of 25 Dec 2026** (names that start with `real-`, the `mat-` close views, and all films). The real app at `4c76004` in its test mode, filled with my own public playlists, songs and album covers. Two things in them are sample text, and no caption calls them real: the lyrics (also the small sung line over a song's title) and the notes on the memory cards. "Playing" is the app's test player, so no sound played.
-2. **Pictures of the study folder** (all other names: `first-`, `now-`, `edge-`, `under-`, `look-`, `bar-`, `drag-`, `menu-`, `pull-`, `loading-`, `start-`, `state-`, `job-`, `lyrics-`, `empty-`, `glow-`, `colour-`, `built-`, `iphone-`, `widget-`). They were taken while the app was built, in mock mode: **every song, artist and playlist in them is invented**. The page says so in the captions, and the large view of each picture carries the tag "Sample songs, not a real account".
-3. **`first-*`**: the version of 14 Dec, started again from the project's history, with the same invented songs as the `now-*` pictures beside them.
-4. **`iphone-*` and `widget-*`**: Apple's iPhone simulator on a Mac at GitHub Actions. No picture comes from a real iPhone.
-5. **Stickers** (`public/projects/punkrose/stickers/`): the 45 drawings a script cut from one sheet, at 200 px high. 35 are used by the app, 10 are kept for later.
+| Sheet | id | Where |
+|---|---|---|
+| Cover: one player, cut like a pie into six albums | `#hook` | `Pie.tsx`, `pie.css` |
+| A Spotify player that looks decorated by hand | `#idea` | `Panels.tsx` |
+| Put a record on. (the first screen, with the Live demo button) | `#start` | `Panels.tsx` |
+| The album owns the colour (a film, the sheet takes each frame's colours) | `#colour` | `Panels.tsx` |
+| One design, six album colours | `#albums` | `Panels.tsx` |
+| Four materials, and nothing else | `#materials` | `Panels.tsx` |
+| Read it from top to thumb | `#player` | `Panels.tsx` |
+| Three moves a thumb tries first (three films) | `#gestures` | `Panels.tsx` |
+| The computer on day one and today (a line to drag, and the record five times) | `#computer` | `Panels.tsx`, `Compare.tsx` |
+| On a computer, the player stays (three albums to press) | `#desktop` | `Panels.tsx` |
+| 35 stickers of Snoopy, each with a job | `#stickers` | `SnoopyPanel.tsx`, `snoopy.css` |
+| Christmas and New Year come by themselves | `#seasons` | `SeasonsPanel.tsx`, `seasons.css` |
+| Someone picked this song for you (30 pages to press) | `#share` | `SharePanel.tsx`, `share.css` |
+| Spotify sets the limits. The app still has to feel quick. | `#system` | `SystemPanel.tsx`, `system.css` |
+
+The system sheet takes the seven questions, the small board, the median and the words of its link from `data/punkrose-system.ts`, the data of the second page (`/work/punkrose/system`). Its other two big values ("11 of 12" and "No password here") are written in `data/punkrose.ts`: change them together with the system study.
+
+The narrator has one line for each sheet (`content/story.ts`, `PUNKROSE`), in the page's order.
+
+### Where the pictures come from
+`node scripts/punkrose-pictures.mjs` reads two folders outside this repo and writes WebP copies (quality 82, up to three widths each) to `public/projects/punkrose/`, and their sizes to `data/punkrose-pictures.json`. Run it again when a source picture changes (`node scripts/punkrose-pictures.mjs share- job-` makes only the names that start so), then `node scripts/og-images.mjs` for the link preview. A name that left the script keeps its files and its line in the list: delete both by hand.
+
+1. **Pictures of 25 Dec 2026** (names that start with `real-`, `journey-`, `record-`, `cut-`, `pie-` and `share-`, and all films). The real app at `4c76004` in its test mode, filled with my own public playlists, songs and album covers. Two things in them are sample text, and no caption calls them real: the lyrics (also the small sung line over a song's title) and the notes on the memory cards. "Playing" is the app's test player, so no sound played. The phone pictures are a browser in the shape of an iPhone 17 Pro (402 x 874 points), not a real iPhone.
+2. **`journey-*` and `record-*`**: the computer's Home at five moments (the first commit, the first day, one week, round 4, today). The old versions were started again from their commits with the same songs, so only the design differs.
+3. **`share-*`**: the page behind a shared link for 30 songs of my own playlists, each in a computer window (`share-pc-NN`, 320 and 1600 px wide) and on a phone (`share-phone-NN`, 800 px), and the card that a chat shows for the link (`share-card`). The script also writes `data/punkrose-share.json`: the title and the artist of each song (from `answers.json` beside the pictures) and four colours that it reads from the pixels of each page, for the ground of the sheet.
+4. **Pictures of the study folder** (`first-`, `now-`, `edge-`, `under-`, `look-`, `bar-`, `loading-`, `start-`, `job-`, `sticker-change`, `lyrics-`, `empty-`, `glow-`, `colour-`, `built-`, `midnight-count`). They were taken while the app was built, in mock mode: **every song, artist and playlist in them is invented**. The page says so in the captions, and the large view of each picture carries the tag "Sample songs, not a real account".
+5. **`first-*`**: the version of 14 Dec, started again from the project's history, with the same invented songs as the `now-*` pictures beside them.
+6. **`iphone-*` and `widget-*`**: Apple's iPhone simulator on a Mac at GitHub Actions. No picture comes from a real iPhone.
+7. **Stickers** (`public/projects/punkrose/stickers/`): the 45 drawings a script cut from one sheet, at 200 px high. 35 are used by the app, 10 are kept for later.
 
 Left out on purpose: the Mix screen.
 
 ### Films
-`film.mp4 / .webm` (1600 x 1000) is the cover film and the film of the "Made for fun" room: three phones, three albums, three gestures. One film per choice stands beside it in chapter A: `film-record` (materials), `film-colour` (colour), `film-queue-drag`, `film-snoopy` and `film-swipe` (gestures), `film-christmas` (seasons). The light dot is the finger. The films were taken slowed down and are shown at real speed, without sound. A film loads when it is near the screen, plays only while it is in view, and is its still picture under reduced motion.
+Eight films, each as `.mp4`, `.webm` and a still (`-poster.webp`): `film-colour` (the colour sheet), `film-record` (materials), `film-queue-drag-blue`, `film-snoopy-yellow` and `film-swipe` (gestures), `film-christmas` (seasons), and `share-film-pc-5` and `share-film-phone-5` (the entrance of the song page). The light dot is the finger. The films were taken slowed down and are shown at real speed, without sound. A film loads when it is near the screen, plays only while it is in view, and is its still picture under reduced motion. The two films of the song page play once and then leave the still.
 
 ### Where the figures come from
 - **612 commits, 14 to 25 Dec 2026**: `git rev-list --count 4c76004`, and the dates of `ce5ce4e` and `4c76004`.
+- **16 stickers greet a new song, 5 more in winter, 12 lie on the memory cards, 8 belong to the holidays, 35 in all**: the lists in `src/components/music/stickerConfig.ts` at `4c76004`.
+- **30 pages of shared songs**: the 30 pictures of 25 Dec 2026. **One link for each song**: `src/app/api/share/shareId.ts`. **1.5 seconds**: `src/lib/shareSong.ts`. **The words of the card come from Spotify**: `src/app/api/share/route.ts`. The page itself came with commit `5a13469`.
+- **11 of 12 answers from the cache, and 615 to 343 ms for the median read**: measured by hand on the live app on 25 Dec 2026, one browser, 12 reads on each start (`data/punkrose-system.ts`, `metrics`). **30 requests in 30 seconds, 10 seconds at most, the sign-in with PKCE, the key of 30 days**: the same file, from the app's code at `4c76004`.
 - **45 stickers cut, 35 in the app, 10 for later**: the cut sheet, and the files in `public/stickers/snoopy-v2` (27) and `public/stickers/snoopy-winter` (8) at `4c76004`. **27 new files, 356 KB**: commit `74cad8c`.
 - **360 px**: MOTION_PLAN.md names the widths 360, 390 and 412 px, and the browser tests in `e2e/` set a 360 px screen.
 - **1,353 unit tests, all passing, and 142 browser tests**: the test run at `4c76004`, and the "e2e" workflow in GitHub Actions.
