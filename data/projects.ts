@@ -208,9 +208,9 @@ export const projects: CaseStudy[] = [
     slug: "appforge",
     title: "AppForge",
     hookPitch:
-      "I built an AI app builder that compiles natural-language prompts into strict Zod-validated React component trees and isolated Postgres tables.",
+      "I built an AI app builder that turns a prompt into a Zod-validated React component tree, and gives each app its own Postgres tables.",
     tagline:
-      "A metadata-driven AI app builder compiling prompts into strict Zod-validated React interfaces and dynamic PostgreSQL schemas.",
+      "A metadata-driven AI app builder: prompts become Zod-validated React interfaces, and each app's config becomes Postgres tables.",
     category: "Generative AI & App Engine",
     year: "2026",
     role: "Full-Stack Architect",
@@ -235,7 +235,7 @@ export const projects: CaseStudy[] = [
         "Recorded in the live sandbox: one Copilot prompt becomes area-chart stats, trend cards and an orders table, validated and rendered in the preview.",
     },
     problemVisualCaption:
-      "Unchecked JSX eval() versus strict Zod AST validation and tenant-isolated DDL.",
+      "Unchecked JSX eval() versus strict Zod AST validation and whitelisted DDL.",
     links: {
       demo: "https://appforge-studios.vercel.app",
       repo: "https://github.com/vpn-cli/appforge",
@@ -246,13 +246,13 @@ export const projects: CaseStudy[] = [
         value: "81.4%",
         label: "Full layout pass rate",
         howMeasured:
-          "EVALS.md: 48/59 completed non-429 prompts passed all 3 layout criteria on Groq openai/gpt-oss-120b (100% on Dashboards 19/19 & CRUD 18/18).",
+          "EVALS.md: 48/59 completed non-429 prompts passed all 3 layout criteria on Groq openai/gpt-oss-120b (100% on Dashboards 19/19 & CRUD 18/18). Measured on 18 November 2026, before the schemas became strict.",
       },
       {
         value: "92.8%",
         label: "Component node validity",
         howMeasured:
-          "EVALS.md: 141 of 152 evaluated AST component nodes passed per-component Zod schema validation via validateComponentNode().",
+          "EVALS.md: 141 of 152 evaluated AST component nodes passed per-component Zod schema validation via validateComponentNode(). Measured on 18 November 2026, before the schemas became strict.",
       },
       {
         value: "46 → 86",
@@ -275,7 +275,7 @@ export const projects: CaseStudy[] = [
     task: {
       heading: "Build a deterministic AST pipeline, harden multi-tenancy, and benchmark every layer",
       summary:
-        "Redesign AppForge into a production-hardened runtime: enforce per-component Zod validation, guarantee atomic single-provider streams, lock down dynamic Postgres DDL and RLS, and measure reliability with an automated 100-prompt evaluation suite and 192 tests.",
+        "Redesign AppForge into a production-hardened runtime: enforce per-component Zod validation, guarantee atomic single-provider streams, lock down dynamic Postgres DDL and table rights, and measure reliability with an automated 100-prompt evaluation suite and 192 tests.",
       objectives: [
         {
           title: "Strict AST & Fallback Boundary",
@@ -290,10 +290,10 @@ export const projects: CaseStudy[] = [
             "Allow provider failover only before chunk #1 leaves the stream; lock the stream once committed and normalize cache keys in Upstash Redis.",
         },
         {
-          title: "Parameterized DDL & Tenant RLS",
+          title: "Parameterized DDL & Locked Tables",
           target: "192 tests (148 unit + 44 DB)",
           detail:
-            "Replace raw SQL string building with format('%I') identifiers, a strict column-type whitelist, removed DROP TABLE, and Clerk sub RLS policies.",
+            "Replace raw SQL string building with format('%I') identifiers, a strict column-type whitelist, no DROP TABLE, and no rights for the public key: only my server can reach the tables.",
         },
       ],
     },
@@ -375,14 +375,14 @@ export const projects: CaseStudy[] = [
             stage: "3. AST Check",
             component: "lib/validation.ts (.strict())",
             mechanism: "Per-component Zod parse + InvalidNodeFallback wrapper",
-            guarantee: "92.8% valid nodes; 0 white-screen crashes",
+            guarantee: "A broken part becomes a placeholder, its neighbours stay",
             highlight: true,
           },
           {
             stage: "4. Schema Sync",
             component: "execute_app_ddl RPC",
-            mechanism: "format('%I') + type whitelist + (select auth.jwt()->>'sub') RLS",
-            guarantee: "No DROP TABLE; strict tenant isolation",
+            mechanism: "format('%I') + type whitelist + all rights taken from the public roles",
+            guarantee: "No DROP TABLE; only my server can read, and it checks the owner",
           },
         ],
         branchNote: {
@@ -446,7 +446,7 @@ export const projects: CaseStudy[] = [
     result: {
       heading: "Verified 81.4% layout reliability, 192 passing tests, and mobile Lighthouse up from 46 to 86",
       summary:
-        "AppForge ships a hardened generative pipeline with measurable eval benchmarks, zero-dependency WebGL shaders, strict tenant database isolation, and verified UI polish across light and dark modes.",
+        "AppForge ships a hardened generative pipeline with measurable eval benchmarks, zero-dependency WebGL shaders, a database that answers only to the server, and verified UI polish across light and dark modes.",
       outcomes: [
         {
           metric: "Copilot Layout Accuracy",
@@ -457,7 +457,7 @@ export const projects: CaseStudy[] = [
         {
           metric: "Multi-Tenant Security",
           before: "Raw DDL strings & unguarded dev cookie bypass",
-          after: "format('%I') whitelist DDL + Clerk RLS + 44 DB tests passing",
+          after: "format('%I') whitelist DDL + locked tables + owner check, 44 DB tests",
           source: "vitest --project database",
         },
         {
@@ -491,7 +491,7 @@ export const projects: CaseStudy[] = [
         ],
       },
     },
-    architectureClaim: "Prompts stream into strict Zod trees and isolated Postgres schemas",
+    architectureClaim: "Prompts become strict Zod trees, and each app's config becomes Postgres tables",
     architectureText:
       "Copilot normalizes prompts in Upstash Redis, streams through pre-first-chunk Groq/Gemini failover, validates every node against strict Zod schemas, and syncs tables via parameterized Supabase RPCs.",
     architectureNodes: [
@@ -579,10 +579,10 @@ hasSentChunks = true; // Failover window is now CLOSED`,
         title: "Hardened DDL Sync",
         subtitle: "Parameterized RPC",
         tech: "Supabase Postgres & RLS",
-        role: "Creates tenant-isolated tables without DROP.",
+        role: "Creates each app's tables without DROP.",
         screenshotUrl: "/projects/appforge/appforge-apps-dashboard.webp",
         screenshotCaption:
-          "Canonical /apps workspace backed by tenant-isolated Postgres schemas and RLS policies.",
+          "Canonical /apps workspace, backed by Postgres tables that only the server can reach.",
         codeSnippet: {
           filename: "actions/schema.ts",
           language: "typescript",
@@ -618,7 +618,7 @@ if (!userId) {
   const guestCheck = await checkGuestCopilotLimit(clientIp);
   if (!guestCheck.success) return NextResponse.json({ code: "AUTH_REQUIRED" }, { status: 429 });
 }
-const normalizedKey = \`copilot_cache:\${normalizePromptForCache(prompt)}\`;`,
+const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
           explanation:
             "Normalizes whitespace/punctuation in cache keys and protects LLM quotas with Upstash sliding windows.",
         },
@@ -631,15 +631,15 @@ const normalizedKey = \`copilot_cache:\${normalizePromptForCache(prompt)}\`;`,
       {
         chosenOver: "Removed Upstash Kafka in favor of direct transactional state in Supabase",
         tradeoffSummary:
-          "Eliminated an unused external broker with zero loss of publish/validation telemetry.",
+          "Eliminated an unused external broker. The publish state lives in one Postgres row.",
         optionsConsidered: [
           "Keep Upstash Kafka producer/consumer hooks for publish events",
-          "Direct Postgres state in apps & validation_logs + Sentry",
+          "Direct Postgres state in apps + Sentry",
         ],
         problemFaced:
           "Maintaining an external Kafka topic for low-volume publish metadata added dependency surface and failure modes.",
         fullReasoning:
-          "Tracking publish state via apps.published_config, apps.updated_at, and validation_logs inside Supabase gave honest 'Recently updated' semantics with zero extra infrastructure.",
+          "Tracking publish state via apps.published_config and apps.updated_at inside Supabase gave honest 'Recently updated' semantics with zero extra infrastructure.",
       },
       {
         chosenOver: "Chose pre-first-chunk failover over mid-stream model fallback",
@@ -674,12 +674,12 @@ const normalizedKey = \`copilot_cache:\${normalizePromptForCache(prompt)}\`;`,
           "Eliminates SQL injection & DROP TABLE risk, while constraining entities to 22-char identifiers.",
         optionsConsidered: [
           "String blacklist filtering on SQL DDL statements",
-          "Structured RPC with format('%I'), column whitelist, and RLS",
+          "Structured RPC with format('%I'), column whitelist, and locked tables",
         ],
         problemFaced:
           "Regex blacklists on raw DDL strings are fragile and Postgres truncates identifiers past 63 bytes.",
         fullReasoning:
-          "Accepting structured JSON field maps in execute_app_ddl, enforcing a 22-char entity cap, and wrapping RLS with Clerk auth.jwt() guarantees tenant isolation.",
+          "Accepting structured JSON field maps in execute_app_ddl, enforcing a 22-char entity cap, and taking every right from the public roles leaves one way in: my server, which checks the owner on every read and write.",
       },
     ],
     bugsClaim: "Four production bugs fixed during UX polish and hardening",

@@ -43,7 +43,7 @@ const SPLIT: Record<string, { before: (step: number) => SplitSide; after: SplitS
       heading: "Strict Zod AST & Parameterized DDL",
       rowLeft: "Pre-Chunk Failover",
       rowRight: "92.8% valid nodes",
-      line: "format('%I') DDL + Clerk RLS (192 tests)",
+      line: "format('%I') DDL + locked tables (192 tests)",
       foot: "Zero eval() · mobile Lighthouse 46 → 86",
     },
   },
