@@ -310,9 +310,17 @@ const PUNKROSE: StoryChapter[] = [
   {
     id: "opening",
     target: "#hook",
-    lines: [
-      { text: "This one is different. Nothing is on fire. punkrose is a music player that Vipin built for fun, and this is how it got its look." },
-    ],
+    lines: [{ text: "This one is different. Nothing is on fire. punkrose is a music player that Vipin built for fun, and this is how it got its look." }],
+  },
+  {
+    id: "idea",
+    target: "#idea",
+    lines: [{ text: "The whole idea fits in one line: a Spotify player that looks decorated by hand. The rest of the page is how." }],
+  },
+  {
+    id: "start",
+    target: "#start",
+    lines: [{ text: "This is the first screen a visitor gets. The button opens the real thing. Go on, I’ll wait here." }],
   },
   {
     id: "trouble",
@@ -325,14 +333,24 @@ const PUNKROSE: StoryChapter[] = [
     lines: [{ text: "And this is what Vipin set out to do about it: three goals, and every screen checked against them." }],
   },
   {
+    id: "colour",
+    target: "#colour",
+    lines: [{ text: "Now the clever part. The app has no colours of its own. Each song brings them, from its album cover." }],
+  },
+  {
+    id: "albums",
+    target: "#albums",
+    lines: [{ text: "The same screen with six songs, in six sets of colours. Nobody picked them. The covers did." }],
+  },
+  {
     id: "materials",
     target: "#materials",
     lines: [{ text: "Paper, tape, stickers and one record. That’s the whole kit. I counted twice." }],
   },
   {
-    id: "colour",
-    target: "#colour",
-    lines: [{ text: "Now the clever part. The app has no colours of its own. Each song brings them, from its album cover." }],
+    id: "player",
+    target: "#player",
+    lines: [{ text: "The player is laid out for one hand: what you look at is at the top, what you press is at the bottom." }],
   },
   {
     id: "choices",
@@ -343,6 +361,21 @@ const PUNKROSE: StoryChapter[] = [
     id: "gestures",
     target: "#gestures",
     lines: [{ text: "Three moves for a thumb: hold, slide and swipe. Each one also works with a plain tap. I don’t have thumbs, so thank you." }],
+  },
+  {
+    id: "states",
+    target: "#states",
+    lines: [{ text: "Two screens that you see only for a moment: the loading and the first one. They got the same care as the rest." }],
+  },
+  {
+    id: "computer",
+    target: "#computer",
+    lines: [{ text: "Now the big screen. The first day is on one side of the line and today is on the other. Drag it. I won’t tell anyone about day one." }],
+  },
+  {
+    id: "desktop",
+    target: "#desktop",
+    lines: [{ text: "On a computer the player never leaves. It has a column of its own. Press an album and the whole window changes colour." }],
   },
   {
     id: "stickers",
@@ -360,9 +393,19 @@ const PUNKROSE: StoryChapter[] = [
     lines: [{ text: "The honest chapter: four things Vipin got wrong first, and the commit that fixed each one. I only laughed a little." }],
   },
   {
-    id: "screens",
-    target: "#screens",
-    lines: [{ text: "One design, six albums, and then a computer and an iPhone. Vipin doesn’t own an iPhone, so a Mac at GitHub took the pictures." }],
+    id: "iphone",
+    target: "#iphone",
+    lines: [{ text: "Vipin doesn’t own an iPhone. So a Mac at GitHub ran a pretend one and took these pictures." }],
+  },
+  {
+    id: "share",
+    target: "#share",
+    lines: [{ text: "A shared song gets a page of its own, in the colours of its cover. There are 30 here. Press one. I pressed them all." }],
+  },
+  {
+    id: "system",
+    target: "#system",
+    lines: [{ text: "That was the front. Behind it, every list goes through one door, and the door asks seven questions. Press one." }],
   },
   {
     id: "ending",
