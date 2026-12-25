@@ -148,7 +148,8 @@ export function arrange(board: BoardData, kind: Kind): Plan {
   for (const place of spec.places) {
     const node = board.nodes.find((each) => each.id === place.id);
     if (!node) continue;
-    things.push({ id: place.id, x: place.x, y: place.y, art: PARTS[node.part](node, real === "mini" ? { bare: true, ...place } : place, type) });
+    const shown = place.logos === false ? { ...node, logos: undefined, icon: undefined } : node;
+    things.push({ id: place.id, x: place.x, y: place.y, art: PARTS[node.part](shown, real === "mini" ? { bare: true, ...place } : place, type) });
   }
   const thing = (id: string) => things.find((each) => each.id === id);
 

@@ -127,6 +127,8 @@ export interface Place {
   cols?: 1 | 2;
   /** Only the name and the logos: no second line, no rows. */
   bare?: boolean;
+  /** False: the name stands alone here, without its logos and its small picture. For a small drawing where they would lie on a neighbour. */
+  logos?: false;
   /** browser: the window lies on its side, the picture left and the notes right. */
   flat?: boolean;
   /** server: where the door stands in the front wall, and how large it is. `top: true` puts it on the roof. */
