@@ -658,8 +658,7 @@ html.dark .ds-page .cs-paper,
 }
 
 .ds-mat-film,
-.ds-mix-film,
-.ds-gesture-film {
+.ds-mix-film {
   display: grid;
   gap: 12px;
   align-content: start;
@@ -680,8 +679,7 @@ html.dark .ds-page .cs-paper,
 
 .ds-edge,
 .ds-loading,
-.ds-choice,
-.ds-gesture {
+.ds-choice {
   display: grid;
   gap: 22px;
 }
@@ -907,12 +905,7 @@ html.dark .ds-page .cs-paper,
   }
 }
 
-/* ━━━ A: the gestures ━━━ */
-.ds-gesture-head {
-  display: grid;
-  gap: 16px 34px;
-}
-
+/* ━━━ A: the gestures, in words (the films are a sheet of their own) ━━━ */
 .ds-facts,
 .ds-night-facts {
   display: grid;
@@ -944,73 +937,29 @@ html.dark .ds-page .cs-paper,
   background-color: var(--cs-accent);
 }
 
-.ds-gesture-show {
+/* Three moves side by side. The link to the commit stays at the foot of each card. */
+.ds-moves {
   display: grid;
-  gap: 26px var(--ds-gap);
-}
-
-.ds-strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px var(--ds-gap);
-  align-content: start;
+  gap: var(--ds-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ds-strip li {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  min-width: 0;
-}
-
-.ds-strip-cap {
+.ds-move {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.ds-strip-n {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background-color: var(--cs-accent);
-  color: var(--surface-tile);
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.ds-move .cs-bug-actions {
+  margin-top: auto;
+  padding-top: 6px;
 }
 
-.ds-strip-cap .cs-hand {
-  padding-top: 1px;
-  font-size: 1.25rem;
-  line-height: 1.08;
-  color: var(--text-primary);
-}
-
-@container ds-block (min-width: 700px) {
-  .ds-gesture-head {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .ds-gesture[data-film="true"] .ds-gesture-show {
-    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .ds-gesture[data-film="false"] .ds-strip,
-  .ds-strip[data-tall="true"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .ds-strip[data-tall="true"] {
-    align-self: center;
+@container ds-block (min-width: 860px) {
+  .ds-moves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

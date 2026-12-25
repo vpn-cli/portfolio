@@ -405,3 +405,33 @@ export function PlayerPanel({ slug, panel }: { slug: string; panel: Panels["play
     </Band>
   );
 }
+
+// ━━━ 07. Three moves a thumb tries first ━━━
+// Three stripes from edge to edge. Each one is a film of one move, on the page colour of the album
+// that plays in it. A film plays while it is in view.
+export function GesturesPanel({ slug, block }: { slug: string; block: Of<"gestures"> }) {
+  return (
+    <Band id="gestures" slug={slug} album="rose" labelledBy="dp-moves-h" className="dp-moves">
+      <div className="cs-wrap dp-wrap">
+        <div className="dp-hero dp-moves-top">
+          <h2 id="dp-moves-h" className="dp-h">
+            {block.heading}
+          </h2>
+          <p className="cs-hand dp-slide-hint">
+            <span>three films: slide the row</span>
+            <HandArrow />
+          </p>
+        </div>
+      </div>
+
+      <ul className="dp-hero dp-moves-row">
+        {block.gestures.map((gesture) => (
+          <li key={gesture.id} data-album={gesture.album}>
+            <Film clip={gesture.film} className="dp-moves-film" />
+            <p className="dp-moves-cap">{gesture.caption}</p>
+          </li>
+        ))}
+      </ul>
+    </Band>
+  );
+}

@@ -72,12 +72,14 @@ export interface Option {
 
 export interface Gesture {
   id: string;
+  /** The album that plays in its film: the stripe takes that album's page colour. */
+  album: AlbumName;
+  /** The few words under the film. */
+  caption: string;
   title: string;
   text: string;
   facts: string[];
-  /** The moments of the move, in order. */
-  moments: { label: string; shot: Shot }[];
-  film?: Film;
+  film: Film;
   commitHash: string;
   commitUrl: string;
 }
@@ -993,11 +995,13 @@ export const punkrose: DesignStudy = {
       kind: "gestures",
       id: "gestures",
       hand: "the gestures",
-      heading: "Three moves that a thumb tries first",
-      say: "Hold, slide, swipe down. Each one has a plain tap beside it, because a hidden gesture must never be the only way.",
+      heading: "Three moves a thumb tries first",
+      say: "Hold, swipe down, slide. Each one has a plain tap beside it, because a hidden gesture must never be the only way.",
       gestures: [
         {
           id: "drag",
+          album: "blue",
+          caption: "Hold a song and move it",
           title: "Hold a song and move it",
           text: "A song could only be moved with two arrows of 24 x 24 px, one place for each tap. Now you hold it. It lifts like a strip of paper, the others make room, and a dashed place shows where it will land before you let go.",
           facts: [
@@ -1005,47 +1009,36 @@ export const punkrose: DesignStudy = {
             "At the edge the list scrolls by itself",
             "Alt + Up and Alt + Down do the same from the keyboard",
           ],
-          moments: [
-            {
-              label: "at rest",
-              shot: sample(
-                "drag-1",
-                "At rest",
-                "The queue at rest: four songs in a paper card under the hint Hold a song to move it."
-              ),
-            },
-            {
-              label: "held: it lifts",
-              shot: sample(
-                "drag-2",
-                "Held: it lifts",
-                "The second song is held: it stands out from the list with a shadow, like a strip of paper that was picked up."
-              ),
-            },
-            {
-              label: "the others make room",
-              shot: sample(
-                "drag-3",
-                "The others make room",
-                "The held song is over the last place: the other songs moved up, and a dashed outline shows where it will land."
-              ),
-            },
-            {
-              label: "dropped",
-              shot: sample("drag-4", "Dropped", "The song was dropped: it is now the last of the four, and the list is flat again."),
-            },
-          ],
           film: {
-            name: "film-queue-drag",
+            name: "film-queue-drag-blue",
             label:
-              "The queue on a phone. A finger holds a song, it lifts like a strip of paper, the finger moves it down while the other songs make room, and drops it.",
-            note: "in my own queue",
+              "The queue on a phone. A finger holds a song, it lifts like a strip of paper, the finger moves it while the other songs make room, and drops it.",
           },
           commitHash: "1806625",
           commitUrl: commit("1806625"),
         },
         {
+          id: "swipe",
+          album: "rose",
+          caption: "Swipe the player away",
+          title: "Swipe down, from anywhere",
+          text: "I tested the app on my phone. The player closed only from its top bar, and my thumb kept trying to pull it down from the record. Now it follows a clear move down that starts anywhere, also on a button. A tap stays a tap.",
+          facts: [
+            "The swipe starts after 10 px, so a shaky tap still counts as a tap",
+            "Three things keep their own finger move: the time line, Snoopy's menu, and scrolling on a very low screen",
+          ],
+          film: {
+            name: "film-swipe",
+            label:
+              "Home on a phone. A tap on the small player: the cover flies up and becomes the record. Then a finger pulls the player down from the record, and it goes back into the small player.",
+          },
+          commitHash: "1c8a8c8",
+          commitUrl: commit("1c8a8c8"),
+        },
+        {
           id: "snoopy",
+          album: "yellow",
+          caption: "Hold Snoopy, slide to Queue",
           title: "Snoopy is a menu",
           text: "The queue and the list of recent songs were in three places, and the player's header was full. Now there is one place in the corner. Hold Snoopy, slide to Queue or Recent, and let go. The choice under the thumb grows and takes the album's colour.",
           facts: [
@@ -1053,87 +1046,13 @@ export const punkrose: DesignStudy = {
             "It works out the direction of the thumb, so nobody has to hit a small circle",
             "A simple tap works too",
           ],
-          moments: [
-            {
-              label: "hold",
-              shot: sample(
-                "menu-1",
-                "Hold",
-                "A thumb holds Snoopy in the corner of the player: two small round buttons, Queue and Recent, have come out above him, and the rest of the player is dimmed."
-              ),
-            },
-            {
-              label: "slide to Queue",
-              shot: sample(
-                "menu-2",
-                "Slide to Queue",
-                "The thumb slid towards Queue: that button is larger and filled with the album's colour."
-              ),
-            },
-            {
-              label: "or to Recent",
-              shot: sample(
-                "menu-3",
-                "Slide to Recent",
-                "The thumb slid towards Recent: now that button is the large, filled one."
-              ),
-            },
-          ],
           film: {
-            name: "film-snoopy",
+            name: "film-snoopy-yellow",
             label:
               "The player on a phone. A thumb holds Snoopy in the corner, two round buttons come out, the thumb slides to Queue and lets go.",
-            note: "hold, slide, let go",
           },
           commitHash: "93fbba2",
           commitUrl: commit("93fbba2"),
-        },
-        {
-          id: "swipe",
-          title: "Swipe down, from anywhere",
-          text: "I tested the app on my phone. The player closed only from its top bar, and my thumb kept trying to pull it down from the record. Now it follows a clear move down that starts anywhere, also on a button. A tap stays a tap.",
-          facts: [
-            "The swipe starts after 10 px, so a shaky tap still counts as a tap",
-            "Three things keep their own finger move: the time line, Snoopy's menu, and scrolling on a very low screen",
-          ],
-          moments: [
-            {
-              label: "open",
-              shot: sample("pull-0", "Open", "The player is open, with a tan album: the record, the song and the buttons."),
-            },
-            {
-              label: "the finger pulls",
-              shot: sample(
-                "pull-1",
-                "The finger pulls",
-                "The player has moved down a little and follows the finger. Home starts to show behind it."
-              ),
-            },
-            {
-              label: "further down",
-              shot: sample(
-                "pull-2",
-                "Further down",
-                "The player is halfway down and fading, and Home shows through it."
-              ),
-            },
-            {
-              label: "in the small player",
-              shot: sample(
-                "pull-3",
-                "In the small player",
-                "The player is closed: Home is in view, and the song sits in the small player at the bottom."
-              ),
-            },
-          ],
-          film: {
-            name: "film-swipe",
-            label:
-              "Home on a phone. A tap on the small player: the cover flies up and becomes the record. Then a finger pulls the player down from the record, and it goes back into the small player.",
-            note: "up with a tap, down with a swipe",
-          },
-          commitHash: "1c8a8c8",
-          commitUrl: commit("1c8a8c8"),
         },
       ],
     },

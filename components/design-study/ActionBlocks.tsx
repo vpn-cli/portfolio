@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { ArrowUpRight, GitCommit } from "lucide-react";
-import type { ActionBlock, Gesture, Option, Shot } from "@/data/punkrose";
+import type { ActionBlock, Option, Shot } from "@/data/punkrose";
 import { HandArrow } from "@/components/case-study/CaseStudyBits";
 import { FaultCards } from "./FaultCards";
 import { Film } from "./Film";
@@ -242,66 +242,27 @@ function Choices({ block }: { block: Of<"choices"> }) {
   );
 }
 
-function GestureCard({ gesture }: { gesture: Gesture }) {
-  const clip = gesture.film && film(gesture.film.name) ? gesture.film : null;
-  const tall = gesture.moments.some(({ shot }) => ratioOf(shot) < 0.7);
-
-  return (
-    <div className="cs-tile ds-gesture cs-rise" data-watch data-film={Boolean(clip)}>
-      <div className="ds-gesture-head">
-        <div className="ds-part-words">
-          <h3 className="cs-h3">{gesture.title}</h3>
-          <p className="cs-text">{gesture.text}</p>
-        </div>
-        <ul className="ds-facts">
-          {gesture.facts.map((fact) => (
-            <li key={fact}>{fact}</li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="ds-gesture-show">
-        {clip && (
-          <div className="ds-gesture-film">
-            <Film clip={clip} />
-            {clip.note && <p className="cs-hand ds-cap">{clip.note}</p>}
-          </div>
-        )}
-        <PicSet shots={gesture.moments.map((moment) => moment.shot)}>
-          <ol className="ds-strip" data-tall={tall} aria-label={`${gesture.title}, moment by moment`}>
-            {gesture.moments.map(({ label, shot }, at) => (
-              <li key={shot.name}>
-                <Pic
-                  shot={shot}
-                  shape={tall ? "phone" : "crop"}
-                  sizes={tall ? "(min-width: 1100px) 200px, 46vw" : "(min-width: 1100px) 270px, 62vw"}
-                />
-                <span className="ds-strip-cap">
-                  <span className="ds-strip-n" aria-hidden="true">
-                    {at + 1}
-                  </span>
-                  <span className="cs-hand">{label}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </PicSet>
-      </div>
-
-      <div className="cs-bug-actions">
-        <Commit hash={gesture.commitHash} url={gesture.commitUrl} />
-      </div>
-    </div>
-  );
-}
-
+// What stands behind the three films of the sheet above: why each move is there, and its small rules.
 function Gestures({ block }: { block: Of<"gestures"> }) {
   return (
-    <section id={block.id} aria-label="The gestures" className="cs-block">
-      <BlockIntro hand={block.hand} heading={block.heading} say={block.say} />
-      {block.gestures.map((gesture) => (
-        <GestureCard key={gesture.id} gesture={gesture} />
-      ))}
+    <section aria-label="The gestures, in words" className="cs-block">
+      <p className="cs-say">{block.say}</p>
+      <ul className="ds-moves">
+        {block.gestures.map((gesture) => (
+          <li key={gesture.id} className="cs-tile ds-move cs-rise" data-watch>
+            <h3 className="cs-h3">{gesture.title}</h3>
+            <p className="cs-text">{gesture.text}</p>
+            <ul className="ds-facts">
+              {gesture.facts.map((fact) => (
+                <li key={fact}>{fact}</li>
+              ))}
+            </ul>
+            <div className="cs-bug-actions">
+              <Commit hash={gesture.commitHash} url={gesture.commitUrl} />
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

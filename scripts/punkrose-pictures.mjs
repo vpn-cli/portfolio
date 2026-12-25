@@ -126,17 +126,6 @@ const PICTURES = [
   ["bar-b", cs("bottom-bar/b.png"), { crop: [0, 2010, 1080, 210], max: 1080 }],
 
   // ── The gestures, moment by moment ──
-  ["drag-1", cs("queue-drag/1-rest.png"), { crop: [0, 640, 1170, 1090] }],
-  ["drag-2", cs("queue-drag/2-lifted.png"), { crop: [0, 640, 1170, 1090] }],
-  ["drag-3", cs("queue-drag/3-room.png"), { crop: [0, 640, 1170, 1090] }],
-  ["drag-4", cs("queue-drag/4-dropped.png"), { crop: [0, 640, 1170, 1090] }],
-  ["menu-1", cs("snoopy-menu/1-hold.png"), { crop: [330, 1860, 840, 672] }],
-  ["menu-2", cs("snoopy-menu/2-slide-queue.png"), { crop: [330, 1860, 840, 672] }],
-  ["menu-3", cs("snoopy-menu/2-slide-recent.png"), { crop: [330, 1860, 840, 672] }],
-  ["pull-0", top("swipe-close/pull-0.jpg")],
-  ["pull-1", top("swipe-close/pull-1.jpg")],
-  ["pull-2", top("swipe-close/pull-2.jpg")],
-  ["pull-3", top("swipe-close/pull-3.jpg")],
 
   // ── The states nobody looks at ──
   ["loading-before", cs("loading/before.png"), { max: 1500 }],
@@ -174,7 +163,7 @@ const PICTURES = [
 
 // The films (NEW): each one is a short loop of one phone with no sound; the light dot in it is the finger.
 // They are copied as they are.
-const FILMS = ["film-colour", "film-swipe", "film-queue-drag", "film-snoopy", "film-record", "film-christmas"];
+const FILMS = ["film-colour", "film-queue-drag-blue", "film-swipe", "film-snoopy-yellow", "film-record", "film-christmas"];
 
 // The cover picture: one player, cut like a pie into six albums. The six pictures are the same screen
 // with six songs, so only the colours and the record change from slice to slice. The cuts meet in the

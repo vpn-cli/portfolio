@@ -578,6 +578,113 @@
   }
 }
 
+/* ━━━ 07. Three moves a thumb tries first ━━━
+   Three stripes over the whole width of the window, each on the page colour of the album in its film.
+   A stripe is measured from its own width (--third). The phone is as high as the window allows, so a
+   whole film is seen at once. The stripes reach up behind the headline, to the top of the sheet. */
+.ds-page .dp-moves {
+  --third: calc(100vw / 3);
+  padding-bottom: 0;
+  overflow: clip;
+}
+
+.dp-moves .dp-wrap {
+  z-index: 1;
+}
+
+.dp-moves-top {
+  display: grid;
+  justify-items: start;
+  gap: clamp(10px, 1.5cqi, 20px);
+}
+
+.dp-moves .dp-h {
+  font-size: clamp(2.125rem, 4.75cqi, 4.75rem);
+}
+
+.dp-moves-row {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(28px, 3.4vw, 54px) calc(var(--cs-gutter) * -1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-moves-row > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: clamp(18px, calc(var(--third) * 0.058), 32px);
+  min-width: 0;
+  padding: 0 6% calc(var(--cs-pad) * 0.72 + var(--cs-lap));
+  color: var(--dp-ink);
+}
+
+.dp-moves-row > li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -300vh 0 0;
+  background-color: var(--dp-page);
+}
+
+.dp-moves-film {
+  width: min(80%, 402px, max(200px, (100svh - 200px) / 2.1));
+}
+
+/* The shadow under a phone takes the ink of its stripe's album, not the colour of the film's first picture. */
+.ds-page .dp-moves-film .iph-body {
+  box-shadow:
+    inset 0 0 0 0.24cqi oklch(1 0 0 / 0.36),
+    0 0.5cqi 1.4cqi rgb(var(--dp-shade) / 0.26),
+    0 8cqi 13cqi -6cqi rgb(var(--dp-shade) / 0.5);
+}
+
+.dp-moves-cap {
+  margin: 0;
+  max-width: none;
+  font-size: clamp(1.0625rem, calc(var(--third) * 0.064), 2.125rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 639px) {
+  .ds-page .dp-moves {
+    --third: min(80vw, 330px);
+  }
+
+  .dp-moves .dp-slide-hint {
+    display: flex;
+  }
+
+  .dp-moves-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--third);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .dp-moves-row > li {
+    scroll-snap-align: start;
+  }
+
+  .dp-moves-row > li::before {
+    inset: 0;
+  }
+
+  .dp-moves-film {
+    width: 78%;
+  }
+}
+
 /* A name and one line about it, under a part of a sheet. */
 .dp-label {
   display: grid;

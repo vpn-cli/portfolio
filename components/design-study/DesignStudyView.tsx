@@ -15,7 +15,7 @@ import { Chapter, Fold, HandArrow, Squiggle } from "@/components/case-study/Case
 import { ActionBlocks } from "./ActionBlocks";
 import { Compare } from "./Compare";
 import { fredoka } from "./fredoka";
-import { ColourPanel, IdeaPanel, MaterialsPanel, PlayerPanel, SixPanel, StartPanel } from "./Panels";
+import { ColourPanel, GesturesPanel, IdeaPanel, MaterialsPanel, PlayerPanel, SixPanel, StartPanel } from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
 import { picture } from "./pictures";
@@ -305,6 +305,21 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
   const block = <K extends ActionBlock["kind"]>(kind: K) =>
     study.action.find((each) => each.kind === kind) as Extract<ActionBlock, { kind: K }>;
 
+  // The reading parts between two coloured sheets, on paper: one sheet of paper for each of these parts.
+  const paper = (kinds: ActionBlock["kind"][]) => (
+    <div className="cs-band cs-paper warm-scope">
+      <div className="cs-wrap cs-chapters">
+        {study.action
+          .filter((each) => kinds.includes(each.kind))
+          .map((each) => (
+            <Sheet key={each.id} hand={each.hand}>
+              <ActionBlocks blocks={[each]} />
+            </Sheet>
+          ))}
+      </div>
+    </div>
+  );
+
   const out = (url: string, label: string, kind: "project_live" | "project_repo") => () =>
     trackEvent("outbound_click", {
       destination: getOutboundDestination(url, kind),
@@ -572,17 +587,9 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
         <MaterialsPanel slug={study.slug} panel={study.panels.materials} block={block("materials")} />
         <PlayerPanel slug={study.slug} panel={study.panels.player} />
 
-        <div className="cs-band cs-paper warm-scope">
-          <div className="cs-wrap cs-chapters">
-            {study.action
-              .filter((each) => each.kind !== "colour" && each.kind !== "materials")
-              .map((each) => (
-                <Sheet key={each.id} hand={each.hand}>
-                  <ActionBlocks blocks={[each]} />
-                </Sheet>
-              ))}
-          </div>
-        </div>
+        {paper(["choices"])}
+        <GesturesPanel slug={study.slug} block={block("gestures")} />
+        {paper(["gestures", "states", "stickers", "seasons", "faults"])}
 
         {/* ━━━ A plate between the chapters: the same app in four places, on the app's darkest tone ━━━ */}
         <div className="cs-band ds-plate" data-project-theme={study.slug} data-tone="deep">

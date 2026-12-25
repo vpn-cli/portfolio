@@ -665,114 +665,6 @@
       1080
     ]
   },
-  "drag-1": {
-    "w": 900,
-    "h": 838,
-    "widths": [
-      360,
-      558,
-      900
-    ]
-  },
-  "drag-2": {
-    "w": 900,
-    "h": 838,
-    "widths": [
-      360,
-      558,
-      900
-    ]
-  },
-  "drag-3": {
-    "w": 900,
-    "h": 838,
-    "widths": [
-      360,
-      558,
-      900
-    ]
-  },
-  "drag-4": {
-    "w": 900,
-    "h": 838,
-    "widths": [
-      360,
-      558,
-      900
-    ]
-  },
-  "menu-1": {
-    "w": 840,
-    "h": 672,
-    "widths": [
-      521,
-      840
-    ]
-  },
-  "menu-2": {
-    "w": 840,
-    "h": 672,
-    "widths": [
-      521,
-      840
-    ]
-  },
-  "menu-3": {
-    "w": 840,
-    "h": 672,
-    "widths": [
-      521,
-      840
-    ]
-  },
-  "pull-0": {
-    "w": 720,
-    "h": 1480,
-    "widths": [
-      446,
-      720
-    ],
-    "tint": [
-      0.029,
-      81
-    ]
-  },
-  "pull-1": {
-    "w": 720,
-    "h": 1480,
-    "widths": [
-      446,
-      720
-    ],
-    "tint": [
-      0.027,
-      82
-    ]
-  },
-  "pull-2": {
-    "w": 720,
-    "h": 1480,
-    "widths": [
-      446,
-      720
-    ],
-    "tint": [
-      0.033,
-      86
-    ]
-  },
-  "pull-3": {
-    "w": 720,
-    "h": 1480,
-    "widths": [
-      446,
-      720
-    ],
-    "tint": [
-      0.041,
-      87
-    ]
-  },
   "loading-before": {
     "w": 1500,
     "h": 1040,
@@ -1232,6 +1124,17 @@
         346
       ]
     },
+    "film-queue-drag-blue": {
+      "w": 804,
+      "h": 1748,
+      "mp4": "film-queue-drag-blue.mp4",
+      "webm": "film-queue-drag-blue.webm",
+      "poster": "film-queue-drag-blue-poster.webp",
+      "tint": [
+        0.022,
+        241
+      ]
+    },
     "film-swipe": {
       "w": 804,
       "h": 1748,
@@ -1243,26 +1146,15 @@
         346
       ]
     },
-    "film-queue-drag": {
+    "film-snoopy-yellow": {
       "w": 804,
       "h": 1748,
-      "mp4": "film-queue-drag.mp4",
-      "webm": "film-queue-drag.webm",
-      "poster": "film-queue-drag-poster.webp",
+      "mp4": "film-snoopy-yellow.mp4",
+      "webm": "film-snoopy-yellow.webm",
+      "poster": "film-snoopy-yellow-poster.webp",
       "tint": [
-        0.02,
-        327
-      ]
-    },
-    "film-snoopy": {
-      "w": 804,
-      "h": 1748,
-      "mp4": "film-snoopy.mp4",
-      "webm": "film-snoopy.webm",
-      "poster": "film-snoopy-poster.webp",
-      "tint": [
-        0.036,
-        342
+        0.029,
+        89
       ]
     },
     "film-record": {
