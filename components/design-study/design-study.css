@@ -1000,16 +1000,12 @@ html.dark .ds-page .cs-paper,
 }
 
 /* ━━━ A: the stickers ━━━ */
-/* The sheet is light in both themes: the stickers were cut for light paper. */
+/* The wall of all 45 lies on the white paper of its sheet, in both themes: the stickers were cut for light paper. */
 .ds-page .ds-wall {
   --cs-accent: var(--cs-deep);
   display: grid;
   gap: 18px;
-  background-color: oklch(0.972 0.016 352);
-}
-
-html.dark .ds-page .ds-wall {
-  background-color: oklch(0.925 0.024 352);
+  background-color: var(--surface-tile);
 }
 
 .ds-wall-grid {

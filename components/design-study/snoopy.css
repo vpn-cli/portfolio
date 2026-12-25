@@ -142,11 +142,6 @@
   }
 }
 
-/* Under the panel the wall of all 45 lies on white paper. */
-.ds-page .dp-band .ds-wall {
-  background-color: var(--surface-tile);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dp-greet-set,
   .dp-greet button {
