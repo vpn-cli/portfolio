@@ -767,11 +767,20 @@
   }
 }
 
-/* Under it: the film of the record on the left, the one edge on the right. */
+/* Under it: the film of the record, at the size of a phone. On a wide sheet it stands on the left and
+   the one edge on the right. */
+.dp-mat .ds-mat-film {
+  width: min(100%, 290px);
+}
+
 @container dp (min-width: 900px) {
   .dp-mat .ds-mat[data-film="true"] {
     grid-template-columns: minmax(0, 0.26fr) minmax(0, 1fr);
     align-items: start;
+  }
+
+  .dp-mat .ds-mat-film {
+    width: 100%;
   }
 }
 
