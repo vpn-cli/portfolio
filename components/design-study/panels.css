@@ -667,3 +667,258 @@
     align-items: start;
   }
 }
+
+/* ━━━ 06. Read it from top to thumb ━━━
+   Every place is a share of the phone's width (--pw): where a dot is on the screen, how far down its
+   note stands, and how long the dotted line between them is. The stage keeps to the left of the
+   narrator, and everything on it is measured from the stage's own width. */
+.dp-read-hero {
+  display: grid;
+  gap: clamp(22px, 2.6cqi, 34px);
+  padding-right: var(--ds-narrator);
+}
+
+.dp-read-stage {
+  container: read / inline-size;
+}
+
+.dp-read-in {
+  --pw: min(72cqi, 330px);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(26px, 6cqi, 44px);
+}
+
+.dp-read .dp-h {
+  justify-self: start;
+}
+
+.dp-read-phone {
+  width: var(--pw);
+}
+
+.dp-read-over {
+  position: absolute;
+  inset: 0;
+}
+
+/* The part of the screen a note is about: it stays bright, and the rest of the screen dims. */
+.dp-read-part {
+  position: absolute;
+  box-shadow:
+    0 0 0 calc(var(--pw) * 0.008) #fff,
+    0 0 0 calc(var(--pw) * 0.017) var(--dp-deep),
+    0 0 0 200vmax rgb(var(--dp-shade) / 0.42);
+  opacity: 0;
+  transition: opacity 0.28s var(--cs-out);
+}
+
+.dp-read-part[data-on] {
+  opacity: 1;
+}
+
+/* A dot on the screen. On a narrow sheet it carries the number of its note. */
+.dp-read-dot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 2.5px solid var(--dp-ink);
+  border-radius: 50%;
+  background-color: #fff;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--dp-ink);
+  transition: scale 0.3s var(--cs-spring);
+}
+
+.dp-read-dot[data-on] {
+  border-color: var(--dp-deep);
+  background-color: var(--dp-deep);
+  color: #fff;
+  scale: 1.18;
+}
+
+.dp-read-notes {
+  display: grid;
+  gap: 6px 22px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-read-line {
+  display: none;
+}
+
+.dp-read-notes button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dp-read-notes button:focus-visible {
+  outline: 3px solid var(--dp-deep);
+  outline-offset: 2px;
+}
+
+.dp-read-n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 0.1em;
+  border: 2.5px solid var(--dp-ink);
+  border-radius: 50%;
+  background-color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.dp-read-notes li[data-on] .dp-read-n {
+  border-color: var(--dp-deep);
+  background-color: var(--dp-deep);
+  color: #fff;
+}
+
+.dp-read-notes .dp-label b {
+  font-size: clamp(1.25rem, 2.5cqi, 2.5rem);
+}
+
+.dp-read-notes .dp-label span {
+  font-size: clamp(1.0625rem, 1.875cqi, 1.875rem);
+  text-wrap: balance;
+}
+
+.dp-read-notes li[data-on] .dp-label b {
+  color: color-mix(in srgb, var(--dp-deep) 62%, var(--dp-ink));
+}
+
+.dp-read-cap {
+  justify-self: center;
+  text-align: center;
+}
+
+@container read (min-width: 600px) {
+  .dp-read-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* With room beside the phone: the phone in the middle, the headline at the top left, and each note
+   at the height of its dot, on its own side, joined to the dot by a dotted line. */
+@container read (min-width: 780px) {
+  .dp-read-in {
+    --pw: clamp(240px, min(30cqi, (100svh - 150px) / 2.1), 440px);
+    --gap: 4.4cqi;
+    --reach: 3.25cqi;
+    display: block;
+    min-height: calc(var(--pw) * 2.1);
+  }
+
+  .dp-read .dp-h {
+    position: absolute;
+    top: clamp(0px, 1.2cqi, 16px);
+    left: 0;
+    width: calc(50% - var(--pw) / 2 - var(--gap));
+    max-width: 5.4em;
+    font-size: clamp(2.25rem, 5.5cqi, 5.5rem);
+  }
+
+  .dp-read-phone {
+    margin-inline: auto;
+  }
+
+  .dp-read-dot {
+    width: calc(var(--pw) * 0.048);
+    height: calc(var(--pw) * 0.048);
+    margin: calc(var(--pw) * -0.024) 0 0 calc(var(--pw) * -0.024);
+    border-width: max(2px, calc(var(--pw) * 0.009));
+    font-size: 0;
+  }
+
+  .dp-read-notes {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .dp-read-notes li {
+    position: absolute;
+    top: calc(var(--pw) * var(--y));
+    right: 0;
+    left: 0;
+  }
+
+  .dp-read-notes button {
+    display: block;
+    width: calc(min(24.4cqi, 50% - var(--pw) / 2 - var(--gap)) + 24px);
+    margin-top: calc(clamp(1.25rem, 2.5cqi, 2.5rem) * -0.56 - 10px);
+    pointer-events: auto;
+  }
+
+  .dp-read-notes li[data-side="right"] button {
+    margin-left: calc(50% + var(--pw) / 2 + var(--gap) - 12px);
+  }
+
+  .dp-read-notes li[data-side="left"] button {
+    margin-left: -12px;
+  }
+
+  .dp-read-n {
+    display: none;
+  }
+
+  /* The dotted line: from just outside the phone to the rim of the dot. */
+  .dp-read-line {
+    position: absolute;
+    top: -1.5px;
+    display: block;
+    height: 3px;
+    background-image: radial-gradient(circle, var(--dp-ink) 0 1.25px, transparent 1.6px);
+    background-size: 8px 3px;
+    background-repeat: repeat-x;
+  }
+
+  .dp-read-notes li[data-side="right"] .dp-read-line {
+    right: calc(50% - var(--pw) / 2 - var(--reach));
+    left: calc(50% - var(--pw) / 2 + var(--pw) * var(--x) + var(--pw) * 0.034);
+    background-position: right center;
+  }
+
+  .dp-read-notes li[data-side="left"] .dp-read-line {
+    right: calc(50% + var(--pw) / 2 - var(--pw) * var(--x) + var(--pw) * 0.034);
+    left: calc(50% - var(--pw) / 2 - var(--reach));
+    background-position: left center;
+  }
+
+  .dp-read-notes li[data-on] .dp-read-line {
+    background-image: radial-gradient(circle, var(--dp-deep) 0 1.5px, transparent 1.8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-read-part,
+  .dp-read-dot {
+    transition: none;
+  }
+}

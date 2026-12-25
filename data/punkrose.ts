@@ -184,13 +184,6 @@ export interface DesignStudy {
     heading: string;
     summary: string;
     goals: { title: string; target: string; detail: string }[];
-    anatomy: {
-      heading: string;
-      shot: Shot;
-      caption: string;
-      /** A note beside the screen: which side, and how far down the screen (0 to 100) it points. */
-      points: { side: "left" | "right"; at: number; text: string }[];
-    };
   };
   /** What stands beside the letter A: the choices come after it, one sheet each. */
   actionIntro: { heading: string; summary: string };
@@ -223,6 +216,22 @@ export interface DesignStudy {
       text: string;
       note: string;
       stripes: { album: AlbumName; song: string; artist: string; player: Shot; home: Shot }[];
+    };
+    /** The player with notes around it. All measures are points of the 402 x 874 screen. */
+    player: {
+      heading: string;
+      shot: Shot;
+      caption: string;
+      notes: {
+        title: string;
+        text: string;
+        side: "left" | "right";
+        /** Where the note's dot sits on the screen. */
+        at: [x: number, y: number];
+        /** The part of the screen the note is about, and how round its corners are. */
+        box: [x: number, y: number, width: number, height: number];
+        round: number;
+      }[];
     };
     /** The four materials, each cut out of a real screen. They lie on the sheet without a box. */
     materials: { parts: { id: "record" | "paper" | "tape" | "stickers"; name: string; text: string; shot: Shot }[] };
@@ -473,24 +482,6 @@ export const punkrose: DesignStudy = {
           "Paper, tape, hills, tulips, button and ring are mixes of one colour from the cover. A new cover never breaks the look.",
       },
     ],
-    anatomy: {
-      heading: "The player, read from top to thumb",
-      shot: own(
-        "real-blue-player",
-        "The player, blue album",
-        "The player on a phone while a song from a blue album plays. From top to bottom: two buttons in the header, a blue record on a paper deck, the line that is sung now, the song's name, a road with Snoopy on a scooter, the play buttons, and a row with Lyrics, the next song and Snoopy."
-      ),
-      caption: "The player on 25 Dec 2026, with a song from one of my own playlists. The line of lyrics is sample text.",
-      points: [
-        { side: "right", at: 5.5, text: "two buttons up here, not four" },
-        { side: "left", at: 27, text: "the record is the picture. Tap it and it turns to side B" },
-        { side: "right", at: 33, text: "every colour on this screen comes from the cover" },
-        { side: "right", at: 56, text: "the line that is sung now" },
-        { side: "left", at: 70, text: "Snoopy rides to the moon as the song goes on" },
-        { side: "right", at: 82.5, text: "play sits where the thumb rests" },
-        { side: "left", at: 93, text: "lyrics, the next song, and Snoopy's menu" },
-      ],
-    },
   },
 
   actionIntro: {
@@ -642,6 +633,58 @@ export const punkrose: DesignStudy = {
             "Home, deep blue album",
             "Home while a song from a deep blue album plays: the page is pale blue and the buttons are a strong blue."
           ),
+        },
+      ],
+    },
+    player: {
+      heading: "Read it from top to thumb",
+      shot: own(
+        "real-blue-player",
+        "The player, blue album",
+        "The player on a phone while a song from a blue album plays. From top to bottom: two buttons in the header, a blue record on a paper deck, the line that is sung now, the song's name, a road with Snoopy on a scooter, the play buttons, and a row with Lyrics, the next song and Snoopy."
+      ),
+      caption: "The player on 25 Dec 2026, with a song from one of my own playlists. The line of lyrics is sample text.",
+      // In the order of the screen, from the top down.
+      notes: [
+        {
+          title: "Tap the record",
+          text: "Side B holds your memory of this song.",
+          side: "right",
+          at: [356, 300],
+          box: [13, 127, 376, 366],
+          round: 24,
+        },
+        {
+          title: "Live lyrics",
+          text: "The line that is sung now, over the title.",
+          side: "right",
+          at: [238, 511],
+          box: [9, 497, 206, 27],
+          round: 9,
+        },
+        {
+          title: "The road",
+          text: "Snoopy rides to the moon as the song goes on.",
+          side: "left",
+          at: [14, 631],
+          box: [9, 592, 384, 54],
+          round: 12,
+        },
+        {
+          title: "The play buttons",
+          text: "They sit where the thumb rests.",
+          side: "right",
+          at: [388, 714],
+          box: [11, 680, 380, 80],
+          round: 40,
+        },
+        {
+          title: "The last row",
+          text: "Lyrics, the next song, and Snoopy’s menu.",
+          side: "left",
+          at: [14, 800],
+          box: [11, 766, 380, 74],
+          round: 32,
         },
       ],
     },

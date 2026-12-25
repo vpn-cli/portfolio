@@ -7,7 +7,9 @@ import { HandArrow } from "@/components/case-study/CaseStudyBits";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
 import { ColourNotes, MaterialsNotes } from "./ActionBlocks";
 import { Film } from "./Film";
+import { PhoneBody, phoneTint } from "./Phone";
 import { Pic, PicSet } from "./Pic";
+import { picture } from "./pictures";
 import "./panels.css";
 
 // The large sheets of the study. Each one is laid out like the app itself: its rounded letters, the page
@@ -283,6 +285,121 @@ export function MaterialsPanel({ slug, panel, block }: { slug: string; panel: Pa
 
         <div className="dp-more">
           <MaterialsNotes block={block} />
+        </div>
+      </div>
+    </Band>
+  );
+}
+
+// ━━━ 06. Read it from top to thumb ━━━
+// One player with a note for each of its parts. A dotted line runs from the note to a dot on the
+// screen. A note that is pointed at, focused or pressed lights up its part of the screen. Where there
+// is no room beside the phone, the dots have numbers and the notes are a list under it.
+const SCREEN = { width: 402, height: 874 };
+/** The phone's edge around the screen, as a share of the phone's width (phone.css). */
+const EDGE = 0.035;
+const SCREEN_WIDE = 1 - EDGE * 2;
+
+export function PlayerPanel({ slug, panel }: { slug: string; panel: Panels["player"] }) {
+  const [pointed, setPointed] = useState<number | null>(null);
+  const [pressed, setPressed] = useState<number | null>(null);
+  const lit = pointed ?? pressed;
+  const pic = picture(panel.shot.name);
+  if (!pic) return null;
+
+  const percent = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
+
+  return (
+    <Band id="player" slug={slug} album="blue" labelledBy="dp-read-h" className="dp-read">
+      <div className="cs-wrap dp-wrap">
+        <div className="dp-read-hero">
+          <div className="dp-hero dp-read-stage">
+            <div className="dp-read-in">
+          <h2 id="dp-read-h" className="dp-h">
+            {panel.heading}
+          </h2>
+
+          <div className="iph dp-read-phone" style={phoneTint(pic.tint)}>
+            <PhoneBody>
+              {/* eslint-disable-next-line @next/next/no-img-element -- the copies are made ahead by scripts/punkrose-pictures.mjs */}
+              <img
+                src={pic.src}
+                srcSet={pic.srcSet}
+                sizes="(min-width: 1400px) 400px, (min-width: 900px) 30vw, 72vw"
+                width={pic.width}
+                height={pic.height}
+                alt={panel.shot.alt}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+              <span className="dp-read-over" aria-hidden="true">
+                {panel.notes.map((note, at) => (
+                  <i
+                    key={note.title}
+                    className="dp-read-part"
+                    data-on={lit === at || undefined}
+                    style={{
+                      left: percent(note.box[0], SCREEN.width),
+                      top: percent(note.box[1], SCREEN.height),
+                      width: percent(note.box[2], SCREEN.width),
+                      height: percent(note.box[3], SCREEN.height),
+                      borderRadius: `${percent(note.round, note.box[2])} / ${percent(note.round, note.box[3])}`,
+                    }}
+                  />
+                ))}
+                {panel.notes.map((note, at) => (
+                  <i
+                    key={note.title}
+                    className="dp-read-dot"
+                    data-on={lit === at || undefined}
+                    style={{ left: percent(note.at[0], SCREEN.width), top: percent(note.at[1], SCREEN.height) }}
+                  >
+                    {at + 1}
+                  </i>
+                ))}
+              </span>
+            </PhoneBody>
+          </div>
+
+          <ol className="dp-read-notes">
+            {panel.notes.map((note, at) => (
+              <li
+                key={note.title}
+                data-side={note.side}
+                data-on={lit === at || undefined}
+                style={
+                  {
+                    // Both as shares of the phone's width: how far down the dot is, and how far in from the phone's left edge.
+                    "--y": (EDGE + (note.at[1] / SCREEN.height) * SCREEN_WIDE * (SCREEN.height / SCREEN.width)).toFixed(4),
+                    "--x": (EDGE + (note.at[0] / SCREEN.width) * SCREEN_WIDE).toFixed(4),
+                  } as CSSProperties
+                }
+              >
+                <i className="dp-read-line" aria-hidden="true" />
+                <button
+                  type="button"
+                  aria-pressed={pressed === at}
+                  onClick={() => setPressed(pressed === at ? null : at)}
+                  onPointerEnter={(event) => event.pointerType === "mouse" && setPointed(at)}
+                  onPointerLeave={() => setPointed(null)}
+                  onFocus={() => setPointed(at)}
+                  onBlur={() => setPointed(null)}
+                >
+                  <span className="dp-read-n" aria-hidden="true">
+                    {at + 1}
+                  </span>
+                  <span className="dp-label">
+                    <b>{note.title}</b>
+                    <span>{note.text}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+            </div>
+          </div>
+          <p className="cs-small dp-read-cap">{panel.caption}</p>
         </div>
       </div>
     </Band>

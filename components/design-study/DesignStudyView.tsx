@@ -15,7 +15,7 @@ import { Chapter, Fold, HandArrow, Squiggle } from "@/components/case-study/Case
 import { ActionBlocks } from "./ActionBlocks";
 import { Compare } from "./Compare";
 import { fredoka } from "./fredoka";
-import { ColourPanel, IdeaPanel, MaterialsPanel, SixPanel, StartPanel } from "./Panels";
+import { ColourPanel, IdeaPanel, MaterialsPanel, PlayerPanel, SixPanel, StartPanel } from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
 import { picture } from "./pictures";
@@ -98,44 +98,6 @@ function Shift({ compare }: { compare: DesignStudy["situation"]["compare"] }) {
 
       <p className="cs-small">{compare.footnote}</p>
     </div>
-  );
-}
-
-// One screen with notes beside it. On a wide page each note stands at the height of the thing it is about.
-function Anatomy({ anatomy }: { anatomy: DesignStudy["task"]["anatomy"] }) {
-  return (
-    <figure className="cs-tile ds-anatomy cs-rise" data-watch>
-      <h3 className="cs-h3 ds-anatomy-title">{anatomy.heading}</h3>
-      <div className="ds-anatomy-stage">
-        <div className="ds-anatomy-phone">
-          <Pic shot={anatomy.shot} shape="iphone" sizes="(min-width: 640px) 320px, 70vw" />
-          {/* Where there is no room beside the phone, a number on its edge stands for each note. */}
-          {anatomy.points.map((point, at) => (
-            <span
-              key={point.text}
-              className="ds-anatomy-dot"
-              data-side={point.side}
-              style={{ "--at": `${point.at}%` } as CSSProperties}
-              aria-hidden="true"
-            >
-              {at + 1}
-            </span>
-          ))}
-        </div>
-        <ol className="ds-anatomy-notes">
-          {anatomy.points.map((point, at) => (
-            <li key={point.text} data-side={point.side} style={{ "--at": `${point.at}%` } as CSSProperties}>
-              <span className="ds-anatomy-n" aria-hidden="true">
-                {at + 1}
-              </span>
-              <HandArrow className="ds-anatomy-arrow" />
-              <span>{point.text}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <figcaption className="cs-small">{anatomy.caption}</figcaption>
-    </figure>
   );
 }
 
@@ -590,8 +552,6 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
                     </li>
                   ))}
                 </ul>
-
-                <Anatomy anatomy={task.anatomy} />
               </section>
             </Chapter>
 
@@ -610,6 +570,7 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
         <ColourPanel slug={study.slug} panel={study.panels.colour} block={block("colour")} />
         <SixPanel slug={study.slug} panel={study.panels.six} />
         <MaterialsPanel slug={study.slug} panel={study.panels.materials} block={block("materials")} />
+        <PlayerPanel slug={study.slug} panel={study.panels.player} />
 
         <div className="cs-band cs-paper warm-scope">
           <div className="cs-wrap cs-chapters">
