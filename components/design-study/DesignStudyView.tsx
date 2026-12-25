@@ -15,7 +15,16 @@ import { Chapter, Fold, HandArrow, Squiggle } from "@/components/case-study/Case
 import { ActionBlocks } from "./ActionBlocks";
 import { Compare } from "./Compare";
 import { fredoka } from "./fredoka";
-import { ColourPanel, GesturesPanel, IdeaPanel, MaterialsPanel, PlayerPanel, SixPanel, StartPanel } from "./Panels";
+import {
+  ColourPanel,
+  GesturesPanel,
+  IdeaPanel,
+  JourneyPanel,
+  MaterialsPanel,
+  PlayerPanel,
+  SixPanel,
+  StartPanel,
+} from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
 import { picture } from "./pictures";
@@ -529,22 +538,6 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
                   </ul>
                 </div>
 
-                <div className="ds-computer cs-rise" data-watch>
-                  <div className="ds-part-words">
-                    <h3 className="cs-h3">{situation.computer.heading}</h3>
-                    <p className="cs-text">{situation.computer.text}</p>
-                  </div>
-                  <Compare
-                    before={situation.computer.before}
-                    after={situation.computer.after}
-                    beforeLabel={situation.compare.beforeLabel}
-                    afterLabel={situation.compare.afterLabel}
-                    name="Home on a computer"
-                    shape="screen"
-                    sizes="(min-width: 1100px) 920px, 94vw"
-                  />
-                  <p className="cs-small">{situation.computer.caption}</p>
-                </div>
               </section>
             </Chapter>
 
@@ -589,7 +582,9 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
 
         {paper(["choices"])}
         <GesturesPanel slug={study.slug} block={block("gestures")} />
-        {paper(["gestures", "states", "stickers", "seasons", "faults"])}
+        {paper(["gestures", "states"])}
+        <JourneyPanel slug={study.slug} panel={study.panels.journey} />
+        {paper(["stickers", "seasons", "faults"])}
 
         {/* ━━━ A plate between the chapters: the same app in four places, on the app's darkest tone ━━━ */}
         <div className="cs-band ds-plate" data-project-theme={study.slug} data-tone="deep">

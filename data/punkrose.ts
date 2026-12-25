@@ -180,7 +180,6 @@ export interface DesignStudy {
     compare: { beforeLabel: string; afterLabel: string; tabs: CompareTab[]; footnote: string };
     notesTitle: string;
     notes: string[];
-    computer: { heading: string; text: string; before: Shot; after: Shot; caption: string };
   };
   task: {
     heading: string;
@@ -237,6 +236,26 @@ export interface DesignStudy {
     };
     /** The four materials, each cut out of a real screen. They lie on the sheet without a box. */
     materials: { parts: { id: "record" | "paper" | "tape" | "stickers"; name: string; text: string; shot: Shot }[] };
+    /** The computer version: its first screens against today, then the same window at five moments. */
+    journey: {
+      heading: string;
+      /** A handwritten line under the picture: what to do with it. */
+      hint: string;
+      before: { date: string; text: string; shot: Shot };
+      after: { date: string; text: string; shot: Shot };
+      story: { heading: string; text: string };
+      steps: {
+        id: string;
+        when: string;
+        name: string;
+        text: string;
+        home: Shot;
+        record: Shot;
+        commitHash: string;
+        commitUrl: string;
+      }[];
+      source: string;
+    };
   };
   /** The plate between the casebook and the result: the same app in four places. */
   screens: {
@@ -443,21 +462,6 @@ export const punkrose: DesignStudy = {
       "To move a song: two arrows of 24 x 24 px, one place for each tap.",
       "A login that was a white card on a blurred page, like any other website.",
     ],
-    computer: {
-      heading: "The same step on a computer",
-      text: "Most of the work was for phones, and at first I had a rule that the computer version must not change. On 21 Dec I dropped that rule: every change goes to both. The layout is the computer's own, with three columns. The materials are the same.",
-      before: sample(
-        "first-computer",
-        "Home on a computer, 14 Dec",
-        "Home on a computer on the first day: a side bar, a middle column with playlist boxes, and a player column with a small record and a queue list."
-      ),
-      after: sample(
-        "now-computer",
-        "Home on a computer, 24 Dec",
-        "Home on a computer ten days later: the same three columns, now with paper edges, headings on tape, sticker covers and the record on its paper deck."
-      ),
-      caption: "Home at 1440 x 900. Each change is checked at 1440, 1280 and 1024 px.",
-    },
   },
 
   task: {
@@ -733,6 +737,126 @@ export const punkrose: DesignStudy = {
           ),
         },
       ],
+    },
+    journey: {
+      heading: "The computer on day one and today",
+      hint: "same song, same window: drag the line",
+      before: {
+        date: "14 December",
+        text: "Flat boxes, line icons, square covers, and a bar chart behind the record.",
+        shot: sample(
+          "journey-day0",
+          "Home on a computer, 14 Dec, 18:18",
+          "Home on a computer in its first hour: a side bar under the name Spotify Web Player with thin line icons, a middle column of flat boxes with square covers, and a player column where a round cover stands before a row of bars."
+        ),
+      },
+      after: {
+        date: "25 December",
+        text: "Paper edges, tape, stickers, and a record player with an arm.",
+        shot: sample(
+          "journey-today",
+          "Home on a computer, 25 Dec",
+          "The same window eleven days later: Snoopy and Hello Kitty stickers in the side bar, headings on striped tape, covers cut as round stickers, and a record player with an arm and a smiling label on a sheet of paper."
+        ),
+      },
+      story: {
+        heading: "The record, five times",
+        text: "On its first evening the computer version was a plain pink web player, and it still carried Spotify's name. For seven days the phone came first, and I even had a rule that the computer version must not change. On 21 December I dropped that rule, and the computer got what the phone had learned in a week. The three columns are the ones from the first hour: menu, page, player. The material changed, not the plan of the page.",
+      },
+      steps: [
+        {
+          id: "day0",
+          when: "14 Dec, 18:18",
+          name: "the first screens",
+          text: "Still called Spotify Studio. Thin line icons, flat boxes, a plain dot on the song bar, and bars behind a round cover. The three columns are already there.",
+          home: sample(
+            "journey-day0",
+            "Home on a computer, 14 Dec, 18:18",
+            "Home on a computer in its first hour: a side bar under the name Spotify Web Player with thin line icons, a middle column of flat boxes with square covers, and a player column where a round cover stands before a row of bars."
+          ),
+          record: sample(
+            "record-day0",
+            "The record, 14 Dec, 18:18",
+            "The record box in the first hour: a flat round cover with a plain dot in its middle, and a row of bars behind it."
+          ),
+          commitHash: "cc55416",
+          commitUrl: commit("cc55416"),
+        },
+        {
+          id: "first",
+          when: "14 Dec, 19:40",
+          name: "the same evening",
+          text: "It gets its name and its characters. Hello Kitty and Snoopy are in the menu, Snoopy rides along the song, and Memories is there. The boxes are still flat.",
+          home: sample(
+            "journey-first",
+            "Home on a computer, 14 Dec, 19:40",
+            "Home the same evening: the app is now called punkrose.fm, each line of the side bar has a small sticker, Snoopy stands beside the headings, and a small Snoopy on a scooter rides on the song bar. The boxes are still flat."
+          ),
+          record: sample(
+            "record-first",
+            "The record, 14 Dec, 19:40",
+            "The record box the same evening: still a flat round cover before a row of bars, now with a small bookmark in its middle."
+          ),
+          commitHash: "848b10f",
+          commitUrl: commit("848b10f"),
+        },
+        {
+          id: "week",
+          when: "21 Dec",
+          name: "one week later",
+          text: "What the phone learned in a week comes to the computer: a record player with an arm and a smiling label, titles on tape, and cards with a white rim.",
+          home: sample(
+            "journey-week",
+            "Home on a computer, 21 Dec",
+            "Home one week later: the headings lie on strips of striped tape, the playlist cards have a white rim and a round play button, and the player column has a record with grooves, a smiling label and a tonearm."
+          ),
+          record: sample(
+            "record-week",
+            "The record, 21 Dec",
+            "The record box one week later: a record with grooves, a smiling label in its middle and a tonearm on its edge. The bars are still behind it."
+          ),
+          commitHash: "df57e87",
+          commitUrl: commit("df57e87"),
+        },
+        {
+          id: "round4",
+          when: "23 Dec",
+          name: "two days later",
+          text: "Covers become stickers, and so does the open page in the menu. Many small boxes become one sheet of paper. The bars become a small sea of signs, and the line that is sung stands over the title.",
+          home: sample(
+            "journey-round4",
+            "Home on a computer, 23 Dec",
+            "Home on 23 Dec: the playlist covers are cut as round stickers, the open page in the side bar is a sticker with a thick lower edge, the recent songs are rows on one sheet of paper, and a line of the song stands over its title."
+          ),
+          record: sample(
+            "record-round4",
+            "The record, 23 Dec",
+            "The record box on 23 Dec: the same record player, and where the bars were, small signs drift around the record."
+          ),
+          commitHash: "8c3fd03",
+          commitUrl: commit("8c3fd03"),
+        },
+        {
+          id: "today",
+          when: "25 Dec",
+          name: "today",
+          text: "One paper edge on everything. Hills, tulips and a moon over the song bar. The playlists I follow are there, and the layout is the same with and without a song.",
+          home: sample(
+            "journey-today",
+            "Home on a computer, 25 Dec",
+            "The same window eleven days later: Snoopy and Hello Kitty stickers in the side bar, headings on striped tape, covers cut as round stickers, and a record player with an arm and a smiling label on a sheet of paper."
+          ),
+          record: sample(
+            "record-today",
+            "The record, 25 Dec",
+            "The record box today: the record player lies on a sheet of paper with a white edge, held by a strip of tape at its top."
+          ),
+          commitHash: "e745e7f",
+          commitUrl: commit("e745e7f"),
+        },
+      ],
+      source:
+        "All five windows are 1440 x 900 px. I started the old versions again from their commits on 25 Dec 2026 and gave them the same invented songs and covers, so only the design differs. Each change is checked at 1440, 1280 and 1024 px.",
     },
   },
 

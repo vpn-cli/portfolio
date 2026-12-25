@@ -13,6 +13,8 @@ interface CompareProps {
   shape: "phone" | "screen";
   /** What is compared, for a screen reader: "Player". */
   name: string;
+  /** The two labels lie on strips of tape (in a coloured sheet), not in handwriting. */
+  tape?: boolean;
 }
 
 // Two pictures of the same screen, one over the other, with a line between them. A mouse drags from
@@ -20,7 +22,7 @@ interface CompareProps {
 // the page. The arrow keys move the line through a range input that is there but not drawn.
 // The input carries its own name (aria-label). An id from useId came out different on the server and
 // in the browser on this page, which React reports as a hydration error.
-export function Compare({ before, after, beforeLabel, afterLabel, sizes, shape, name }: CompareProps) {
+export function Compare({ before, after, beforeLabel, afterLabel, sizes, shape, name, tape = false }: CompareProps) {
   const [at, setAt] = useState(50);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -55,10 +57,10 @@ export function Compare({ before, after, beforeLabel, afterLabel, sizes, shape, 
   return (
     <div className={`ds-compare ds-compare-${shape}`} style={{ "--at": at } as CSSProperties}>
       <div className="ds-compare-labels" aria-hidden="true">
-        <span className="cs-hand" data-on={at > 12}>
+        <span className={tape ? "dp-tape" : "cs-hand"} data-on={at > 12}>
           {beforeLabel}
         </span>
-        <span className="cs-hand" data-on={at < 88}>
+        <span className={tape ? "dp-tape" : "cs-hand"} data-on={at < 88}>
           {afterLabel}
         </span>
       </div>

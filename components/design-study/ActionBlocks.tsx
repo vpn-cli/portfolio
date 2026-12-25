@@ -39,7 +39,7 @@ function Chosen() {
   );
 }
 
-function Commit({ hash, url }: { hash: string; url: string }) {
+export function Commit({ hash, url }: { hash: string; url: string }) {
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="cs-commit" title={`View GitHub commit ${hash}`}>
       <GitCommit aria-hidden="true" />

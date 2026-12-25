@@ -646,11 +646,6 @@ html.dark .ds-page .cs-paper,
   outline-offset: 3px;
 }
 
-.ds-computer {
-  display: grid;
-  gap: 18px;
-}
-
 /* ━━━ A: the materials ━━━ */
 .ds-mat {
   display: grid;

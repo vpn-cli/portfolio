@@ -5,7 +5,8 @@ import { ArrowUpRight, ExternalLink } from "lucide-react";
 import type { ActionBlock, AlbumName, DesignStudy } from "@/data/punkrose";
 import { HandArrow } from "@/components/case-study/CaseStudyBits";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
-import { ColourNotes, MaterialsNotes } from "./ActionBlocks";
+import { ColourNotes, Commit, MaterialsNotes } from "./ActionBlocks";
+import { Compare } from "./Compare";
 import { Film } from "./Film";
 import { PhoneBody, phoneTint } from "./Phone";
 import { Pic, PicSet } from "./Pic";
@@ -432,6 +433,77 @@ export function GesturesPanel({ slug, block }: { slug: string; block: Of<"gestur
           </li>
         ))}
       </ul>
+    </Band>
+  );
+}
+
+// ━━━ 08. The computer on day one and today ━━━
+// The first screens against today, in one window with a line to drag. Under it the same window at five
+// moments: the record box of each, the whole window, and what changed.
+export function JourneyPanel({ slug, panel }: { slug: string; panel: Panels["journey"] }) {
+  const shots = useMemo(() => panel.steps.flatMap((step) => [step.record, step.home]), [panel.steps]);
+
+  return (
+    <Band id="computer" slug={slug} album="rose" labelledBy="dp-journey-h" className="dp-journey">
+      <div className="cs-wrap dp-wrap">
+        <div className="dp-hero dp-journey-hero">
+          <h2 id="dp-journey-h" className="dp-h">
+            {panel.heading}
+          </h2>
+          <Compare
+            tape
+            before={panel.before.shot}
+            after={panel.after.shot}
+            beforeLabel={panel.before.date}
+            afterLabel={panel.after.date}
+            name="Home on a computer"
+            shape="screen"
+            sizes="(min-width: 1400px) 1250px, 94vw"
+          />
+          <div className="dp-journey-says">
+            <p>{panel.before.text}</p>
+            <p className="cs-hand dp-journey-hint">{panel.hint}</p>
+            <p>{panel.after.text}</p>
+          </div>
+        </div>
+
+        <section className="dp-more dp-journey-more" aria-labelledby="dp-journey-steps-h">
+          <div className="dp-journey-story">
+            <h3 id="dp-journey-steps-h" className="dp-hero dp-h3">
+              {panel.story.heading}
+            </h3>
+            <p className="cs-text">{panel.story.text}</p>
+            <p className="cs-hand dp-slide-hint">
+              <span>five steps: slide the row</span>
+              <HandArrow />
+            </p>
+          </div>
+
+          <PicSet shots={shots}>
+            <ol className="dp-steps">
+              {panel.steps.map((step) => (
+                <li key={step.id}>
+                  <p className="dp-hero dp-step-when">
+                    <span className="dp-tape">{step.when}</span>
+                  </p>
+                  <Pic
+                    shot={step.record}
+                    shape="crop"
+                    sizes="(min-width: 1400px) 250px, (min-width: 1100px) 18vw, 260px"
+                    className="dp-step-record"
+                  />
+                  <Pic shot={step.home} shape="screen" sizes="(min-width: 1400px) 250px, (min-width: 1100px) 18vw, 260px" />
+                  <p className="cs-hand dp-step-name">{step.name}</p>
+                  <p className="cs-text">{step.text}</p>
+                  <Commit hash={step.commitHash} url={step.commitUrl} />
+                </li>
+              ))}
+            </ol>
+          </PicSet>
+
+          <p className="cs-small">{panel.source}</p>
+        </section>
+      </div>
     </Band>
   );
 }

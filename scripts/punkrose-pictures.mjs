@@ -43,8 +43,20 @@ const PICTURES = [
   ["now-home", cs("today/phone-1-home.png")],
   ["first-playlist", cs("first-day/phone-3-playlist.png")],
   ["now-playlist", cs("today/phone-3-playlist.png")],
-  ["first-computer", cs("first-day/computer-1-home.png"), { max: 2400 }],
-  ["now-computer", cs("today/computer-1-home.png"), { max: 2400 }],
+
+  // ── The computer's eleven days: the same window and the same invented songs at five moments (NEW).
+  //    The old versions were started again from their commits, so only the design differs. ──
+  ["journey-day0", fresh("day0-computer-home.png"), { max: 2640 }],
+  ["journey-first", fresh("first-day-computer-home.png"), { max: 1760 }],
+  ["journey-week", fresh("week1-computer-home.png"), { max: 1760 }],
+  ["journey-round4", fresh("round4-computer-home.png"), { max: 1760 }],
+  ["journey-today", fresh("today-computer-home.png"), { max: 2640 }],
+  // The record box of the same five windows: one crop for all five
+  ["record-day0", fresh("day0-computer-home.png"), { crop: [2066, 224, 795, 800], max: 795 }],
+  ["record-first", fresh("first-day-computer-home.png"), { crop: [2066, 224, 795, 800], max: 795 }],
+  ["record-week", fresh("week1-computer-home.png"), { crop: [2066, 224, 795, 800], max: 795 }],
+  ["record-round4", fresh("round4-computer-home.png"), { crop: [2066, 224, 795, 800], max: 795 }],
+  ["record-today", fresh("today-computer-home.png"), { crop: [2066, 224, 795, 800], max: 795 }],
 
   // ── The app on 25 Dec 2026 with my own playlists (NEW). Lyrics and memory notes in them are sample text. ──
   ["real-home", fresh("phone-home.png")],
