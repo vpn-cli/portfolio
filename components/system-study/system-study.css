@@ -1737,7 +1737,7 @@ html.dark .sy-price {
 }
 
 .sy-cap tr[data-choice="available"] .sy-cap-choice {
-  background-color: color-mix(in oklch, var(--sy-yes) 17%, transparent);
+  background-color: color-mix(in oklch, var(--sy-yes) 11%, transparent);
   color: var(--sy-yes);
 }
 
