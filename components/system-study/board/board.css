@@ -1,0 +1,619 @@
+/* The whiteboard of the system study. One sheet, drawn by hand: every line comes from board/rough.ts,
+   every word is written in the board's own hand. The colours are a whiteboard's marker set, warmed
+   towards this page's paper, with their own values for the dark theme.
+
+   What moves: only transform, opacity and stroke-dashoffset, and only when motion is welcome. */
+
+.bd {
+  --bd-ground: oklch(0.992 0.005 86);
+  --bd-dot: oklch(0.3 0.02 70 / 0.16);
+  --bd-edge: oklch(0.3 0.02 70 / 0.16);
+  --bd-island: oklch(1 0 0);
+  --bd-hover: oklch(0.955 0.01 80);
+  --bd-ink: oklch(0.24 0.018 62);
+  --bd-ink-2: oklch(0.41 0.02 66);
+  --bd-grey: oklch(0.6 0.016 72);
+  --bd-grey-soft: oklch(0.88 0.012 80);
+  --bd-red: oklch(0.56 0.2 27);
+  --bd-red-soft: oklch(0.85 0.085 20);
+  --bd-blue: oklch(0.52 0.145 250);
+  --bd-blue-soft: oklch(0.85 0.075 240);
+  --bd-green: oklch(0.58 0.155 148);
+  --bd-green-ink: oklch(0.43 0.125 150);
+  --bd-green-soft: oklch(0.88 0.105 150);
+  --bd-yellow: oklch(0.69 0.155 66);
+  --bd-yellow-soft: oklch(0.92 0.115 97);
+  --bd-violet: oklch(0.5 0.19 292);
+  --bd-violet-soft: oklch(0.87 0.065 296);
+  --bd-rose: oklch(0.47 0.185 5);
+  --bd-rose-soft: oklch(0.87 0.075 352);
+  --bd-rose-wash: oklch(0.94 0.04 352);
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(16px, 1.7vw, 24px);
+  background-color: var(--bd-ground);
+  box-shadow:
+    0 0 0 1.5px var(--bd-edge),
+    0 30px 44px -34px oklch(0.3 0.05 60 / 0.5);
+  font-family: var(--font-board), "Comic Sans MS", "Segoe Print", cursive;
+  color: var(--bd-ink);
+}
+
+html.dark .bd {
+  --bd-ground: oklch(0.178 0.007 72);
+  --bd-dot: oklch(0.95 0.01 84 / 0.13);
+  --bd-edge: oklch(0.95 0.01 84 / 0.14);
+  --bd-island: oklch(0.245 0.009 72);
+  --bd-hover: oklch(0.3 0.011 72);
+  --bd-ink: oklch(0.915 0.012 84);
+  --bd-ink-2: oklch(0.78 0.015 82);
+  --bd-grey: oklch(0.62 0.013 80);
+  --bd-grey-soft: oklch(0.36 0.01 76);
+  --bd-red: oklch(0.73 0.155 22);
+  --bd-red-soft: oklch(0.39 0.095 22);
+  --bd-blue: oklch(0.73 0.115 245);
+  --bd-blue-soft: oklch(0.37 0.085 250);
+  --bd-green: oklch(0.77 0.155 150);
+  --bd-green-ink: oklch(0.82 0.14 150);
+  --bd-green-soft: oklch(0.37 0.08 152);
+  --bd-yellow: oklch(0.81 0.135 82);
+  --bd-yellow-soft: oklch(0.41 0.07 86);
+  --bd-violet: oklch(0.76 0.12 296);
+  --bd-violet-soft: oklch(0.36 0.085 293);
+  --bd-rose: oklch(0.83 0.1 352);
+  --bd-rose-soft: oklch(0.4 0.095 356);
+  --bd-rose-wash: oklch(0.31 0.06 356);
+  box-shadow:
+    0 0 0 1.5px var(--bd-edge),
+    0 30px 44px -34px oklch(0 0 0 / 0.8);
+}
+
+.bd-view {
+  position: relative;
+}
+
+.bd-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* A finger scrolls the page. Two fingers zoom the board. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bd-world {
+  transform-origin: 0 0;
+}
+
+.bd-svg:not([data-grab]) .bd-world {
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.bd-svg[data-zoomed="true"] {
+  cursor: grab;
+}
+
+.bd-svg[data-grab="pan"] {
+  cursor: grabbing;
+}
+
+/* ━━━ The pens ━━━ */
+.bd-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bd-svg .bl {
+  stroke: var(--bd-ink);
+  stroke-width: 2;
+}
+
+.bd-svg .bh {
+  stroke: var(--bd-grey-soft);
+  stroke-width: 1.7;
+}
+
+.bd-svg .bg {
+  fill: var(--bd-ground);
+  stroke: none;
+}
+
+.bd-svg .thin {
+  stroke-width: 1.4;
+}
+
+.bd-svg .bl.n { stroke: var(--bd-grey); }
+.bd-svg .bl.r { stroke: var(--bd-red); }
+.bd-svg .bl.b { stroke: var(--bd-blue); }
+.bd-svg .bl.g { stroke: var(--bd-green); }
+.bd-svg .bl.y { stroke: var(--bd-yellow); }
+.bd-svg .bl.v { stroke: var(--bd-violet); }
+.bd-svg .bl.p { stroke: var(--bd-rose); }
+.bd-svg .bh.r { stroke: var(--bd-red-soft); }
+.bd-svg .bh.b { stroke: var(--bd-blue-soft); }
+.bd-svg .bh.g { stroke: var(--bd-green-soft); }
+.bd-svg .bh.y { stroke: var(--bd-yellow-soft); }
+.bd-svg .bh.v { stroke: var(--bd-violet-soft); }
+.bd-svg .bh.p { stroke: var(--bd-rose-soft); }
+
+.bd-grid circle {
+  fill: var(--bd-dot);
+}
+
+/* ━━━ The writing. Each word has a thin edge in the ground's colour, so a line behind it stops at the word. ━━━ */
+.bd-svg text {
+  font-family: var(--font-board), "Comic Sans MS", "Segoe Print", cursive;
+  font-size: 18px;
+  font-weight: 500;
+  fill: var(--bd-ink);
+  stroke: var(--bd-ground);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+.bd-svg .wt {
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.bd-svg .ws,
+.bd-svg .ww,
+.bd-svg .wa {
+  fill: var(--bd-ink-2);
+}
+
+.bd-svg .wb {
+  font-weight: 700;
+}
+
+/* My own voice */
+.bd-svg .wo {
+  font-size: 20px;
+  font-weight: 600;
+  fill: var(--bd-rose);
+}
+
+.bd-svg .wo.g {
+  fill: var(--bd-green-ink);
+}
+
+.bd-svg .wo.r { fill: var(--bd-red); }
+.bd-svg .wo.b { fill: var(--bd-blue); }
+.bd-svg .wo.y { fill: var(--bd-yellow); }
+.bd-svg .wo.v { fill: var(--bd-violet); }
+
+.bd-svg .wo.small {
+  font-size: 16px;
+}
+
+/* A number in a box, and a name out of the code */
+.bd-svg .wnum {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--bd-ink-2);
+  stroke: none;
+}
+
+.bd-svg .wc {
+  font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* The words on an arrow. Their edge is wider: a thin line of the board that passes behind them stops there. */
+.bd-svg .wsay {
+  font-size: 19px;
+  font-weight: 600;
+  fill: var(--bd-rose);
+  stroke-width: 9px;
+}
+
+.bd-svg .wn {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--bd-rose);
+  stroke: none;
+}
+
+.bd-svg[data-kind="tall"] text {
+  font-size: 16px;
+}
+
+.bd-svg[data-kind="tall"] .wt {
+  font-size: 23px;
+}
+
+.bd-svg[data-kind="tall"] .wo,
+.bd-svg[data-kind="tall"] .wsay {
+  font-size: 17px;
+}
+
+/* ━━━ The things ━━━ */
+.bd-hold {
+  fill: transparent;
+  stroke: none;
+}
+
+.bd-thing,
+.bd-sound,
+.bd-link {
+  transition: opacity 0.4s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* What the journey does not touch steps back: its lines far, its words only a little, so they stay readable. */
+.bd-thing path,
+.bd-thing use,
+.bd-thing text {
+  transition: opacity 0.4s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.bd-thing[data-on="false"] path,
+.bd-thing[data-on="false"] use {
+  opacity: 0.4;
+}
+
+/* ━━━ The small pictures: a drawn icon in front of a line, a logo beside a name ━━━ */
+.bd-svg defs path {
+  stroke: inherit;
+  stroke-width: inherit;
+}
+
+.bd-ico {
+  fill: none;
+  stroke: var(--bd-ink-2);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A logo is drawn in its brand's colour, pulled a little towards the ink so that it reads on this ground.
+   A black logo has no colour of its own: it takes the ink, and is there in the dark too. */
+.bd-logo {
+  --c: var(--bd-ink);
+}
+
+.bd-logo-l {
+  fill: none;
+  stroke: color-mix(in oklab, var(--c) 74%, var(--bd-ink));
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bd-logo-h {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.bd-thing[data-on="false"] text {
+  opacity: 0.86;
+}
+
+.bd-sound[data-on="false"] path {
+  opacity: 0.6;
+}
+
+.bd-link[data-on="false"] {
+  opacity: 0;
+}
+
+.bd-svg .bd-link {
+  stroke-width: 2.2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bd[data-live="true"][data-kind="wide"] .bd-thing {
+    cursor: grab;
+  }
+
+  .bd-svg[data-grab="thing"],
+  .bd[data-live="true"] .bd-svg[data-grab="thing"] .bd-thing {
+    cursor: grabbing;
+  }
+}
+
+/* ━━━ A journey ━━━ */
+.bd-svg .bd-shaft,
+.bd-svg .bd-head {
+  stroke-width: 2.4;
+}
+
+.bd-stamp rect {
+  fill: var(--bd-ground);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.bd-svg .bd-stamp text {
+  font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: currentColor;
+  stroke: none;
+}
+
+.bd-stamp.g { color: var(--bd-green-ink); }
+.bd-stamp.n { color: var(--bd-ink-2); }
+.bd-stamp.r { color: var(--bd-red); }
+
+.bd-run[data-state="wait"] {
+  opacity: 0;
+}
+
+/* The second pointer on the board */
+.bd-ptr {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bd-svg .bd-ptr path {
+  fill: var(--bd-rose);
+  stroke: var(--bd-ground);
+  stroke-width: 1.6;
+}
+
+.bd-ptr rect {
+  fill: var(--bd-rose);
+}
+
+.bd-svg .bd-ptr text {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--bd-ground);
+  stroke: none;
+}
+
+@keyframes bd-draw {
+  from {
+    stroke-dashoffset: 1.02;
+    opacity: 0;
+  }
+
+  3% {
+    opacity: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes bd-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd-run[data-state="play"] .bd-shaft {
+    stroke-dasharray: 1 2;
+    animation: bd-draw 0.66s var(--d) cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+
+  .bd-run[data-state="play"] .bd-head {
+    animation: bd-show 0.16s calc(var(--d) + 0.6s) linear both;
+  }
+
+  .bd-run[data-state="play"] .bd-badge {
+    animation: bd-show 0.22s calc(var(--d) + 0.24s) linear both;
+  }
+
+  .bd-run[data-state="play"] .bd-words {
+    animation: bd-rise 0.36s calc(var(--d) + 0.4s) cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  /* The sound is drawn dash after dash. */
+  .bd-run[data-state="play"] .bd-sound .bd-part {
+    animation: bd-show 0.14s calc(var(--d) + var(--k) * 72ms) linear both;
+  }
+
+  .bd-run[data-state="play"] .bd-sound text {
+    animation: bd-show 0.4s calc(var(--d) + 0.5s) linear both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-ptr {
+    display: none;
+  }
+
+  .bd-world,
+  .bd-thing path,
+  .bd-thing use,
+  .bd-thing text,
+  .bd-sound,
+  .bd-link {
+    transition: none;
+  }
+}
+
+/* ━━━ The interface: islands that float over the board ━━━ */
+.bd-tools,
+.bd-zoom {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 15px;
+  background-color: var(--bd-island);
+  box-shadow:
+    0 0 0 1px var(--bd-edge),
+    0 10px 22px -12px oklch(0.2 0.03 60 / 0.45);
+}
+
+.bd-tools {
+  top: 30px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  translate: -50% 0;
+}
+
+.bd-zoom {
+  left: 14px;
+  bottom: 14px;
+}
+
+.bd-tool,
+.bd-zoom button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 11px;
+  color: var(--bd-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, scale 0.3s var(--cs-spring, ease);
+}
+
+.bd-tool {
+  padding: 0 17px 0 10px;
+}
+
+.bd-tool svg,
+.bd-zoom svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+
+.bd-tool svg path,
+.bd-zoom svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The key of a tool, small in its corner */
+.bd-tool kbd {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--bd-grey);
+}
+
+.bd-tool:hover,
+.bd-zoom button:hover:not(:disabled) {
+  background-color: var(--bd-hover);
+}
+
+.bd-tool:active,
+.bd-zoom button:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.bd-tool[aria-pressed="true"] {
+  background-color: var(--bd-rose-wash);
+  color: var(--bd-rose);
+}
+
+.bd-tool[aria-pressed="true"] kbd {
+  color: var(--bd-rose);
+}
+
+.bd :is(.bd-tool, .bd-zoom button, .bd-tidy):focus-visible {
+  outline: 3px solid var(--bd-rose);
+  outline-offset: 2px;
+}
+
+.bd-zoom button:disabled {
+  color: var(--bd-grey);
+  cursor: default;
+  opacity: 0.55;
+}
+
+.bd-rule {
+  align-self: stretch;
+  flex: none;
+  width: 1.5px;
+  margin: 8px 4px;
+  border-radius: 2px;
+  background-color: var(--bd-edge);
+}
+
+.bd-zoom output {
+  min-width: 52px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.bd-zoom .bd-fit {
+  padding: 0 14px;
+}
+
+/* Said once, quietly, and only where there is a mouse */
+.bd-hint {
+  position: absolute;
+  left: 236px;
+  bottom: 9px;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--bd-grey);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bd-hint {
+    display: flex;
+  }
+}
+
+.bd-tidy {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background-color: var(--bd-island);
+  box-shadow: 0 0 0 1px var(--bd-edge);
+  color: var(--bd-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bd-tidy:hover {
+  background-color: var(--bd-hover);
+}
+
+/* The small board on the design page: nothing to press, nothing that moves. */
+.bd-mini {
+  pointer-events: none;
+}

@@ -294,7 +294,13 @@ p.sy-receipt-source {
   color: oklch(0.42 0.02 75);
 }
 
-/* ━━━ S: the map ━━━ */
+/* ━━━ S: the map, one whiteboard (its drawing and its controls are in board/board.css) ━━━ */
+/* The board is as wide as the page, so it stands under the chapter's opening. The gap between two
+   chapters is too much between an opening and its own drawing: most of it is taken back here. */
+.sy-board-row {
+  margin-top: calc(clamp(84px, 11vw, 176px) * -1 + clamp(30px, 3.6vw, 52px));
+}
+
 .sy-map {
   display: grid;
   gap: 18px;
@@ -313,146 +319,21 @@ p.sy-receipt-source {
   font-size: 1.375rem;
 }
 
-.sy-map-tabs.cs-seg {
-  display: flex;
-  flex-wrap: wrap;
-  justify-self: start;
-  max-width: 100%;
-  border-radius: 26px;
-}
-
 .sy-map-panel {
   display: grid;
-  gap: 22px;
+  gap: 16px;
+  margin-top: 8px;
 }
 
-.sy-map-stage {
-  position: relative;
-  display: grid;
-  gap: 10px;
-}
-
-.sy-map-wires {
-  position: absolute;
-  inset: 0;
-  display: none;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.sy-wire-rest,
-.sy-wire,
-.sy-wire-head {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sy-wire-rest {
-  stroke: var(--sy-faint);
-  stroke-width: 2;
-  stroke-dasharray: 2 7;
-}
-
-.sy-wire {
-  stroke: var(--cs-accent);
-  stroke-width: 2.5;
-}
-
-.sy-wire-head {
-  stroke: var(--cs-accent);
-  stroke-width: 2.2;
-}
-
-.sy-node {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  justify-items: start;
-  min-width: 0;
-  padding: 14px 16px 16px;
-  border-radius: 18px;
-  background-color: var(--surface-tile);
-  box-shadow: 0 0 0 1.5px var(--sy-faint);
-  transition: opacity 0.35s var(--cs-out), box-shadow 0.35s var(--cs-out);
-}
-
-/* What is not mine has no fill: a dashed outline on the bare paper. */
-.sy-node[data-outside="true"] {
-  background-color: var(--bg-canvas);
-  box-shadow: none;
-  outline: 2px dashed var(--sy-line);
-  outline-offset: -2px;
-}
-
-.sy-node[data-on="false"] {
-  opacity: 0.5;
-}
-
-.sy-node[data-on="true"]:not([data-outside="true"]) {
-  box-shadow: 0 0 0 2.5px var(--cs-accent);
-}
-
-.sy-node[data-on="true"][data-outside="true"] {
-  outline-color: var(--cs-accent);
-}
-
-.sy-node .sy-tape {
-  margin: 0 0 2px -4px;
-}
-
-.sy-node-sub {
+/* The name of the journey whose steps are written out */
+.sy-map-now {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.35;
-  color: var(--text-tertiary);
-}
-
-.sy-node-holds {
-  display: grid;
-  gap: 4px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--text-secondary);
-}
-
-.sy-node-holds li {
-  position: relative;
-  padding-left: 14px;
-}
-
-.sy-node-holds li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.62em;
-  width: 7px;
-  height: 2px;
-  border-radius: 2px;
-  background-color: var(--sy-line);
-}
-
-.sy-map-marks {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: none;
-  pointer-events: none;
-}
-
-.sy-hop-mark {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  translate: -13px -50%;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 660;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
 }
 
 .sy-hop-n {
@@ -468,150 +349,6 @@ p.sy-receipt-source {
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-}
-
-.sy-hop-mark .sy-hop-n {
-  box-shadow: 0 0 0 3px var(--bg-canvas);
-}
-
-.sy-hop-mark .sy-stamp {
-  background-color: var(--bg-canvas);
-}
-
-/* The lines need room between the boxes: only a wide column has it. */
-@container ds-block (min-width: 480px) {
-  .sy-map-stage[data-mini="false"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container ds-block (min-width: 700px) {
-  .sy-map-stage[data-mini="false"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 84px clamp(60px, 9cqi, 96px);
-  }
-
-  .sy-map-stage[data-mini="false"] .sy-map-wires {
-    display: block;
-  }
-
-  .sy-map-stage[data-mini="false"] .sy-map-marks {
-    display: block;
-  }
-
-  .sy-map-stage[data-mini="false"] [data-node="browser"] {
-    grid-area: 1 / 1 / 4 / 2;
-    align-content: center;
-  }
-
-  /* The browser stands as tall as everything it talks to, so it is drawn as a window: three dots and a bar. */
-  .sy-map-stage[data-mini="false"] [data-node="browser"]::before {
-    content: "";
-    position: absolute;
-    top: 17px;
-    left: 18px;
-    width: 9px;
-    height: 9px;
-    border-radius: 9999px;
-    background-color: var(--sy-line);
-    box-shadow:
-      16px 0 0 var(--sy-line),
-      32px 0 0 var(--sy-line);
-  }
-
-  .sy-map-stage[data-mini="false"] [data-node="browser"]::after {
-    content: "";
-    position: absolute;
-    top: 42px;
-    right: 0;
-    left: 0;
-    height: 1.5px;
-    background-color: var(--sy-faint);
-  }
-
-  .sy-map-stage[data-mini="false"] [data-node="spotify"] {
-    grid-area: 1 / 2;
-  }
-
-  .sy-map-stage[data-mini="false"] [data-node="lrclib"] {
-    grid-area: 1 / 3;
-  }
-
-  .sy-map-stage[data-mini="false"] [data-node="server"] {
-    grid-area: 2 / 2 / 3 / 4;
-  }
-
-  .sy-map-stage[data-mini="false"] [data-node="redis"] {
-    grid-area: 3 / 2;
-  }
-
-  .sy-map-stage[data-mini="false"] [data-node="postgres"] {
-    grid-area: 3 / 3;
-  }
-}
-
-/* The small map on the design page: the names only, at every width. */
-.sy-map-stage[data-mini="true"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 44px clamp(34px, 11%, 76px);
-}
-
-.sy-map-stage[data-mini="true"] .sy-map-wires,
-.sy-map-stage[data-mini="true"] .sy-map-marks {
-  display: block;
-}
-
-.sy-map-stage[data-mini="true"] .sy-node {
-  align-content: center;
-  justify-items: center;
-  min-height: 58px;
-  padding: 10px 6px;
-  text-align: center;
-}
-
-.sy-map-stage[data-mini="true"] .sy-tape {
-  margin: 0;
-  padding: 3px 8px 4px;
-  clip-path: none;
-  background: none;
-  font-size: clamp(1rem, 4.6vw, 1.3125rem);
-  color: var(--text-primary);
-  white-space: normal;
-  rotate: none;
-}
-
-.sy-map-stage[data-mini="true"] [data-node="browser"] {
-  grid-area: 1 / 1 / 4 / 2;
-}
-
-.sy-map-stage[data-mini="true"] [data-node="spotify"] {
-  grid-area: 1 / 2;
-}
-
-.sy-map-stage[data-mini="true"] [data-node="lrclib"] {
-  grid-area: 1 / 3;
-}
-
-.sy-map-stage[data-mini="true"] [data-node="server"] {
-  grid-area: 2 / 2 / 3 / 4;
-}
-
-.sy-map-stage[data-mini="true"] [data-node="redis"] {
-  grid-area: 3 / 2;
-}
-
-.sy-map-stage[data-mini="true"] [data-node="postgres"] {
-  grid-area: 3 / 3;
-}
-
-.sy-map-stage[data-mini="true"] .sy-hop-mark {
-  translate: -11px -50%;
-}
-
-.sy-map-stage[data-mini="true"] .sy-hop-n {
-  width: 22px;
-  height: 22px;
-  font-size: 12px;
 }
 
 /* The journey as a list: there at every width */
@@ -2204,20 +1941,10 @@ html.dark .sy-price {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A journey lights up step by step: its line, its number, its sentence. */
-  .sy-wire {
-    animation: sy-show 0.45s var(--cs-out) both;
-    animation-delay: calc(var(--i) * 0.34s);
-  }
-
-  .sy-hop-mark {
-    animation: sy-pop 0.45s var(--cs-spring) both;
-    animation-delay: calc(var(--i) * 0.34s + 0.12s);
-  }
-
+  /* The written steps of a journey arrive one after the other, as the board draws them. */
   .sy-map-panel .sy-hop {
     animation: sy-in 0.45s var(--cs-out) both;
-    animation-delay: calc(var(--i) * 0.34s);
+    animation-delay: calc(var(--i) * 0.2s);
   }
 
   .sy-map-panel .sy-map-end {

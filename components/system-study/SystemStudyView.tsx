@@ -246,9 +246,13 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
                 <h2 className="cs-h2 sy-h2-long">{situation.heading}</h2>
                 <p className="cs-say">{situation.summary}</p>
               </div>
-              <SystemMap map={situation.map} />
             </section>
           </Chapter>
+
+          {/* The whiteboard takes the whole width of the page, so it stands under the chapter's opening and not beside the big letter. */}
+          <section aria-label={situation.map.title} className="cs-block sy-board-row">
+            <SystemMap map={situation.map} />
+          </section>
 
           <Chapter letter="T" word="Task">
             <section id="task" aria-label="Task" className="cs-block">

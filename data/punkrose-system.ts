@@ -11,6 +11,7 @@
 //     said more than the code does, the page says what the code does.
 // A number that is in neither of the two is not on the page.
 
+import type { BoardData } from "@/components/system-study/board/types";
 import { FUN_PROJECTS } from "@/content/fun";
 
 const fun = FUN_PROJECTS.find((project) => project.slug === "punkrose")!;
@@ -38,34 +39,7 @@ const at = (hash: string): CommitRef => ({ hash, href: commit(hash) });
 const PROXY = "src/app/api/spotify/proxy/[...path]/route.ts";
 
 // ━━━ The map ━━━
-
-export type MapNodeId = "browser" | "server" | "redis" | "postgres" | "spotify" | "lrclib";
-
-export interface MapNode {
-  id: MapNodeId;
-  name: string;
-  /** What it is made of, or whose it is. */
-  sub: string;
-  holds: string[];
-  /** Not my part of the system. */
-  outside?: boolean;
-}
-
-export interface MapHop {
-  from: MapNodeId;
-  to: MapNodeId;
-  text: string;
-  /** A stamp on this hop: the answer that decides the journey. */
-  stamp?: Stamp;
-}
-
-export interface MapJourney {
-  id: string;
-  label: string;
-  hops: MapHop[];
-  /** What the journey shows, in one sentence. */
-  end: string;
-}
+// The board itself is described with the types of components/system-study/board/types.ts.
 
 export type Stamp = "HIT" | "MISS" | "403" | "429" | "504" | "SAVED";
 
@@ -120,7 +94,7 @@ export interface SystemStudy {
   situation: {
     heading: string;
     summary: string;
-    map: { title: string; hint: string; nodes: MapNode[]; journeys: MapJourney[]; sound: string; sources: SourceFile[] };
+    map: BoardData & { sources: SourceFile[] };
   };
 
   task: {
@@ -316,102 +290,229 @@ export const punkroseSystem: SystemStudy = {
       "Every list on the screen and every press on Play is a request to Spotify. Spotify decides how many requests the whole app may send, and I don't know that number. So my server stands between the browser and Spotify, with a memory and a budget. Everything on this page follows from that.",
     map: {
       title: "The six parts, and five journeys through them",
-      hint: "Choose a journey. Its path lights up, step by step.",
+      hint: "Choose a journey. The board draws it, arrow after arrow.",
+      describes:
+        "A whiteboard drawing of the six parts. On the left the browser, a window with a record player in it. In the middle my server, with one door in its wall. Under the server Redis, a stack of red discs, and Postgres, a blue cylinder. On the right two clouds that are not mine: Spotify and LRCLIB. A dashed line with notes of music runs from Spotify straight to the browser, past my server: the sound. The chosen journey is drawn as numbered arrows, and the same steps are written in the list under the board.",
+      drag: "you can drag the parts",
+      moods: { MISS: "plain" },
       nodes: [
         {
           id: "browser",
+          part: "browser",
           name: "The browser",
           sub: "Next.js 16 and React 19",
-          holds: [
-            "TanStack Query: what the server said",
-            "Zustand: what the player does",
-            "Web Playback SDK: the browser itself is a Spotify device",
+          logos: ["next", "react"],
+          address: new URL(fun.demo).host,
+          screen: "record",
+          notes: [
+            { name: "TanStack Query", what: "what the server said", logo: "tanstack" },
+            { name: "Zustand", what: "what the player does", icon: "bear" },
+            { name: "Web Playback SDK", what: "the browser itself is a Spotify device", logo: "spotify" },
           ],
         },
         {
           id: "server",
+          part: "server",
           name: "My server",
           sub: "Next.js routes on Vercel, in Mumbai",
-          holds: ["one door for the Spotify requests", "the login and its cookies", "memories, lyrics, share links, the widget"],
+          logos: ["next", "vercel"],
+          door: "every Web API request of the browser goes through this one door",
+          rows: [
+            { icon: "key", text: "the login and its cookies", wide: true },
+            { icon: "heart", text: "memories" },
+            { icon: "timed", text: "lyrics" },
+            { icon: "link", text: "share links" },
+            { icon: "phone", text: "the widget" },
+          ],
         },
         {
           id: "redis",
+          part: "stack",
           name: "Redis",
           sub: "Upstash, over HTTP",
-          holds: ["Spotify's answers, for a time", "the limiter and the breaker", "share links and widget keys"],
+          logos: ["redis", "upstash"],
+          rows: [
+            { icon: "clock", text: "Spotify's answers, for a time", wide: true },
+            { icon: "gate", text: "the limiter" },
+            { icon: "fuse", text: "the breaker" },
+            { icon: "link", text: "share links" },
+            { icon: "key", text: "widget keys" },
+          ],
         },
-        { id: "postgres", name: "Postgres", sub: "Neon, with Drizzle", holds: ["memories", "saved lyrics"] },
+        {
+          id: "postgres",
+          part: "drum",
+          name: "Postgres",
+          sub: "Neon, with Drizzle",
+          logos: ["postgres", "neon", "drizzle"],
+          rows: [
+            { icon: "heart", text: "memories" },
+            { icon: "timed", text: "saved lyrics" },
+          ],
+        },
         {
           id: "spotify",
+          part: "cloud",
+          hue: "green",
           name: "Spotify",
           sub: "not mine",
-          holds: ["Accounts: the login", "Web API: lists and commands", "SDK: the sound"],
-          outside: true,
+          logos: ["spotify"],
+          rows: [
+            { icon: "key", text: "Accounts: the login" },
+            { icon: "list", text: "Web API: lists and commands" },
+            { icon: "note", text: "SDK: the sound" },
+          ],
         },
-        { id: "lrclib", name: "LRCLIB", sub: "not mine", holds: ["lyrics with times"], outside: true },
+        { id: "lrclib", part: "cloud", hue: "yellow", name: "LRCLIB", sub: "not mine", icon: "timed", rows: [{ text: "lyrics with times" }] },
       ],
+      // For a computer. The lower right corner stays empty: the page's narrator stands there.
+      wide: {
+        w: 1320,
+        h: 780,
+        places: [
+          { id: "browser", x: 30, y: 184, w: 292, h: 434 },
+          { id: "server", x: 500, y: 264, w: 380, h: 252, cols: 2, door: { x: 16, w: 76, h: 130 } },
+          { id: "redis", x: 560, y: 612, rx: 70, words: "left", cols: 2 },
+          { id: "postgres", x: 726, y: 620, rx: 60, tall: 78, words: "right" },
+          { id: "spotify", x: 1188, y: 180, rx: 112, ry: 78, chars: 22 },
+          { id: "lrclib", x: 1184, y: 440, rx: 100, ry: 66, words: "inside" },
+        ],
+        lanes: [
+          // The door: every Spotify request of the browser.
+          { ends: ["browser", "server"], from: { side: "right", at: 0.562 }, to: { side: "left", at: 0.655 }, gap: [60, 42], bow: 24, chars: [16, 14], nudge: [null, [-14, 0]] },
+          // A request that is not for Spotify does not use the door: it arrives higher up in the wall.
+          { ends: ["browser", "server"], via: "side", from: { side: "right", at: 0.29 }, to: { side: "left", at: 0.151 }, gap: [60, 44], bow: 20, chars: 16, nudge: [[-8, 0], null] },
+          { ends: ["server", "redis"], from: { side: "bottom", at: 0.368 }, to: { side: "top", at: 0.533 }, gap: 32, bow: -14, chars: 12, nudge: [[0, 7], null] },
+          { ends: ["server", "postgres"], from: { side: "bottom", at: 0.75 }, to: { side: "top", at: 0.49 }, gap: 30, bow: 14, chars: [15, 12] },
+          { ends: ["server", "spotify"], from: { side: "right", at: 0.254 }, to: { side: "left", at: 0.673 }, gap: [48, 38], bow: 22, chars: [19, 14] },
+          { ends: ["server", "lrclib"], from: { side: "right", at: 0.754 }, to: { side: "left", at: 0.56 }, gap: [36, 32], bow: 18, chars: [19, 16] },
+        ],
+        threads: [
+          { ends: ["spotify", "browser"], from: [-100, -28], to: [270, -10], pull: [[-90, -44], [236, -80]], hue: "green", says: "the sound never passes my server", note: [-120, 44], music: true },
+        ],
+      },
+      // For a phone: the server is a tower on the right, and every other part has its own floor.
+      tall: {
+        w: 400,
+        h: 1100,
+        words: "carries",
+        places: [
+          { id: "browser", x: 14, y: 62, w: 372, flat: true },
+          { id: "server", x: 236, y: 560, w: 150, h: 500, words: "inside", chars: 14, door: { x: 8, w: 56, h: 60, top: true, chars: 9 } },
+          { id: "spotify", x: 82, y: 606, rx: 64, ry: 46, bare: false, words: "inside", chars: 14 },
+          { id: "lrclib", x: 82, y: 736, rx: 64, ry: 46, words: "inside", chars: 14 },
+          { id: "redis", x: 34, y: 836, rx: 44, words: "under", bare: true },
+          { id: "postgres", x: 42, y: 966, rx: 40, tall: 46, words: "under", bare: true },
+        ],
+        lanes: [
+          { ends: ["browser", "server"], from: { side: "bottom", at: 0.694 }, to: { x: 36, y: -68 }, gap: 30, bow: 12, chars: 9 },
+          { ends: ["browser", "server"], via: "side", from: { side: "bottom", at: 0.9 }, to: { side: "top", at: 0.76 }, gap: 26, bow: 10, chars: 9 },
+          { ends: ["server", "spotify"], from: { side: "left", at: 0.092 }, to: { side: "right", at: 0.5 }, gap: 34, bow: 10, chars: 11 },
+          { ends: ["server", "lrclib"], from: { side: "left", at: 0.352 }, to: { side: "right", at: 0.5 }, gap: 34, bow: 10, chars: 11 },
+          { ends: ["server", "redis"], from: { side: "left", at: 0.63 }, to: { side: "right", at: 0.5 }, gap: 34, bow: 10, chars: 11 },
+          { ends: ["server", "postgres"], from: { side: "left", at: 0.89 }, to: { side: "right", at: 0.5 }, gap: 34, bow: 10, chars: 11 },
+        ],
+        threads: [{ ends: ["spotify", "browser"], from: [0, -56], to: [68, 276], pull: [[0, -40], [0, 40]], hue: "green", says: "the sound never passes my server", chars: 15, note: [92, -94], music: true }],
+      },
+      // The small drawing for the design page: names only, and the first journey.
+      mini: {
+        w: 680,
+        h: 340,
+        places: [
+          { id: "browser", x: 16, y: 118, w: 138, h: 150 },
+          { id: "server", x: 262, y: 104, w: 168, h: 112, door: { x: 12, w: 40, h: 62 } },
+          { id: "redis", x: 250, y: 262, rx: 36, words: "right" },
+          { id: "postgres", x: 420, y: 252, rx: 30, tall: 36, words: "right" },
+          { id: "spotify", x: 596, y: 84, rx: 66, ry: 44 },
+          { id: "lrclib", x: 596, y: 214, rx: 66, ry: 44 },
+        ],
+        lanes: [
+          { ends: ["browser", "server"], from: { side: "right", at: 0.42 }, to: { side: "left", at: 0.66 }, gap: [40, 34], bow: 14 },
+          { ends: ["server", "redis"], from: { side: "bottom", at: 0.2 }, to: { side: "top", at: 0.5 }, gap: 26, bow: -8 },
+          { ends: ["server", "postgres"], from: { side: "bottom", at: 0.8 }, to: { side: "top", at: 0.5 }, gap: 26, bow: 8 },
+          { ends: ["server", "spotify"], from: { side: "right", at: 0.3 }, to: { side: "left", at: 0.6 }, gap: 26, bow: 10 },
+          { ends: ["server", "lrclib"], from: { side: "right", at: 0.75 }, to: { side: "left", at: 0.45 }, gap: 26, bow: 10 },
+        ],
+        threads: [{ ends: ["spotify", "browser"], from: [-58, -22], to: [120, -8], pull: [[-70, -50], [110, -70]], hue: "green", music: true }],
+      },
       journeys: [
         {
           id: "home-again",
           label: "Open Home again",
+          icon: "home",
           hops: [
-            { from: "browser", to: "server", text: "The browser asks for my playlists." },
-            { from: "server", to: "redis", text: "Is Spotify resting? No. Do I know this list?" },
-            { from: "redis", to: "server", text: "Yes, here it is.", stamp: "HIT" },
-            { from: "server", to: "browser", text: "The list goes back with the header X-Cache: HIT." },
+            { from: "browser", to: "server", text: "The browser asks for my playlists.", says: "my playlists?", carries: "the request" },
+            { from: "server", to: "redis", text: "Is Spotify resting? No. Do I know this list?", says: "do I know this list?", carries: "the question" },
+            { from: "redis", to: "server", text: "Yes, here it is.", says: "yes, here it is", carries: "the list", stamp: "HIT" },
+            { from: "server", to: "browser", text: "The list goes back with the header X-Cache: HIT.", says: "the list, with X-Cache: HIT", carries: "the list" },
           ],
           end: "Spotify was never asked. On the second start of the app, 11 of 12 reads ended like this, with a median of 343 ms.",
         },
         {
           id: "home-first",
           label: "Open Home the first time",
+          icon: "new",
           hops: [
-            { from: "browser", to: "server", text: "The browser asks for my playlists." },
-            { from: "server", to: "redis", text: "Resting? No. Known? No. Room in the budget? Yes.", stamp: "MISS" },
-            { from: "server", to: "spotify", text: "The server asks Spotify and waits at most 10 seconds." },
-            { from: "spotify", to: "server", text: "Spotify sends the first 50 playlists." },
-            { from: "server", to: "redis", text: "The answer is kept for 1 hour." },
-            { from: "server", to: "browser", text: "The list goes back with X-Cache: MISS." },
+            { from: "browser", to: "server", text: "The browser asks for my playlists.", says: "my playlists?", carries: "the request" },
+            { from: "server", to: "redis", text: "Resting? No. Known? No. Room in the budget? Yes.", says: "known? no. room? yes", carries: "the question", stamp: "MISS" },
+            { from: "server", to: "spotify", text: "The server asks Spotify and waits at most 10 seconds.", says: "the playlists? I wait at most 10 s", carries: "the request" },
+            { from: "spotify", to: "server", text: "Spotify sends the first 50 playlists.", says: "the first 50 playlists", carries: "the list" },
+            { from: "server", to: "redis", text: "The answer is kept for 1 hour.", says: "keep it for 1 hour", carries: "the list" },
+            { from: "server", to: "browser", text: "The list goes back with X-Cache: MISS.", says: "the list, with X-Cache: MISS", carries: "the list" },
           ],
           end: "The first start with a new login: 12 reads, none from Redis, median 615 ms.",
         },
         {
           id: "play",
           label: "Press play",
+          icon: "play",
           hops: [
-            { from: "browser", to: "server", text: "The press does not wait in the browser's line of requests." },
-            { from: "server", to: "redis", text: "Is Spotify resting? No. And my own limiter never refuses a press." },
-            { from: "server", to: "spotify", text: "The command goes to Spotify: play this song on this browser." },
-            { from: "spotify", to: "browser", text: "The sound comes from Spotify straight to the browser. It never passes my server." },
+            { from: "browser", to: "server", text: "The press does not wait in the browser's line of requests.", says: "play! it does not wait in line", carries: "the press" },
+            { from: "server", to: "redis", text: "Is Spotify resting? No. And my own limiter never refuses a press.", says: "is Spotify resting? no", carries: "the question" },
+            { from: "server", to: "spotify", text: "The command goes to Spotify: play this song on this browser.", says: "play this song on this browser", carries: "the command" },
+            { from: "spotify", to: "browser", text: "The sound comes from Spotify straight to the browser. It never passes my server.", says: "the sound", carries: "the sound" },
           ],
           end: "A song that starts 8 seconds after the press is worse than no song. So a press takes the short way.",
         },
         {
           id: "memory",
           label: "Save a memory",
+          icon: "heart",
           hops: [
-            { from: "browser", to: "server", text: "The card is on the screen at once. Then the browser sends it." },
-            { from: "server", to: "redis", text: "Who is this login? Redis keeps the person's Spotify id for this token. If it does not, the server asks Spotify once." },
-            { from: "server", to: "postgres", text: "Save the memory. If this person already has one for this song, change that one." },
-            { from: "postgres", to: "server", text: "Saved.", stamp: "SAVED" },
-            { from: "server", to: "browser", text: "Yes. If the answer is no, the card goes back and says so." },
+            { from: "browser", to: "server", via: "side", text: "The card is on the screen at once. Then the browser sends it.", says: "save this memory", carries: "the memory" },
+            {
+              from: "server",
+              to: "redis",
+              text: "Who is this login? Redis keeps the person's Spotify id for this token. If it does not, the server asks Spotify once.",
+              says: "who is this login?",
+              carries: "the question",
+            },
+            {
+              from: "server",
+              to: "postgres",
+              text: "Save the memory. If this person already has one for this song, change that one.",
+              says: "save it, or change the one that is there",
+              carries: "the memory",
+            },
+            { from: "postgres", to: "server", text: "Saved.", says: "saved", carries: "the answer", stamp: "SAVED" },
+            { from: "server", to: "browser", via: "side", text: "Yes. If the answer is no, the card goes back and says so.", says: "yes", carries: "the answer" },
           ],
           end: "A note that somebody wrote must never look saved when it is not.",
         },
         {
           id: "lyrics",
           label: "Open lyrics",
+          icon: "lines",
           hops: [
-            { from: "browser", to: "server", text: "The browser asks for the lyrics of this song." },
-            { from: "server", to: "postgres", text: "Are they saved already? Not yet." },
-            { from: "server", to: "lrclib", text: "The server asks LRCLIB for lyrics with times." },
-            { from: "server", to: "postgres", text: "It saves them, so the next time nobody waits." },
-            { from: "server", to: "browser", text: "The lines arrive, each with its time." },
+            { from: "browser", to: "server", via: "side", text: "The browser asks for the lyrics of this song.", says: "the lyrics of this song?", carries: "the request" },
+            { from: "server", to: "postgres", text: "Are they saved already? Not yet.", says: "saved already? not yet", carries: "the question" },
+            { from: "server", to: "lrclib", text: "The server asks LRCLIB for lyrics with times.", says: "lyrics with times?", carries: "the request" },
+            { from: "server", to: "postgres", text: "It saves them, so the next time nobody waits.", says: "save them for the next time", carries: "the lyrics" },
+            { from: "server", to: "browser", via: "side", text: "The lines arrive, each with its time.", says: "the lines, each with its time", carries: "the lyrics" },
           ],
           end: "If LRCLIB is down, nothing is saved as \"no lyrics\". The song waits 60 seconds and is asked again.",
         },
       ],
-      sound: "the sound",
       sources: src("vercel.json", "src/lib/server/redis.ts", "src/db/schema.ts", "src/providers/SpotifyPlayerProvider.tsx", "src/lib/lyricsLookup.ts"),
     },
   },
