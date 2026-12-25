@@ -2,8 +2,10 @@
 // by the dev server only: the build answers "not found", the sitemap leaves it out and nothing links to it.
 
 import type { SystemPage } from "@/components/system-study/types";
+import { kitSystem } from "./kit";
 
-const PAGES: SystemPage[] = [];
+// The kit is an example of every block. It is never ready, so only the dev server shows it.
+const PAGES: SystemPage[] = [kitSystem];
 
 const building = process.env.NODE_ENV === "production";
 
