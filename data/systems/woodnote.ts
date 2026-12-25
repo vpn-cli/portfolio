@@ -43,7 +43,7 @@ const T_SERVER = "test/server.test.mjs";
 
 export const woodnoteSystem: SystemPage = {
   slug: "woodnote",
-  ready: false,
+  ready: true,
   title: "woodnote",
   lead: "No audio file is loaded. Every sound is built at the press, from code.",
   description:

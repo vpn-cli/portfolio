@@ -24,7 +24,7 @@ const LOAD = "k6, 100 virtual users, 30 seconds, mean of 3 runs, 18 November 202
 
 export const streamMartSystem: SystemPage = {
   slug: "stream-mart",
-  ready: false,
+  ready: true,
   title: "StreamMart",
   lead: "The back end of a small shop: the checkout is saved before Kafka hears of it, and an event that arrives twice still makes one order.",
   description:

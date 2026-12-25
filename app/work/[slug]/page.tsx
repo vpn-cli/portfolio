@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/content/site";
 import { CaseStudyView } from "@/components/case-study/CaseStudyView";
+import { readySystemSlugs } from "@/data/systems";
 import type { Metadata } from "next";
 
 export function generateStaticParams() {
@@ -57,6 +58,7 @@ export default async function ProjectPage({
     metrics: project.metrics.filter((m) => !m.isTodo),
   };
 
-  return <CaseStudyView project={sanitizedProject} />;
+  // The switch to the system page stands on the case study only when that page is finished.
+  return <CaseStudyView project={sanitizedProject} system={readySystemSlugs().includes(slug)} />;
 }
 

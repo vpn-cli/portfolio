@@ -42,7 +42,7 @@ const CI_RUN: Source = { path: "the CI run of 10 December 2026", href: `${REPO}/
 
 export const socketsSystem: SystemPage = {
   slug: "sockets",
-  ready: false,
+  ready: true,
   title: "Sportz",
   lead: "Live commentary for a match, sent through two servers: Redis carries each event, and Postgres gave it its number first.",
   description:

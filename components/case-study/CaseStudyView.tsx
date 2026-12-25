@@ -11,6 +11,7 @@ import { trackEvent, getReferrerDomain, getOutboundDestination } from "@/lib/ana
 import { whenPageRevealed } from "@/lib/page-reveal";
 import { hand } from "@/components/surfaces/hand";
 
+import { SystemSwitch } from "@/components/system-study/SystemSwitch";
 import { StarRail } from "./StarRail";
 import { Chapter } from "./CaseStudyBits";
 import { CaseStudyHero } from "./CaseStudyHero";
@@ -25,7 +26,7 @@ import "@/components/surfaces/paper.css";
 import "@/components/projects/project-themes.css";
 import "./case-study.css";
 
-export function CaseStudyView({ project }: { project: CaseStudy }) {
+export function CaseStudyView({ project, system = false }: { project: CaseStudy; /** The project has a finished system page: the switch to it stands in the top row. */ system?: boolean }) {
   const router = useRouter();
   const pageRef = useRef<HTMLElement>(null);
 
@@ -149,6 +150,8 @@ export function CaseStudyView({ project }: { project: CaseStudy }) {
               <ArrowLeft className="cs-go-back" aria-hidden="true" />
               <span>All work</span>
             </TransitionLink>
+
+            {system && <SystemSwitch slug={project.slug} side="study" />}
 
             <div className="cs-top-steps">
               <TransitionLink

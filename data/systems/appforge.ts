@@ -24,7 +24,7 @@ const BEFORE_STRICT = "Measured before the schemas became strict, so it does not
 
 export const appforgeSystem: SystemPage = {
   slug: "appforge",
-  ready: false,
+  ready: true,
   title: "AppForge",
   lead: "A model writes the page of an app. So nothing that the model writes is trusted.",
   say: "The model's answer is data, not code. Each part of it is checked before it is drawn. One answer comes from one model only. And only my server may talk to the database. This page shows where each of these rules lives, and what each one costs.",

@@ -12,4 +12,8 @@ import type { ComponentType } from "react";
 import type { LiveProps } from "../types";
 
 export const LIVE: Record<string, ComponentType<LiveProps>> = {
+  appforge: dynamic(() => import("./appforge")),
+  sockets: dynamic(() => import("./sockets")),
+  "stream-mart": dynamic(() => import("./stream-mart")),
+  woodnote: dynamic(() => import("./woodnote")),
 };
