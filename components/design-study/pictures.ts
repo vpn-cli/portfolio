@@ -28,6 +28,8 @@ const pictures = list as unknown as Record<string, Entry> & {
 export interface Picture {
   /** The largest copy. */
   src: string;
+  /** The smallest copy, for a tile on a wall. */
+  small: string;
   srcSet: string;
   width: number;
   height: number;
@@ -40,6 +42,7 @@ export function picture(name: string): Picture | null {
   if (!entry || !("widths" in entry)) return null;
   return {
     src: `${BASE}/${name}-${entry.w}.webp`,
+    small: `${BASE}/${name}-${Math.min(...entry.widths)}.webp`,
     srcSet: entry.widths.map((width) => `${BASE}/${name}-${width}.webp ${width}w`).join(", "),
     width: entry.w,
     height: entry.h,

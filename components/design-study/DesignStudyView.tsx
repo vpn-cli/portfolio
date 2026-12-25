@@ -28,6 +28,7 @@ import {
 } from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
+import { SharePanel } from "./SharePanel";
 import { picture } from "./pictures";
 import { StudySwitch } from "./StudySwitch";
 import { useStudyPage } from "./useStudyPage";
@@ -588,6 +589,8 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
             <IphoneScreens screens={study.screens} />
           </Sheet>
         </Paper>
+        {/* Beside the widget: both are punkrose outside of punkrose. */}
+        <SharePanel slug={study.slug} panel={study.panels.share} />
 
         {/* ━━━ R: the ending, back on the project's colour ━━━ */}
         <div className="cs-band ds-result" data-project-theme={study.slug}>

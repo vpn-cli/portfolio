@@ -266,6 +266,26 @@ export interface DesignStudy {
       alt: string;
       cuts: { album: AlbumName; song: string; artist: string; shot: Shot }[];
     };
+    /** The page behind a shared link, in a computer window and on a phone, with 30 songs to choose from
+     *  (data/punkrose-share.json has their names and the colours of their pages). */
+    share: {
+      heading: string;
+      text: string;
+      /** The number of the song that is on the big page when the sheet opens. */
+      first: string;
+      /** The page's entrance, filmed for one song. It plays once, and only while that song is the first. */
+      entrance: { song: string; computer: Film; phone: Film };
+      /** Handwritten, under the big picture. */
+      notes: string[];
+      /** Handwritten, at the wall of 30 pages. */
+      wall: string;
+      /** What a chat shows for the link, in a message bubble. */
+      card: { hand: string; shot: Shot; title: string; text: string; site: string };
+      facts: { title: string; text: string; file: string }[];
+      source: string;
+      commitHash: string;
+      commitUrl: string;
+    };
   };
   /** The reading parts about the other screens, on paper: more of the computer, the iPhone simulator, the widget. */
   screens: {
@@ -902,6 +922,57 @@ export const punkrose: DesignStudy = {
           ),
         },
       ],
+    },
+    share: {
+      heading: "Someone picked this song for you",
+      text: "A press on Share makes a link. The page behind it needs no login. It shows a record, the song and two buttons: the song comes first, my app second.",
+      first: "05",
+      entrance: {
+        song: "05",
+        computer: {
+          name: "share-film-pc-5",
+          label:
+            "The page of a shared song opens in a computer window: the record lands with a short turn, the arm comes down on it, and the words come up beside it.",
+        },
+        phone: {
+          name: "share-film-phone-5",
+          label: "The same page opens on a phone: the record lands, the arm comes down, and the words come up under it.",
+        },
+      },
+      notes: ["Snoopy brings the letter", "the colours come from the cover", "the arm lifts when you point at Listen"],
+      wall: "30 songs from my own playlists, 30 pages. I styled one.",
+      card: {
+        hand: "what a chat shows for the link",
+        shot: own(
+          "share-card",
+          "The card of a shared song",
+          "The card that a chat shows for the link of the song Home: a record with the cover on a rose ground, the word punkrose on a strip of tape, the title Home, the artist Edward Sharpe & The Magnetic Zeros, and Snoopy with a letter."
+        ),
+        title: "Home by Edward Sharpe & The Magnetic Zeros",
+        text: "Someone picked this song for you on punkrose. Listen on Spotify.",
+        site: "punkrose",
+      },
+      facts: [
+        {
+          title: "One song, one link",
+          text: "The link is worked out from the song. Whoever shares it, and however often, the address stays the same.",
+          file: "src/app/api/share/shareId.ts",
+        },
+        {
+          title: "A late link is worth less",
+          text: "The app asks for the link when a menu with Share opens. If it is still not there 1.5 seconds after the tap, the Spotify link goes out, because a phone opens its share sheet only shortly after a tap.",
+          file: "src/lib/shareSong.ts",
+        },
+        {
+          title: "Nobody writes on the card",
+          text: "The app sends only which song it is. The title, the artist and the cover come from Spotify, so nobody can put own words or an own picture on a card of this site.",
+          file: "src/app/api/share/route.ts",
+        },
+      ],
+      source:
+        "The 30 pages, the two films and the card were taken on 25 Dec 2026 from the app at commit 4c76004 in its test mode, with songs of my own playlists. The app drew every page and chose every colour itself. The phone is a browser in the shape of an iPhone 17 Pro.",
+      commitHash: "5a13469",
+      commitUrl: commit("5a13469"),
     },
   },
 

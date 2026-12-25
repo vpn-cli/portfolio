@@ -1,0 +1,459 @@
+/* ━━━ Someone picked this song for you (SharePanel.tsx) ━━━
+   The page behind a shared link. The sheet has no album of its own: page, deep and ink are the colours
+   of the song that is on the big page, read from that page's pixels (data/punkrose-share.json). The ring
+   is mixed from them, as the app mixes its own. */
+.ds-page .dp-band.dp-share {
+  --dp-ring: color-mix(in srgb, var(--dp-deep) 30%, var(--dp-page));
+}
+
+/* The new song's ground fades in over the one before, as in the film sheet. */
+.dp-share-ground {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: dp-ground 0.36s linear both;
+}
+
+.dp-share-hero {
+  display: grid;
+  gap: clamp(30px, 4.2cqi, 58px);
+}
+
+.dp-share-top {
+  display: grid;
+  gap: clamp(14px, 2cqi, 24px);
+}
+
+.dp-share .dp-h {
+  max-width: 10.4em;
+  font-size: clamp(2.375rem, 6cqi, 5.75rem);
+}
+
+.dp-share .dp-sub {
+  max-width: 28em;
+  font-size: clamp(1.0625rem, 1.7cqi, 1.5625rem);
+}
+
+/* On a wide sheet the message from the chat stands beside the headline: first the link arrives, then
+   the page behind it opens. Lower down, that corner belongs to the narrator. */
+@container dp (min-width: 1000px) {
+  .dp-share-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(312px, 0.26fr);
+    grid-template-areas:
+      "top chat"
+      "stage stage"
+      "pick pick";
+    column-gap: clamp(34px, 5cqi, 70px);
+  }
+
+  .dp-share-top {
+    grid-area: top;
+    align-self: end;
+  }
+
+  .dp-share-stage {
+    grid-area: stage;
+    max-width: 1120px;
+  }
+
+  .dp-share-chat {
+    grid-area: chat;
+    align-self: end;
+    justify-self: end;
+  }
+
+  .dp-share-pick {
+    grid-area: pick;
+  }
+}
+
+@container dp (min-width: 1100px) {
+  .dp-share-stage {
+    margin-right: var(--ds-narrator);
+  }
+}
+
+/* On a narrow sheet the phone comes first and the computer under it. */
+.dp-share-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(24px, 6cqi, 38px);
+}
+
+.ds-page .dp-share .dp-share-stage .dp-share-screen {
+  position: relative;
+  aspect-ratio: 1440 / 900;
+}
+
+.dp-share .dp-share-phone {
+  order: -1;
+  width: min(64%, 290px);
+}
+
+/* The layers of a screen: the song before, the new one over it, and the entrance film over both. */
+.dp-share .dp-share-page {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dp-share .dp-share-page[data-new] {
+  animation: dp-ground 0.36s linear both;
+}
+
+.dp-share-film {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  transition: opacity 0.3s linear;
+}
+
+.dp-share-film[data-over] {
+  opacity: 0;
+}
+
+.dp-share-film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Three handwritten notes under the window. Each arrow points up at its part of the page. */
+.dp-share-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: stretch;
+  gap: 12px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-share-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 11em;
+  font-size: 1.375rem;
+  line-height: 1.05;
+  color: var(--dp-ink);
+  transform-origin: left top;
+}
+
+.dp-share-notes li:nth-child(1) {
+  rotate: -2deg;
+}
+
+.dp-share-notes li:nth-child(2) {
+  rotate: 1.2deg;
+}
+
+.dp-share-notes li:nth-child(3) {
+  rotate: -1.4deg;
+}
+
+.dp-share-notes svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  rotate: -84deg;
+  translate: 0 -3px;
+}
+
+/* On a wide one the phone stands in front of the window's lower right corner, where the page is empty.
+   The notes fill the strip under the window, each under what it is about: Snoopy, the record, Listen. */
+@container dp (min-width: 700px) {
+  .dp-share-stage {
+    display: block;
+    justify-items: normal;
+  }
+
+  .ds-page .dp-share .dp-share-stage .dp-share-screen {
+    width: 88%;
+  }
+
+  .ds-page .dp-share .dp-share-stage .dp-share-phone {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    width: 25.5%;
+  }
+
+  /* The window is 88% of the stage: Snoopy stands at 14% of the stage, the record's middle at 27%, the
+     Listen button at 55%. The first note is written before its arrow, the others after theirs. */
+  .dp-share-notes {
+    display: grid;
+    grid-template-columns: 25.6% 27.4% 20%;
+    gap: 0;
+    width: 100%;
+    margin-top: clamp(14px, 1.9cqi, 24px);
+  }
+
+  .dp-share-notes li {
+    max-width: none;
+    padding-right: 10px;
+  }
+
+  .dp-share-notes li:nth-child(1) {
+    justify-content: flex-start;
+  }
+
+  .dp-share-notes li:nth-child(1) span {
+    order: -1;
+    max-width: 5.4em;
+  }
+}
+
+/* Between the two: the bubble with its handwritten line beside it. */
+@container dp (min-width: 700px) and (max-width: 999.98px) {
+  .dp-share .dp-share-chat {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
+
+  .dp-share .dp-share-chat figcaption {
+    padding-left: 0;
+  }
+
+  .dp-share .dp-share-chat figcaption svg {
+    rotate: 176deg;
+    translate: 0 0;
+  }
+}
+
+/* What a chat shows for the link: a plain message bubble with the card, its title and its line. */
+.dp-share-chat {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+}
+
+.dp-share-bubble {
+  display: grid;
+  gap: 11px;
+  width: min(100%, 340px);
+  padding: 10px 10px 15px;
+  border-radius: 24px 24px 24px 7px;
+  background-color: #fff;
+  box-shadow:
+    0 0 0 2px var(--dp-ring),
+    0 4px 0 0 var(--dp-ring),
+    0 22px 34px -20px rgb(var(--dp-shade) / 0.4);
+}
+
+.dp-share-bubble .ds-pic {
+  overflow: hidden;
+  border-radius: 15px;
+}
+
+.dp-share-link {
+  display: grid;
+  gap: 4px;
+  max-width: none;
+  margin: 0;
+  padding: 0 6px;
+}
+
+.dp-share-link b {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--dp-ink);
+}
+
+.dp-share-link span {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.36;
+  color: color-mix(in srgb, var(--dp-ink) 84%, white);
+}
+
+.dp-share-link small {
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--dp-ink) 72%, white);
+}
+
+.dp-share-chat figcaption {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding-left: 10px;
+  font-size: 1.3125rem;
+  line-height: 1.05;
+  color: var(--dp-ink);
+  rotate: -2deg;
+  transform-origin: left top;
+}
+
+.dp-share-chat figcaption svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  rotate: -96deg;
+  translate: 0 -2px;
+}
+
+/* The wall: 30 small pages, sorted by colour. On a phone they are squares around the record, five in
+   a row, so each is larger than a fingertip. */
+.dp-share-pick {
+  display: grid;
+  gap: clamp(14px, 1.8cqi, 22px);
+}
+
+.dp-share-wall-note {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: none;
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.05;
+  color: var(--dp-ink);
+  rotate: -1.2deg;
+  transform-origin: left bottom;
+}
+
+.dp-share-wall-note svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  rotate: 82deg;
+  translate: 0 9px;
+}
+
+.dp-share-wall {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-share-wall button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1.5px rgb(var(--dp-shade) / 0.17),
+    0 3px 0 0 rgb(var(--dp-shade) / 0.17);
+  cursor: pointer;
+  transition:
+    translate 0.18s var(--cs-out),
+    opacity 0.2s linear;
+}
+
+.dp-share-wall img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 24% 50%;
+}
+
+.dp-share-wall button:hover {
+  translate: 0 -2px;
+}
+
+/* The song on the big page: its tile sits down and gets a ring of ink. */
+.dp-share-wall button[aria-pressed="true"] {
+  translate: 0 2px;
+  box-shadow:
+    0 0 0 2.5px var(--dp-page),
+    0 0 0 5.5px var(--dp-ink);
+}
+
+.dp-share-wall button[aria-busy="true"] {
+  opacity: 0.55;
+}
+
+.dp-share-wall button:focus-visible {
+  outline: 3px solid var(--dp-ink);
+  outline-offset: 6px;
+}
+
+@container dp (min-width: 560px) {
+  .dp-share-wall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .dp-share-wall button {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@container dp (min-width: 1000px) {
+  .dp-share-wall {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+/* Under it, in the casebook's own letters: three facts about the link, each with its file. */
+.dp-share-facts {
+  display: grid;
+  gap: var(--ds-gap, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-share-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dp-share-file {
+  max-width: none;
+  margin: auto 0 0;
+  padding-top: 4px;
+  font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+@container dp (min-width: 860px) {
+  .dp-share-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.dp-share-source {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.dp-share-source .cs-small {
+  max-width: 82ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-share-ground,
+  .dp-share .dp-share-page[data-new] {
+    animation: none;
+  }
+
+  .dp-share-film,
+  .dp-share-wall button {
+    transition: none;
+  }
+}

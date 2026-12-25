@@ -1,0 +1,272 @@
+[
+  {
+    "number": "14",
+    "title": "Piano Man",
+    "artist": "Billy Joel",
+    "page": "#f4e3f4",
+    "deep": "#b83ab9",
+    "ink": "#420e43",
+    "shade": "66 14 67"
+  },
+  {
+    "number": "01",
+    "title": "What Once Was",
+    "artist": "Her's",
+    "page": "#efdfe9",
+    "deep": "#992060",
+    "ink": "#32011b",
+    "shade": "50 1 27"
+  },
+  {
+    "number": "17",
+    "title": "Swing Lynn",
+    "artist": "Harmless",
+    "page": "#f8dde2",
+    "deep": "#d00f30",
+    "ink": "#4b000a",
+    "shade": "75 0 10"
+  },
+  {
+    "number": "16",
+    "title": "All I Want for Christmas Is You",
+    "artist": "Mariah Carey",
+    "page": "#f6dee2",
+    "deep": "#c71a32",
+    "ink": "#450007",
+    "shade": "69 0 7"
+  },
+  {
+    "number": "05",
+    "title": "Home",
+    "artist": "Edward Sharpe & The Magnetic Zeros",
+    "page": "#f8e3e4",
+    "deep": "#d53742",
+    "ink": "#501114",
+    "shade": "80 17 20"
+  },
+  {
+    "number": "15",
+    "title": "American Pie",
+    "artist": "Don McLean",
+    "page": "#f8e3e2",
+    "deep": "#cf3e32",
+    "ink": "#4d0f09",
+    "shade": "77 15 9"
+  },
+  {
+    "number": "13",
+    "title": "Dream a Little Dream of Me",
+    "artist": "Anne Reburn",
+    "page": "#f4e5e3",
+    "deep": "#bc4d3b",
+    "ink": "#40110a",
+    "shade": "64 17 10"
+  },
+  {
+    "number": "30",
+    "title": "Ivy",
+    "artist": "Frank Ocean",
+    "page": "#f5e9e5",
+    "deep": "#a95b3f",
+    "ink": "#502d21",
+    "shade": "80 45 33"
+  },
+  {
+    "number": "10",
+    "title": "Dancing in the Moonlight",
+    "artist": "Toploader",
+    "page": "#f9e7e0",
+    "deep": "#b34a1c",
+    "ink": "#4d1801",
+    "shade": "77 24 1"
+  },
+  {
+    "number": "09",
+    "title": "Be My Baby",
+    "artist": "The Ronettes",
+    "page": "#f6eae3",
+    "deep": "#d48e64",
+    "ink": "#48240f",
+    "shade": "72 36 15"
+  },
+  {
+    "number": "29",
+    "title": "Better",
+    "artist": "Khalid",
+    "page": "#f8eade",
+    "deep": "#e28c45",
+    "ink": "#4f2603",
+    "shade": "79 38 3"
+  },
+  {
+    "number": "04",
+    "title": "As It Was",
+    "artist": "Harry Styles",
+    "page": "#f2ece6",
+    "deep": "#bc9772",
+    "ink": "#3d2b18",
+    "shade": "61 43 24"
+  },
+  {
+    "number": "11",
+    "title": "We Are The People",
+    "artist": "Empire Of The Sun",
+    "page": "#f4ebe3",
+    "deep": "#985f2f",
+    "ink": "#40230c",
+    "shade": "64 35 12"
+  },
+  {
+    "number": "36",
+    "title": "My Heart Will Go On",
+    "artist": "Céline Dion, James Horner",
+    "page": "#f7ede3",
+    "deep": "#d49f62",
+    "ink": "#472b0c",
+    "shade": "71 43 12"
+  },
+  {
+    "number": "25",
+    "title": "Horse",
+    "artist": "Flawed Mangoes",
+    "page": "#f0ece4",
+    "deep": "#8b6e3d",
+    "ink": "#3a2e15",
+    "shade": "58 46 21"
+  },
+  {
+    "number": "18",
+    "title": "Take Me Home, Country Roads",
+    "artist": "John Denver",
+    "page": "#f6f0e3",
+    "deep": "#d0ab58",
+    "ink": "#47340e",
+    "shade": "71 52 14"
+  },
+  {
+    "number": "03",
+    "title": "Goodbye Yellow Brick Road",
+    "artist": "Elton John",
+    "page": "#faf4e4",
+    "deep": "#dbb744",
+    "ink": "#4d3e0d",
+    "shade": "77 62 13"
+  },
+  {
+    "number": "28",
+    "title": "Hearing",
+    "artist": "Sleeping At Last",
+    "page": "#f8f6e9",
+    "deep": "#dbc56d",
+    "ink": "#4f4823",
+    "shade": "79 72 35"
+  },
+  {
+    "number": "32",
+    "title": "Beautiful Boy (Darling Boy)",
+    "artist": "John Lennon",
+    "page": "#f2f0dd",
+    "deep": "#bbb03b",
+    "ink": "#373200",
+    "shade": "55 50 0"
+  },
+  {
+    "number": "24",
+    "title": "Comfort Chain",
+    "artist": "Pharozen, Eleftherios",
+    "page": "#ecf3e7",
+    "deep": "#93bb6b",
+    "ink": "#2c3e18",
+    "shade": "44 62 24"
+  },
+  {
+    "number": "07",
+    "title": "green to blue",
+    "artist": "daniel.mp3",
+    "page": "#e5f2e9",
+    "deep": "#6fba83",
+    "ink": "#153b20",
+    "shade": "21 59 32"
+  },
+  {
+    "number": "02",
+    "title": "Moon",
+    "artist": "Kid Francescoli, Julia Minkin",
+    "page": "#def0f7",
+    "deep": "#47afd7",
+    "ink": "#053b4d",
+    "shade": "5 59 77"
+  },
+  {
+    "number": "26",
+    "title": "memories",
+    "artist": "leadwave",
+    "page": "#dbeaf1",
+    "deep": "#0370a2",
+    "ink": "#002438",
+    "shade": "0 36 56"
+  },
+  {
+    "number": "08",
+    "title": "snowfall",
+    "artist": "Øneheart, reidenshi",
+    "page": "#dbf2fc",
+    "deep": "#21b5f5",
+    "ink": "#003b5a",
+    "shade": "0 59 90"
+  },
+  {
+    "number": "19",
+    "title": "Every Breath You Take",
+    "artist": "The Police",
+    "page": "#dbf0fa",
+    "deep": "#34afe9",
+    "ink": "#00344f",
+    "shade": "0 52 79"
+  },
+  {
+    "number": "06",
+    "title": "as the light fades",
+    "artist": "a vow",
+    "page": "#dbeaf8",
+    "deep": "#0271d7",
+    "ink": "#00224b",
+    "shade": "0 34 75"
+  },
+  {
+    "number": "34",
+    "title": "life is moving",
+    "artist": "Corey Martin",
+    "page": "#e5ecf3",
+    "deep": "#4075a6",
+    "ink": "#12293f",
+    "shade": "18 41 63"
+  },
+  {
+    "number": "20",
+    "title": "I'm God",
+    "artist": "Clams Casino, Imogen Heap",
+    "page": "#e5e9f3",
+    "deep": "#4d64b0",
+    "ink": "#182141",
+    "shade": "24 33 65"
+  },
+  {
+    "number": "22",
+    "title": "drowning",
+    "artist": "Vague003",
+    "page": "#e1e5f1",
+    "deep": "#2b4ca3",
+    "ink": "#091639",
+    "shade": "9 22 57"
+  },
+  {
+    "number": "21",
+    "title": "Sodus",
+    "artist": "Cemeteries",
+    "page": "#ececec",
+    "deep": "#b0b0b0",
+    "ink": "#2c2c2c",
+    "shade": "44 44 44"
+  }
+]

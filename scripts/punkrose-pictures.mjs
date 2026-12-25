@@ -175,7 +175,25 @@ const PICTURES = [
 
 // The films (NEW): each one is a short loop of one phone with no sound; the light dot in it is the finger.
 // They are copied as they are.
-const FILMS = ["film-colour", "film-queue-drag-blue", "film-swipe", "film-snoopy-yellow", "film-record", "film-christmas"];
+// The two films of the shared song page show its entrance once: one in a computer window, one on a phone.
+const FILMS = [
+  "film-colour", "film-queue-drag-blue", "film-swipe", "film-snoopy-yellow", "film-record", "film-christmas",
+  "share-film-pc-5", "share-film-phone-5",
+];
+
+// The page behind a shared link (NEW/share): the same page with 30 songs of my own playlists, each in a
+// computer window (2880 x 1800) and on a phone (1206 x 2622). The app drew every page and chose every
+// colour itself. The numbers are the songs' numbers in the test mode of the app, here in the order of
+// their page colours, like a rainbow. The computer page is saved small for the wall of 30 and large for
+// the window. The names of the songs are in answers.json beside the pictures folder.
+const SHARE = {
+  order: "14 01 17 16 05 15 13 30 10 09 29 04 11 36 25 18 03 28 32 24 07 02 26 08 19 06 34 20 22 21".split(" "),
+  names: `${NEW}/../answers.json`,
+  list: join(ROOT, "data", "punkrose-share.json"),
+  tile: 320,
+  computer: 1600,
+  phone: 800,
+};
 
 // The cover picture: one player, cut like a pie into six albums. The six pictures are the same screen
 // with six songs, so only the colours and the record change from slice to slice. The cuts meet in the
@@ -286,7 +304,7 @@ function widthsFor(largest) {
   );
 }
 
-async function make(name, source, { crop, max } = {}) {
+async function make(name, source, { crop, max, sizes } = {}) {
   if (!existsSync(source)) {
     missing.push(`${name}: ${source}`);
     return;
@@ -295,8 +313,9 @@ async function make(name, source, { crop, max } = {}) {
   const box = crop
     ? { left: crop[0], top: crop[1], width: Math.min(crop[2], meta.width - crop[0]), height: Math.min(crop[3], meta.height - crop[1]) }
     : { left: 0, top: 0, width: meta.width, height: meta.height };
-  const largest = Math.min(max ?? PHONE, box.width);
-  const widths = widthsFor(largest);
+  // "sizes" names the widths itself, where the page asks for one of them by its number.
+  const largest = sizes ? Math.max(...sizes) : Math.min(max ?? PHONE, box.width);
+  const widths = sizes ? [...sizes] : widthsFor(largest);
   for (const width of widths) {
     await sharp(source)
       .extract(box)
@@ -376,6 +395,63 @@ async function makePie() {
 }
 
 if (wanted(PIE.name)) await makePie();
+
+const hex = (rgb) => `#${rgb.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
+
+// Three colours of one shared song page, read from its pixels: the page (the empty ground at the right
+// edge), the ink (the darkest letters of the title) and the deep one (the Listen button, the part with the
+// most colour). The sheet on my page takes them when its song is chosen.
+async function shareColours(source) {
+  const wide = 480;
+  const high = 300;
+  const data = await sharp(source).resize(wide, high, { fit: "fill" }).removeAlpha().raw().toBuffer();
+  const part = (left, top, right, bottom) => {
+    const pixels = [];
+    for (let y = Math.round(top * high); y < Math.round(bottom * high); y++) {
+      for (let x = Math.round(left * wide); x < Math.round(right * wide); x++) {
+        const at = (y * wide + x) * 3;
+        const rgb = [data[at], data[at + 1], data[at + 2]];
+        const [light, a, b] = oklab(...rgb);
+        pixels.push({ rgb, light, chroma: Math.hypot(a, b) });
+      }
+    }
+    return pixels;
+  };
+  const mean = (pixels) => [0, 1, 2].map((c) => pixels.reduce((sum, pixel) => sum + pixel.rgb[c], 0) / pixels.length);
+  const words = part(0.53, 0.3, 0.84, 0.7);
+  const darkest = [...words].sort((one, two) => one.light - two.light).slice(0, Math.round(words.length * 0.012));
+  const strongest = [...words].sort((one, two) => two.chroma - one.chroma).slice(0, Math.round(words.length * 0.03));
+  const ink = mean(darkest);
+  return { page: hex(mean(part(0.86, 0.08, 0.98, 0.92))), deep: hex(mean(strongest)), ink: hex(ink), shade: ink.map(Math.round).join(" ") };
+}
+
+/** The title as the page writes it: without "Remastered 2014" or the words in brackets after it. */
+const shortTitle = (name) => (name.includes(" - ") ? name.split(" - ")[0] : name.replace(/\s*\([^)]*\)$/, ""));
+
+if (wanted("share-")) {
+  const tracks = existsSync(SHARE.names) ? JSON.parse(readFileSync(SHARE.names, "utf8")).tracks : [];
+  const songs = [];
+  for (const number of SHARE.order) {
+    const computer = fresh(`share/pc-${number}.jpg`);
+    const track = tracks.find((each) => each.id === `track_mock_${Number(number)}`);
+    if (!existsSync(computer) || !track) {
+      missing.push(`shared song ${number}`);
+      continue;
+    }
+    await make(`share-pc-${number}`, computer, { sizes: [SHARE.tile, SHARE.computer] });
+    await make(`share-phone-${number}`, fresh(`share/phone-${number}.jpg`), { sizes: [SHARE.phone] });
+    songs.push({
+      number,
+      title: shortTitle(track.name),
+      artist: track.artists.map((artist) => artist.name).join(", "),
+      ...(await shareColours(computer)),
+    });
+  }
+  // What a chat shows for the link of one of them.
+  await make("share-card", fresh("share-card-5.jpg"), { max: 900 });
+  writeFileSync(SHARE.list, `${JSON.stringify(songs, null, 2)}\n`);
+  console.log(`shared songs  ${songs.length}`);
+}
 
 if (wanted("sticker-")) {
   const stickers = {};
