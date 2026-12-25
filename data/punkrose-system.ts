@@ -1002,7 +1002,7 @@ inFlightTokenPromise = (async () => {
       barsNote: "Redis costs about 5 ms, less than the noise of one evening: the cache is not what costs time, the way to the server is.",
     },
     price:
-      "The price: the key has the token in it, so every hour the cache starts empty. That is the 0 of 12. A key by person would keep it warm. It needs one more lookup, and a clean delete at logout.",
+      "The price: the key is made from the token, so every hour the cache starts empty. That is the 0 of 12. A key by person would keep it warm. It needs one more lookup, and a clean delete at logout.",
     found:
       "Found while measuring for this page: the Memories screen asks for single songs, and those have no lifetime yet. On my account that was five requests, none of them remembered. This and the key by token are the next two things to fix.",
     code: {
