@@ -35,7 +35,8 @@ export function worker(node: BoardNode, place: Place, type: Type): Art {
   const strip = 24;
   machine(k.marks, rand, 0, 0, w, h, strip);
   if (inside) {
-    gear(k, rand, w - 31, strip + 27, 12.5, hue);
+    // A narrow machine has room for its name only.
+    if (w >= 170) gear(k, rand, w - 31, strip + 27, 12.5, hue);
     const first = strip + type.title + 5;
     nameLine(k, node, 16, first);
     let top = first + type.lead;

@@ -49,10 +49,12 @@ function binAt(k: Kit, rand: Rand, cx: number, top: number, bottom: number, name
     [cx + 9, top - 2],
   ];
   k.marks.push({ d: path(rand, letter, TINY) + line(rand, [cx - 3, top - 12], [cx + 1, top - 3], TINY), c: "bl r" });
-  k.words.push({ x: cx + rim + 9, y: (top + bottom) / 2 + 6, lines: [name], c: "ww" });
+  if (name) k.words.push({ x: cx + rim + 9, y: (top + bottom) / 2 + 6, lines: [name], c: "ww" });
 }
 
 // Several topics: thin tubes under each other, each with its name in front of it. The mark stands over the first one.
+// On a narrow board (a `w` that has no room for the names in front) each name stands over its tube, and the mark and
+// the bin's name are left out. With `bare` only the tubes and the bin are drawn.
 function tubes(node: BoardNode, place: Place, type: Type, names: string[]): Art {
   const k = kit(type);
   const spec = node.topic ?? { boxes: 5, offset: 3, mark: "offset" };
@@ -61,23 +63,27 @@ function tubes(node: BoardNode, place: Place, type: Type, names: string[]): Art 
   const thick = 30;
   const tubeW = cap * 2 + 16 + spec.boxes * 28;
   const binW = spec.bin ? 46 : 0;
+  const bare = place.bare === true;
   // The names are written in the letters of code, about 9 wide each.
-  const nameW = Math.max(...names.map((name) => name.length)) * 9 + 6;
+  const nameW = bare ? 0 : Math.max(...names.map((name) => name.length)) * 9 + 6;
+  const over = !bare && place.w !== undefined && place.w < nameW + tubeW + binW;
+  const nameH = over ? type.text + 6 : 0;
   const w = place.w ?? nameW + tubeW + binW;
-  const h = place.h ?? names.length * thick + (names.length - 1) * 12;
+  const h = place.h ?? names.length * (thick + nameH) + (names.length - 1) * 12;
   const rand = seeded(`topics ${node.id} ${w} ${h}`);
-  const tx = w - binW - tubeW;
-  const step = names.length > 1 ? (h - thick) / (names.length - 1) : 0;
+  const tx = over || bare ? 0 : w - binW - tubeW;
+  const step = names.length > 1 ? (h - thick - nameH) / (names.length - 1) : 0;
   names.forEach((name, at) => {
-    const y = at * step;
-    k.words.push({ x: tx - 8, y: y + thick / 2 + 5, lines: [name], c: "wc", a: "end" });
+    const y = at * step + nameH;
+    if (over) k.words.push({ x: tx + 2, y: y - 7, lines: [name], c: "wc" });
+    else if (!bare) k.words.push({ x: tx - 8, y: y + thick / 2 + 5, lines: [name], c: "wc", a: "end" });
     // A later topic is read a little later: its reader waits for the one before.
     const mx = tube(k, rand, tx, y, tubeW, thick, spec.boxes, Math.max(1, spec.offset - at), hue, cap, 10);
-    if (at === 0) {
+    if (at === 0 && !over && !bare) {
       k.marks.push({ d: line(rand, [mx, y - 24], [mx, y - 6], CAREFUL) + head(rand, [mx, y - 5], [0, 1], 8, CAREFUL), c: `bl${hue}` });
       k.words.push({ x: mx + 9, y: y - 11, lines: [spec.mark], c: `wo${hue} small` });
     }
-    if (spec.bin && spec.bin.after === at) binAt(k, rand, tx + tubeW + 8 + 13, y + 9, y + thick, spec.bin.name);
+    if (spec.bin && spec.bin.after === at) binAt(k, rand, tx + tubeW + 8 + 13, y + 9, y + thick, over || bare ? "" : spec.bin.name);
   });
   caption(k, node, place, [0, 0, w, h], "above");
   return done(k, [0, 0, w, h]);
