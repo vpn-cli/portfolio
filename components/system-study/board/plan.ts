@@ -1,9 +1,10 @@
 // From the description of a board (types.ts) to what is drawn: where every part stands, and how an
 // arrow gets from one part to another. Nothing in this file knows a project.
 
-import { widest } from "./measure";
+import { widest, widthOf } from "./measure";
 import { asideArt, PARTS, TYPE_MINI, TYPE_TALL, TYPE_WIDE, wrap, type Art, type Type } from "./parts";
-import { pointOn, wayOn, type Cubic, type Pt } from "./rough";
+import { CAREFUL } from "./parts/kit";
+import { dash, pointOn, seeded, wayOn, type Cubic, type Pt } from "./rough";
 import type { Arrangement, BoardData, BoardHop, BoardJourney, Hue, LaneSpec, Port, Side } from "./types";
 
 export type Kind = "wide" | "tall" | "mini";
@@ -25,6 +26,8 @@ export interface Track {
   chars: number;
   /** The words stand this much away from where they would stand by themselves. */
   nudge?: Pt;
+  /** A stamp stands here, counted from the path's number, and not under the words. */
+  stamp?: Pt;
 }
 
 export interface Lane {
@@ -45,6 +48,15 @@ export interface PlanThread {
   music: boolean;
 }
 
+/** A frame behind some parts: its dashed line, and its words where they break the upper edge. */
+export interface PlanFrame {
+  d: string;
+  pen: string;
+  x: number;
+  y: number;
+  text: string;
+}
+
 export interface Plan {
   kind: Kind;
   w: number;
@@ -52,6 +64,7 @@ export interface Plan {
   type: Type;
   things: Thing[];
   asides: Thing[];
+  frames: PlanFrame[];
   lanes: Record<string, Lane>;
   /** The lanes that are always drawn thin: who talks to whom at all. */
   links: string[];
@@ -114,14 +127,15 @@ function laneOf(spec: LaneSpec, a: Thing, b: Thing): Lane {
   const turn = bow < 0 ? -1 : 1;
   const [gapA, gapB] = typeof spec.gap === "number" ? [spec.gap, spec.gap] : (spec.gap ?? [44, 44]);
   const [charsA, charsB] = typeof spec.chars === "number" ? [spec.chars, spec.chars] : (spec.chars ?? [16, 16]);
-  const track = (side: 1 | -1, chars: number, nudge: readonly [number, number] | null | undefined): Track => ({
+  const track = (side: 1 | -1, chars: number, nudge: readonly [number, number] | null | undefined, stamp: readonly [number, number] | null | undefined): Track => ({
     from: portAt(a.art, from, (side * turn * gapA) / 2, normal),
     to: portAt(b.art, to, (side * turn * gapB) / 2, normal),
     bow: side * turn * Math.abs(bow),
     chars,
     nudge: nudge ?? undefined,
+    stamp: stamp ? [stamp[0], stamp[1]] : undefined,
   });
-  return { ends: [spec.ends[0], spec.ends[1]], tracks: [track(1, charsA, spec.nudge?.[0]), track(-1, charsB, spec.nudge?.[1])] };
+  return { ends: [spec.ends[0], spec.ends[1]], tracks: [track(1, charsA, spec.nudge?.[0], spec.stamp?.[0]), track(-1, charsB, spec.nudge?.[1], spec.stamp?.[1])] };
 }
 
 /** One arrangement of a board, ready to draw. A board without a tall arrangement gets its wide one. */
@@ -175,7 +189,23 @@ export function arrange(board: BoardData, kind: Kind): Plan {
 
   const asides: Thing[] = (spec.asides ?? []).map((each, at) => ({ id: `aside-${at}`, x: each.x, y: each.y, art: asideArt(each.text, each.chars ?? 24, each.hue ?? "rose", type, each.to, each.fence) }));
 
-  return { kind: real, w: spec.w, h: spec.h, type, things, asides, lanes, links, threads, words: spec.words ?? (real === "mini" ? "none" : "says") };
+  const frames: PlanFrame[] = (spec.frames ?? []).map((each) => {
+    const rand = seeded(`frame ${each.text} ${each.w} ${each.h}`);
+    const { x, y, w, h } = each;
+    // The words stand on the upper edge at its left end, and the line stops for them.
+    const from = Math.min(30, w * 0.08);
+    const words = real === "mini" ? "" : each.text;
+    const until = words ? Math.min(w - 8, from + widthOf(words, type.text, 600) + 18) : from - 10;
+    const d =
+      dash(rand, [x, y], [x + from - 10, y], CAREFUL) +
+      dash(rand, [x + until, y], [x + w, y], CAREFUL) +
+      dash(rand, [x + w, y], [x + w, y + h], CAREFUL) +
+      dash(rand, [x + w, y + h], [x, y + h], CAREFUL) +
+      dash(rand, [x, y + h], [x, y], CAREFUL);
+    return { d, pen: PEN[each.hue ?? "ink"], x: x + from, y: y + type.text * 0.34, text: words };
+  });
+
+  return { kind: real, w: spec.w, h: spec.h, type, things, asides, frames, lanes, links, threads, words: spec.words ?? (real === "mini" ? "none" : "says") };
 }
 
 /** Where each thing stands, after the reader has moved some of them. */
@@ -239,7 +269,7 @@ export interface HopShape {
   thread?: number;
   /** Where the hop's number stands. */
   badge: Pt;
-  label: { x: number; y: number; lines: string[]; a?: "middle" | "end"; stamp?: Pt };
+  label: { x: number; y: number; lines: string[]; a?: "middle" | "end"; stamp?: Pt; /** The stamp has a place of its own, away from the words. */ free?: boolean };
 }
 
 /** Everything that is needed to draw one hop of a journey: its curve, its number and its words. */
@@ -268,7 +298,10 @@ export function hopShape(plan: Plan, places: Places, journey: BoardJourney, inde
   const said = plan.words === "says" ? hop.says : plan.words === "carries" ? hop.carries : "";
   if (!said) return { cubic, badge: apex, label: { x: apex[0], y: apex[1], lines: [] } };
   const lines = wrap(said, track.chars);
-  const count = lines.length + (hop.stamp ? 1 : 0);
+  // A stamp stands under the words, or at a place of its own: then the words need no room for it.
+  const free: Pt | undefined = hop.stamp && track.stamp ? [apex[0] + track.stamp[0], apex[1] + track.stamp[1]] : undefined;
+  const under = hop.stamp && !free;
+  const count = lines.length + (under ? 1 : 0);
   const [mx, my] = track.nudge ?? [0, 0];
   const first = (middle: number) => middle - ((count - 1) * lead) / 2 + plan.type.text * 0.34;
 
@@ -276,13 +309,13 @@ export function hopShape(plan: Plan, places: Places, journey: BoardJourney, inde
     // The line lies flat: the words stand over it, or under it.
     const top = (oy < 0 ? apex[1] - 21 - (count - 1) * lead : apex[1] + 22 + plan.type.text * 0.72) + my;
     const x = apex[0] + mx;
-    return { cubic, badge: apex, label: { x, y: top, lines, a: "middle", stamp: hop.stamp ? [x, top + lines.length * lead - 5] : undefined } };
+    return { cubic, badge: apex, label: { x, y: top, lines, a: "middle", stamp: free ?? (under ? [x, top + lines.length * lead - 5] : undefined), free: !!free } };
   }
   if (Math.abs(ox) > 0.94) {
     // The line stands upright: the words stand beside it.
     const x = apex[0] + ox * 22 + mx;
-    const top = first(apex[1]) - (hop.stamp ? 7 : 0) + my;
-    return { cubic, badge: apex, label: { x, y: top, lines, a: ox < 0 ? "end" : undefined, stamp: hop.stamp ? [x, top + lines.length * lead - 5] : undefined } };
+    const top = first(apex[1]) - (under ? 7 : 0) + my;
+    return { cubic, badge: apex, label: { x, y: top, lines, a: ox < 0 ? "end" : undefined, stamp: free ?? (under ? [x, top + lines.length * lead - 5] : undefined), free: !!free } };
   }
   // The line climbs or falls: the words are a block that keeps its nearest corner away from the line.
   const wide = widest(lines, plan.type.text + 1, 600);
@@ -290,7 +323,7 @@ export function hopShape(plan: Plan, places: Places, journey: BoardJourney, inde
   const away = 13 + (Math.abs(ox) * wide) / 2 + (Math.abs(oy) * tall) / 2;
   const x = apex[0] + ox * away + mx;
   const top = first(apex[1] + oy * away) + my;
-  return { cubic, badge: apex, label: { x, y: top, lines, a: "middle", stamp: hop.stamp ? [x, top + lines.length * lead - 5] : undefined } };
+  return { cubic, badge: apex, label: { x, y: top, lines, a: "middle", stamp: free ?? (under ? [x, top + lines.length * lead - 5] : undefined), free: !!free } };
 }
 
 /** Which way a hop arrives at its end. */

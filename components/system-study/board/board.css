@@ -34,7 +34,9 @@
 
 .bd {
   position: relative;
+  /* Clipped, but no scroll box: the island of journeys can stay under the page's own bar while the board passes. */
   overflow: hidden;
+  overflow: clip;
   container: bd / inline-size;
   border-radius: clamp(16px, 1.7vw, 24px);
   background-color: var(--bd-ground);
@@ -195,6 +197,19 @@ html.dark .bd {
 .bd-svg .wo.y { fill: var(--bd-yellow); }
 .bd-svg .wo.v { fill: var(--bd-violet); }
 
+/* The words of a frame, on its upper edge */
+.bd-svg .wf {
+  font-weight: 600;
+  fill: var(--bd-ink-2);
+}
+
+.bd-svg .wf.g { fill: var(--bd-green-ink); }
+.bd-svg .wf.r { fill: var(--bd-red); }
+.bd-svg .wf.b { fill: var(--bd-blue); }
+.bd-svg .wf.y { fill: var(--bd-yellow); }
+.bd-svg .wf.v { fill: var(--bd-violet); }
+.bd-svg .wf.p { fill: var(--bd-rose); }
+
 .bd-svg .wo.small {
   font-size: 16px;
 }
@@ -247,6 +262,15 @@ html.dark .bd {
 .bd-svg[data-kind="tall"] .wo,
 .bd-svg[data-kind="tall"] .wsay {
   font-size: 17px;
+}
+
+/* ━━━ A frame around some parts: thin, dashed, under everything. It never catches a press. ━━━ */
+.bd-frames {
+  pointer-events: none;
+}
+
+.bd-svg .bd-frame path {
+  stroke-dasharray: 9 8;
 }
 
 /* ━━━ The things ━━━ */
@@ -474,6 +498,11 @@ html.dark .bd {
     animation: bd-rise 0.36s calc(var(--d) + 0.4s) cubic-bezier(0.2, 0, 0, 1) both;
   }
 
+  /* A stamp with a place of its own is set when the arrow arrives. */
+  .bd-run[data-state="play"] .bd-hop > .bd-stamp {
+    animation: bd-show 0.2s calc(var(--d) + 0.66s) linear both;
+  }
+
   /* The sound is drawn dash after dash. */
   .bd-run[data-state="play"] .bd-sound .bd-part {
     animation: bd-show 0.14s calc(var(--d) + var(--k) * 72ms) linear both;
@@ -502,7 +531,6 @@ html.dark .bd {
 /* ━━━ The interface: islands that float over the board ━━━ */
 .bd-tools,
 .bd-zoom {
-  position: absolute;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -515,16 +543,56 @@ html.dark .bd {
     0 10px 22px -12px oklch(0.2 0.03 60 / 0.45);
 }
 
+/* The island of journeys floats over the drawing: its place in the page is taken back by the margin under it.
+   While the board passes the top of the window it stays in view, under the page's bar (--bd-under: how far from the top). */
 .bd-tools {
-  top: 30px;
-  left: 50%;
+  position: sticky;
+  top: var(--bd-under, 94px);
+  width: fit-content;
   max-width: calc(100% - 24px);
-  translate: -50% 0;
+  margin: 30px auto -84px;
 }
 
 .bd-zoom {
+  position: absolute;
   left: 14px;
   bottom: 14px;
+}
+
+/* The journeys stand in one row. A row that is longer than the board slides sideways inside the island: no name is cut,
+   and a soft edge shows on which side there is more. The room around the row is for the ring of the keyboard. */
+.bd-slide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin: -5px;
+  padding: 5px;
+  border-radius: 15px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 46px;
+  scrollbar-width: none;
+}
+
+.bd-slide::-webkit-scrollbar {
+  display: none;
+}
+
+.bd-slide[data-more="end"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 50px), transparent calc(100% - 4px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 50px), transparent calc(100% - 4px));
+}
+
+.bd-slide[data-more="start"] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 50px), transparent calc(100% - 4px));
+  mask-image: linear-gradient(to left, #000 calc(100% - 50px), transparent calc(100% - 4px));
+}
+
+.bd-slide[data-more="start end"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 4px));
+  mask-image: linear-gradient(to right, transparent 4px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 4px));
 }
 
 .bd-tool,
@@ -548,6 +616,7 @@ html.dark .bd {
 }
 
 .bd-tool {
+  flex: none;
   padding: 0 17px 0 10px;
 }
 
@@ -675,24 +744,11 @@ html.dark .bd {
   pointer-events: none;
 }
 
-/* ━━━ A narrow board: the tall arrangement, the buttons over it and the zoom under it ━━━ */
-@container bd (max-width: 899px) {
-  .bd-view[data-tall] {
-    aspect-ratio: var(--bd-tall);
-    max-width: var(--bd-tall-w);
-    margin-inline: auto;
-  }
-
+/* ━━━ A board that is not wide: the islands leave the drawing. The journeys stand over it and the zoom under it. ━━━ */
+@container bd (max-width: 1149px) {
   .bd-tools {
-    position: static;
-    flex-wrap: wrap;
-    max-width: none;
-    margin: 10px 10px 0;
-    translate: none;
-  }
-
-  .bd-tools .bd-rule {
-    display: none;
+    max-width: calc(100% - 20px);
+    margin: 10px auto 0;
   }
 
   .bd-zoom {
@@ -702,7 +758,36 @@ html.dark .bd {
   }
 
   .bd-hint {
+    bottom: 27px;
+  }
+}
+
+/* ━━━ A narrow board: the tall arrangement ━━━ */
+@container bd (max-width: 899px) {
+  .bd-view[data-tall] {
+    aspect-ratio: var(--bd-tall);
+    max-width: var(--bd-tall-w);
+    margin-inline: auto;
+  }
+
+  .bd-hint {
     display: none;
+  }
+}
+
+/* A small board: "draw it again" is its sign alone. The words stay for a screen reader. */
+@container bd (max-width: 559px) {
+  .bd-again {
+    padding: 0;
+  }
+
+  .bd-again span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

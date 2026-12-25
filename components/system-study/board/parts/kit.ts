@@ -320,12 +320,12 @@ export function notesAt(k: Kit, rand: Rand, node: BoardNode, x: number, y: numbe
 }
 
 // The box of a machine: a strip on top with two green lamps, a yellow one and three slots.
-export function machine(marks: Mark[], rand: Rand, x: number, y: number, w: number, h: number, strip: number) {
+export function machine(marks: Mark[], rand: Rand, x: number, y: number, w: number, h: number, strip: number, vent = true) {
   marks.push({ d: box(rand, x, y, w, h, 12, HAND) + line(rand, [x + 2, y + strip], [x + w - 2, y + strip], HAND), c: "bl" });
   const mid = y + strip / 2;
   marks.push({ d: ellipse(rand, x + 18, mid, 4.6, 4.6, DOT) + ellipse(rand, x + 34, mid, 4.6, 4.6, DOT), c: "bl g" });
   marks.push({ d: ellipse(rand, x + 50, mid, 4.6, 4.6, DOT), c: "bl y" });
-  if (w > 150) marks.push({ d: [-5, 1, 7].map((dy) => dash(rand, [x + w - Math.min(88, w * 0.3), mid + dy], [x + w - 18, mid + dy], CAREFUL)).join(""), c: "bl n" });
+  if (vent && w > 150) marks.push({ d: [-5, 1, 7].map((dy) => dash(rand, [x + w - Math.min(88, w * 0.3), mid + dy], [x + w - 18, mid + dy], CAREFUL)).join(""), c: "bl n" });
 }
 
 /** Every part is made by a function of this shape. */

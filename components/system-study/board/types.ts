@@ -23,7 +23,10 @@ export type PartKind =
   | "table" // one table of a database, as a card with its columns
   | "cloud" // somebody else's service
   | "sandbox" // a box with a fence around it: code that is not trusted runs here
-  | "person"; // a person
+  | "person" // a person
+  | "card" // a sheet of paper with a folded corner: code that lives in a page
+  | "bars" // a short row of wooden bars with a mallet: an instrument
+  | "speaker"; // a loudspeaker: where the sound leaves
 
 /** One line of what a part holds: a small picture and a few words. */
 export interface BoardRow {
@@ -127,7 +130,7 @@ export interface Place {
   /** browser: the window lies on its side, the picture left and the notes right. */
   flat?: boolean;
   /** server: where the door stands in the front wall, and how large it is. `top: true` puts it on the roof. */
-  door?: { x: number; w: number; h: number; top?: boolean; chars?: number };
+  door?: { x: number; w: number; h: number; top?: boolean; chars?: number; /** The sentence about the door is left out here: an aside of the arrangement says it. */ quiet?: boolean };
 }
 
 /** Where a lane touches a part: a side and how far along it (0 is its left or upper end, 1 the other), or an exact point counted from the part's place. */
@@ -149,6 +152,8 @@ export interface LaneSpec {
   chars?: number | [number, number];
   /** The words of each path stand this far from where they would stand by themselves. */
   nudge?: [Pair | null, Pair | null];
+  /** A stamp of each path stands here, counted from the path's number, and not under its words: on the part where the answer arrives, for example. The point is the middle of the stamp's upper edge. */
+  stamp?: [Pair | null, Pair | null];
   /** False: no thin dotted line between the two parts while the lane is not in use. */
   link?: boolean;
 }
@@ -183,6 +188,17 @@ export interface Aside {
   fence?: Pair;
 }
 
+/** A thin dashed rectangle behind some parts, with a few words that break its upper edge at the left end: "inside the page's own code". It lies under everything and stays where it is when a part is dragged. */
+export interface Frame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  text: string;
+  /** The pen of the line and of the words. Left out: grey. */
+  hue?: Hue;
+}
+
 export interface Arrangement {
   w: number;
   h: number;
@@ -190,6 +206,7 @@ export interface Arrangement {
   lanes: LaneSpec[];
   threads?: Thread[];
   asides?: Aside[];
+  frames?: Frame[];
   /** What stands on an arrow: the short sentence, only what travels, or nothing but its number. */
   words?: "says" | "carries" | "none";
 }

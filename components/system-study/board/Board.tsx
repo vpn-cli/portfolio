@@ -157,6 +157,16 @@ function Badge({ at, n }: { at: Pt; n: number }) {
 function Hop({ shape, hop, n, journeyId, lead, wait, mood }: { shape: HopShape; hop: BoardHop; n: number; journeyId: string; lead: number; wait: number; mood: string }) {
   const rand = seeded(`hop ${journeyId} ${n}`);
   const { label } = shape;
+  // The stamp stands under the words, or at a place of its own (a lane can give it one).
+  const side = label.free || label.a === "middle" ? 0 : label.a === "end" ? -1 : 1;
+  const stamp = hop.stamp && label.stamp && (
+    <g className={`bd-stamp ${mood}`} transform={`translate(${one(label.stamp[0] + side * (hop.stamp.length * 5.4 + 9))} ${one(label.stamp[1])}) rotate(-5)`}>
+      <rect x={one(-hop.stamp.length * 5.4 - 9)} y="-1" width={one(hop.stamp.length * 10.8 + 18)} height="24" rx="5" />
+      <text textAnchor="middle" y="16.5">
+        {hop.stamp}
+      </text>
+    </g>
+  );
   return (
     <g className="bd-hop" style={{ "--d": `${wait}ms` } as CSSProperties}>
       <path d={shaft(rand, shape.cubic)} pathLength={1} className="bl p bd-shaft" />
@@ -165,19 +175,10 @@ function Hop({ shape, hop, n, journeyId, lead, wait, mood }: { shape: HopShape; 
       {label.lines.length > 0 && (
         <g className="bd-words">
           <Say words={{ x: label.x, y: label.y, lines: label.lines, c: "wsay", a: label.a }} lead={lead + 1} />
-          {hop.stamp && label.stamp && (
-            <g
-              className={`bd-stamp ${mood}`}
-              transform={`translate(${one(label.stamp[0] + (label.a === "middle" ? 0 : label.a === "end" ? -1 : 1) * (hop.stamp.length * 5.4 + 9))} ${one(label.stamp[1])}) rotate(-5)`}
-            >
-              <rect x={one(-hop.stamp.length * 5.4 - 9)} y="-1" width={one(hop.stamp.length * 10.8 + 18)} height="24" rx="5" />
-              <text textAnchor="middle" y="16.5">
-                {hop.stamp}
-              </text>
-            </g>
-          )}
+          {!label.free && stamp}
         </g>
       )}
+      {label.free && stamp}
     </g>
   );
 }
@@ -273,6 +274,21 @@ function Scene({ board, plan, places, journey, uid, state, run, onThingDown }: S
 
   return (
     <>
+      {plan.frames.length > 0 && (
+        <g className="bd-frames">
+          {plan.frames.map((frame, at) => (
+            <g key={at} className="bd-frame">
+              <path d={frame.d} className={`bl thin${frame.pen || " n"}`} />
+              {frame.text && (
+                <text x={one(frame.x)} y={one(frame.y)} className={`wf${frame.pen}`}>
+                  {frame.text}
+                </text>
+              )}
+            </g>
+          ))}
+        </g>
+      )}
+
       <g className="bd-links">
         {plan.links.map((key) => (
           <path key={key} d={dashes(seeded(`link ${key}`), linkCurve(plan, key, places), 2.5, 8)[0]} className="bl n bd-link" data-on={!used.has(key)} />
@@ -389,6 +405,8 @@ export function Board({ board, journey, onChoose, name = "" }: { board: BoardDat
   const grab = useRef<Grab | null>(null);
   const touches = useRef(new Map<number, Pt>());
   const calm = useRef(false);
+  const slideRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState("");
 
   const plan = useMemo(() => arrange(board, kind), [board, kind]);
   const places = useMemo(() => placesOf(plan, moved), [plan, moved]);
@@ -408,6 +426,40 @@ export function Board({ board, journey, onChoose, name = "" }: { board: BoardDat
     observer.observe(box);
     return () => observer.disconnect();
   }, []);
+
+  // The names of the journeys stand in one row. If the row is longer than the board is wide, it slides sideways,
+  // and a soft edge shows on which side there is more.
+  useEffect(() => {
+    const slide = slideRef.current;
+    if (!slide) return;
+    const read = () => {
+      const left = slide.scrollLeft;
+      const rest = slide.scrollWidth - slide.clientWidth - left;
+      setMore([left > 2 ? "start" : "", rest > 2 ? "end" : ""].filter(Boolean).join(" "));
+    };
+    read();
+    slide.addEventListener("scroll", read, { passive: true });
+    const observer = new ResizeObserver(read);
+    observer.observe(slide);
+    for (const child of Array.from(slide.children)) observer.observe(child);
+    return () => {
+      slide.removeEventListener("scroll", read);
+      observer.disconnect();
+    };
+  }, [ready, board]);
+
+  // The chosen journey always stands in view, with a look at its neighbours.
+  useEffect(() => {
+    const slide = slideRef.current;
+    const chosen = slide?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!slide || !chosen) return;
+    const peek = 46;
+    const left = slide.scrollLeft;
+    const from = chosen.offsetLeft - peek;
+    const to = chosen.offsetLeft + chosen.offsetWidth + peek - slide.clientWidth;
+    const next = left > from ? from : left < to ? to : left;
+    if (Math.abs(next - left) > 1) slide.scrollTo({ left: Math.max(0, next), behavior: calm.current ? "auto" : "smooth" });
+  }, [ready, journey.id, kind]);
 
   // Another arrangement is another drawing: start from its own places.
   useEffect(() => {
@@ -641,7 +693,7 @@ export function Board({ board, journey, onChoose, name = "" }: { board: BoardDat
   );
 
   // A narrow board keeps room for its tall arrangement, so the page does not jump when it arrives.
-  const tallShape = board.tall ? ({ "--bd-tall": `${board.tall.w} / ${board.tall.h}`, "--bd-tall-w": `${Math.round(board.tall.w * 1.5)}px` } as CSSProperties) : undefined;
+  const tallShape = board.tall ? ({ "--bd-tall": `${board.tall.w} / ${board.tall.h}`, "--bd-tall-w": `${Math.round(board.tall.w * 1.2)}px` } as CSSProperties) : undefined;
 
   if (!ready) {
     return (
@@ -656,15 +708,17 @@ export function Board({ board, journey, onChoose, name = "" }: { board: BoardDat
   return (
     <div ref={boardRef} className={`bd ${boardHand.variable}`} data-kind={plan.kind} data-live="true" onKeyDown={onKeys}>
       <div className="bd-tools" role="toolbar" aria-label="Which journey the board draws">
-        {board.journeys.map((each, at) => (
-          <button key={each.id} type="button" className="bd-tool" aria-pressed={each.id === journey.id} aria-keyshortcuts={String(at + 1)} onClick={() => draw(each.id)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={ICONS[each.icon]} />
-            </svg>
-            <span>{each.label}</span>
-            <kbd aria-hidden="true">{at + 1}</kbd>
-          </button>
-        ))}
+        <div ref={slideRef} className="bd-slide" data-more={more || undefined}>
+          {board.journeys.map((each, at) => (
+            <button key={each.id} type="button" className="bd-tool" aria-pressed={each.id === journey.id} aria-keyshortcuts={String(at + 1)} onClick={() => draw(each.id)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={ICONS[each.icon]} />
+              </svg>
+              <span>{each.label}</span>
+              <kbd aria-hidden="true">{at + 1}</kbd>
+            </button>
+          ))}
+        </div>
         <span className="bd-rule" aria-hidden="true" />
         <button type="button" className="bd-tool bd-again" onClick={() => draw(journey.id)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">

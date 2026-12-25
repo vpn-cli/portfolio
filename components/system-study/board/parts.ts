@@ -6,14 +6,17 @@
 // of the file lists them by name. Seven parts have a file of their own in parts/. To add a part:
 // write its file there, add it to PARTS and to PartKind in types.ts.
 
-import { widest } from "./measure";
+import { widest, widthOf } from "./measure";
 import { arc, box, cloud, ellipse, ellipsePoints, hatch, head, line, seeded, shaft, TAU, type Pt } from "./rough";
 import type { BoardNode, Hue, PartKind, Place } from "./types";
 import { CAREFUL, DOT, HAND, PEN, PI, caption, done, kit, machine, nameLine, notesAt, rowsAt, screen, wrap, type Art, type PartMaker, type Type } from "./parts/kit";
+import { bars } from "./parts/bars";
+import { card } from "./parts/card";
 import { person } from "./parts/person";
 import { phone } from "./parts/phone";
 import { sandbox } from "./parts/sandbox";
 import { servers } from "./parts/servers";
+import { speaker } from "./parts/speaker";
 import { table } from "./parts/table";
 import { topic } from "./parts/topic";
 import { worker } from "./parts/worker";
@@ -56,7 +59,8 @@ function browser(node: BoardNode, place: Place, type: Type): Art {
     { d: ellipse(rand, 56, 20, 5.5, 5.5, DOT), c: "bl g" },
     { d: box(rand, 74, 8.5, w - 88, 24, 12, CAREFUL), c: "bl n" }
   );
-  if (node.address) k.words.push({ x: 87, y: 26, lines: [node.address], c: "wa" });
+  // The address is written only where its line is long enough for it.
+  if (node.address && widthOf(node.address, type.text) <= w - 88 - 24) k.words.push({ x: 87, y: 26, lines: [node.address], c: "wa" });
   caption(k, node, place, [0, 0, w, h], "above", false);
   return done(k, [0, 0, w, h]);
 }
@@ -69,11 +73,18 @@ function server(node: BoardNode, place: Place, type: Type): Art {
   const rand = seeded(`server ${node.id} ${w} ${h}`);
   const hue = PEN[node.hue ?? "rose"];
   const strip = 32;
-  machine(k.marks, rand, 0, 0, w, h, strip);
+  // In a narrow box the name leaves no room for the logos beside it: they stand in the strip, where the lamps are.
+  const pics = [...(node.logos ?? []).map((name) => ({ kind: "logo" as const, name })), ...(node.icon ? [{ kind: "icon" as const, name: node.icon }] : [])];
+  const mark = Math.round(type.title * 0.93);
+  const high = place.words === "inside" && pics.length > 0 && 18 + widthOf(node.name, type.title, 700) + 11 + pics.length * (mark + 6) > w - 6;
+  machine(k.marks, rand, 0, 0, w, h, strip, !high);
 
   let top = strip + type.lead + 5;
   if (place.words === "inside") {
-    nameLine(k, node, 18, strip + type.title + 6);
+    if (high) {
+      nameLine(k, { ...node, logos: undefined, icon: undefined }, 18, strip + type.title + 6);
+      pics.forEach((pic, at) => k.pics.push({ ...pic, x: w - 12 - (pics.length - at) * (mark + 6) + 6, y: (strip - mark) / 2, size: mark }));
+    } else nameLine(k, node, 18, strip + type.title + 6);
     top = strip + type.title + 6 + type.lead;
     if (node.sub && !place.bare) {
       const sub = wrap(node.sub, place.chars ?? 40);
@@ -103,7 +114,7 @@ function server(node: BoardNode, place: Place, type: Type): Art {
       c: `bl${hue}`,
     });
     k.marks.push({ d: ellipse(rand, right - 13, floor - door.h * 0.42, 4, 4, DOT), c: `bl${hue}` });
-    if (!place.bare) {
+    if (!place.bare && !door.quiet) {
       // The sentence about the door, and a small arrow from it to the door.
       const lines = wrap(node.door, door.chars ?? 22);
       const textX = right + 20;
@@ -205,6 +216,9 @@ export const PARTS: Record<PartKind, PartMaker> = {
   cloud: cloudPart,
   sandbox,
   person,
+  card,
+  bars,
+  speaker,
 };
 
 /** A sentence on the ground of the board, in the owner's voice, with a small arrow if it points at something. */
