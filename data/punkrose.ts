@@ -520,7 +520,7 @@ export const punkrose: DesignStudy = {
   actionIntro: {
     heading: "The choices, one sheet each",
     summary:
-      "Each coloured sheet below is one choice about the look, on the page colour of one of my albums. Between them, on paper, are the options that I drew and dropped, the states that nobody looks at, and the things that I got wrong first.",
+      "Each coloured sheet below is one choice about the look, on the page colour of an album I play. Between them, on paper, are the options that I drew and dropped, the states that nobody looks at, and the things that I got wrong first.",
   },
 
   panels: {
