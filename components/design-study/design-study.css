@@ -1331,11 +1331,23 @@ html.dark .ds-page .ds-wall {
 .ds-page .ds-fan-line {
   max-width: 1320px;
   margin-top: clamp(52px, 7vw, 104px);
+  font-size: 11.5px;
+  line-height: 1.4;
   text-align: left;
 }
 
 .ds-fan-line small {
-  font-size: 11.5px;
-  line-height: 1.4;
+  font-size: inherit;
+  line-height: inherit;
   color: var(--pt-ink-2);
+}
+
+/* On a phone and a tablet the narrator is 80 px wide and stands 10 px from the right edge, on the page's
+   last lines, and her bubble opens 96 px above the lower edge. The page cannot scroll further there. So
+   the line keeps to the left of her and stays lower than the bubble: it is the credit to the owners of
+   the characters and must be readable. */
+@media (max-width: 1023px) {
+  .ds-page .ds-fan-line {
+    padding-right: 80px;
+  }
 }
