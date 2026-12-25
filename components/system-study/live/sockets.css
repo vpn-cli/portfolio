@@ -1,0 +1,119 @@
+/* The live drawing of Sportz, "the hole" (live/sockets.tsx): where its buttons, its drawing and its written
+   steps stand. The pens and the writing come from board/board.css, the buttons from blocks/blocks.css.
+
+   What moves: opacity and transform, and only when motion is welcome. */
+
+.lv-hole {
+  container-type: inline-size;
+}
+
+.lv-hole-in {
+  display: grid;
+  gap: 18px 34px;
+  grid-template-areas:
+    "keys"
+    "draw"
+    "words";
+}
+
+/* Beside each other where the sheet is wide: the buttons and the words on the left, the drawing on the right */
+@container (min-width: 720px) {
+  .lv-hole-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "keys draw"
+      "words draw";
+    align-items: start;
+  }
+}
+
+.lv-hole-keys {
+  grid-area: keys;
+  display: grid;
+  gap: 12px;
+}
+
+.lv-hole-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+/* The words "watchers on server B" stand over their four buttons */
+.lv-hole-keys .bk-filter-word {
+  flex-basis: 100%;
+}
+
+.lv-hole-word {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--bd-rose);
+}
+
+.lv-hole-draw {
+  grid-area: draw;
+  justify-self: center;
+  max-width: 440px;
+}
+
+.lv-hole-words {
+  grid-area: words;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.lv-hole-words ol {
+  display: grid;
+  gap: 7px;
+  max-width: 48ch;
+  margin: 0;
+  padding-left: 1.5em;
+  list-style: decimal;
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--bd-ink-2);
+}
+
+/* The writing in the drawing */
+.lv-hole-draw .lv-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.lv-hole-draw .lv-small {
+  font-size: 16px;
+}
+
+.lv-hole-draw .lv-n {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.lv-hole-draw .lv-gone {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--bd-grey);
+}
+
+.lv-hole-draw .lv-dash {
+  stroke-dasharray: 5 6;
+}
+
+/* A new thing comes up a little. A hole shows for a moment and goes when the missed event is there. */
+@media (prefers-reduced-motion: no-preference) {
+  .lv-hole-draw [data-in] {
+    animation: bd-rise 0.42s var(--d, 0s) cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .lv-hole-draw [data-in="flash"] {
+    animation:
+      bd-show 0.3s var(--d, 0s) linear both,
+      bd-leave 0.3s var(--out, 2s) linear forwards;
+  }
+}
