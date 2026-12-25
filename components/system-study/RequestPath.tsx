@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { RequestCase, SystemStudy } from "@/data/punkrose-system";
 import { Stamp } from "./bits";
 import { useReady } from "./useReady";
@@ -53,10 +53,10 @@ function Run({ request, chosen }: { request: SystemStudy["request"]; chosen: Req
 // them. A kind of request is chosen on the left: each question then shows its answer, and the
 // request ends at the first question that stops it. Until the page's code runs, every kind is drawn
 // under the one before it.
-export function RequestPath({ request }: { request: SystemStudy["request"] }) {
+export function RequestPath({ request, name = "door" }: { request: SystemStudy["request"]; /** For the ids of its buttons: a fixed word, the same on the server and in the browser. */ name?: string }) {
   const [caseId, setCaseId] = useState(request.cases[0].id);
   const chosen = request.cases.find((each) => each.id === caseId) ?? request.cases[0];
-  const id = useId();
+  const id = `sy-${name}`;
   const ready = useReady();
 
   // Up and down go from one kind of request to the next, as in any tab list.
