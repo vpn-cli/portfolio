@@ -1,0 +1,51 @@
+/* The live drawing of AppForge, "Cut the stream". The pens, the writing and the buttons come from the board
+   (board/board.css) and from the blocks (blocks/blocks.css). Here stands only what this drawing adds:
+   two sheets of the same drawing, and which of them shows. */
+
+.afl {
+  display: grid;
+  gap: 14px;
+  container-type: inline-size;
+}
+
+.afl-note {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--bd-ink-2);
+}
+
+/* A wide sheet: the models stand on the left and the pieces go to the right. */
+.afl .afl-wide {
+  max-width: 1000px;
+  margin-inline: auto;
+}
+
+/* A tall sheet for a narrow frame: the models stand on top and the pieces fall down. */
+.afl .afl-tall {
+  display: none;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+@container (max-width: 660px) {
+  .afl .afl-wide {
+    display: none;
+  }
+
+  .afl .afl-tall {
+    display: block;
+  }
+}
+
+/* A row of the browser is written when its piece arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  .afl-row-in {
+    animation: afl-in 0.2s 0.26s linear both;
+  }
+}
+
+@keyframes afl-in {
+  from {
+    opacity: 0;
+  }
+}
