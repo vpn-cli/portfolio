@@ -14,3 +14,22 @@ export function useReady() {
     () => false
   );
 }
+
+const calmQuery = "(prefers-reduced-motion: reduce)";
+const watchCalm = (changed: () => void) => {
+  const query = globalThis.matchMedia(calmQuery);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+};
+
+/**
+ * True when a drawing must stand still: with reduced motion, and on the server and until the page's code runs.
+ * A live drawing then shows its end state at once.
+ */
+export function useStill() {
+  return useSyncExternalStore(
+    watchCalm,
+    () => globalThis.matchMedia(calmQuery).matches,
+    () => true
+  );
+}

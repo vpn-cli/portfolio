@@ -1,0 +1,1187 @@
+/* The blocks of a system page (blocks/*.tsx) that are written in the whiteboard's hand: what the system must do, the
+   estimate, the tables, the drawers of keys, the routes and the frame of a live drawing. Their colours are the
+   board's marker set: board/board.css gives the same pens to .bd and to .bk, in light and in dark.
+   Also here: the two ways in on the cover, the heading of a half, and the section bar that names the halves.
+
+   What moves: only opacity, scale and translate, and only when motion is welcome. A state is never a colour alone. */
+
+.bk {
+  font-family: var(--font-board), "Comic Sans MS", "Segoe Print", cursive;
+  color: var(--bd-ink);
+}
+
+/* A sheet of the whiteboard */
+.bk-sheet {
+  position: relative;
+  padding: clamp(18px, 2.6vw, 34px);
+  border-radius: clamp(16px, 1.7vw, 24px);
+  background-color: var(--bd-ground);
+  box-shadow:
+    0 0 0 1.5px var(--bd-edge),
+    0 30px 44px -34px oklch(0.3 0.05 60 / 0.5);
+}
+
+html.dark .bk-sheet {
+  box-shadow:
+    0 0 0 1.5px var(--bd-edge),
+    0 30px 44px -34px oklch(0 0 0 / 0.8);
+}
+
+/* A card drawn with the pen: the second pass does not quite meet the first */
+.bk-card {
+  position: relative;
+  border: 2px solid var(--bd-ink);
+  border-radius: 14px 19px 13px 21px / 20px 13px 19px 14px;
+  background-color: var(--bd-ground);
+}
+
+.bk-card::after {
+  content: "";
+  position: absolute;
+  inset: -3px -2px -2px -3px;
+  border: 1.5px solid var(--bd-ink);
+  border-radius: 21px 13px 20px 14px / 13px 21px 14px 19px;
+  opacity: 0.5;
+  rotate: -0.3deg;
+  pointer-events: none;
+}
+
+.bk code {
+  font-family: var(--sy-mono);
+}
+
+/* A number in a ring, as on the board */
+.bk-num {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+}
+
+.bk-num path {
+  fill: none;
+  stroke: var(--bd-rose);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bk-num text {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--bd-ink);
+}
+
+/* The changing part of a name out of the code */
+.bk-var {
+  font-style: normal;
+  color: var(--bd-rose);
+}
+
+.bk-ico {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: var(--bd-ink-2);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bk-logo {
+  --c: var(--bd-ink);
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: color-mix(in oklab, var(--c) 74%, var(--bd-ink));
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A line under words, by hand */
+.bk-under {
+  position: absolute;
+  left: -2%;
+  bottom: -0.36em;
+  width: 104%;
+  height: 0.44em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--bd-rose);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.bk-under path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* A button in the board's hand: a filter, or "show all" */
+.bk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 1.8px solid var(--bd-ink);
+  border-radius: 12px 15px 11px 16px / 15px 11px 16px 12px;
+  background-color: var(--bd-island);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--bd-ink);
+  cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1), scale 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.bk-chip:hover {
+  background-color: var(--bd-hover);
+}
+
+.bk-chip:active {
+  scale: 0.96;
+}
+
+/* Pressed: the marker's yellow, and a heavier edge. The button also says it with aria-pressed. */
+.bk-chip[aria-pressed="true"] {
+  background-color: var(--bd-yellow-soft);
+  box-shadow: inset 0 0 0 1.2px var(--bd-ink);
+}
+
+.bk-chip:focus-visible,
+.bk a:focus-visible {
+  outline: 3px solid var(--bd-blue);
+  outline-offset: 2px;
+}
+
+.bk-chip-n {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--bd-ink-2);
+}
+
+/* "Show all": only where the list starts folded, on a narrow page */
+.bk-more {
+  display: none;
+  justify-self: start;
+}
+
+/* ━━━ What it must do, what it must be, what it leaves out ━━━ */
+.bk-must {
+  display: grid;
+  gap: 28px 36px;
+}
+
+.bk-must-word {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bk-must ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bk-must li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  font-size: 17.5px;
+  line-height: 1.36;
+}
+
+.bk-must li .bk-ico {
+  margin-top: 0.06em;
+}
+
+.bk-must-list[data-pen="g"] :is(.bk-ico, .bk-under) {
+  stroke: var(--bd-green);
+}
+
+.bk-must-list[data-pen="b"] :is(.bk-ico, .bk-under) {
+  stroke: var(--bd-blue);
+}
+
+.bk-must-list[data-pen="r"] :is(.bk-ico, .bk-under) {
+  stroke: var(--bd-red);
+}
+
+@container ds-block (min-width: 760px) {
+  .bk-must {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+}
+
+/* ━━━ The estimate: a small sum in handwriting ━━━ */
+.bk-sum {
+  display: grid;
+  gap: 20px;
+  max-width: 820px;
+}
+
+/* "a calculation, not a measurement": in my own pen, at the top, so nobody reads the sum as a result */
+.bk-sum-honest {
+  justify-self: start;
+  margin: 0;
+  max-width: 44ch;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--bd-rose);
+  rotate: -0.8deg;
+  transform-origin: left center;
+}
+
+.bk-sum-given {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--bd-ink-2);
+}
+
+.bk-sums {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bk-sums li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 22px;
+}
+
+.bk-sum-line {
+  font-size: clamp(28px, 4.4vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.bk-sum-is {
+  position: relative;
+  display: inline-block;
+  font-weight: 800;
+}
+
+.bk-sum-what {
+  flex: 1 1 200px;
+  max-width: 34ch;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.bk-sum-so {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+.bk-sum-note {
+  margin: -6px 0 0;
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--bd-ink-2);
+}
+
+/* ━━━ The tables: cards, with the unique key marked by hand ━━━ */
+.bk-tables {
+  display: grid;
+  gap: 22px;
+  align-items: start;
+}
+
+.bk-table {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+
+.bk-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.bk-table-head .bk-logo {
+  align-self: center;
+  width: 24px;
+  height: 24px;
+}
+
+.bk-table-name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bk-table-what {
+  font-size: 16.5px;
+  line-height: 1.3;
+  color: var(--bd-ink-2);
+}
+
+.bk-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bk-table thead th {
+  padding: 0 10px 5px 0;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bd-ink-2);
+}
+
+.bk-table tbody tr {
+  border-top: 1.5px dashed var(--bd-grey-soft);
+}
+
+.bk-table tbody th,
+.bk-table td {
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 500;
+}
+
+.bk-table tbody th code {
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bk-table tbody th .bk-ico {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-left: 5px;
+  vertical-align: -3px;
+  stroke: var(--bd-yellow);
+}
+
+.bk-table td {
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+
+.bk-table-type {
+  color: var(--bd-ink-2);
+}
+
+.bk-table td:last-child {
+  padding-right: 0;
+}
+
+/* The unique key: a stroke of the marker over the name of each of its columns */
+.bk-table tr[data-key="unique"] th code {
+  margin-inline: -4px;
+  padding: 2px 4px 1px;
+  border-radius: 5px 3px 6px 3px;
+  background-color: var(--bd-rose-wash);
+  box-shadow: 0 0 0 1px var(--bd-rose-soft);
+}
+
+.bk-table-unique {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.36;
+  color: var(--bd-rose);
+}
+
+.bk-table-arrow {
+  width: 24px;
+  height: 24px;
+  margin-top: -2px;
+  rotate: -58deg;
+}
+
+.bk-table-rules {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0 0 0 20px;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--bd-ink-2);
+}
+
+/* No line between the cards: the words say that they are not connected. */
+.bk-apart {
+  justify-self: center;
+  align-self: center;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--bd-ink-2);
+  rotate: -3deg;
+}
+
+@container ds-block (max-width: 519px) {
+  /* Each column of the table is a row of two lines: its name and its type, and under them its rule. */
+  .bk-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bk-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 9px 0;
+  }
+
+  .bk-table tbody th,
+  .bk-table td {
+    padding: 0;
+  }
+
+  .bk-table-type {
+    text-align: right;
+    font-size: 14.5px;
+  }
+
+  .bk-table-rule {
+    grid-column: 1 / -1;
+  }
+
+  .bk-table-rule:empty {
+    display: none;
+  }
+}
+
+/* Two cards under each other stand a step apart, as two loose cards on a board do. */
+@container ds-block (min-width: 760px) {
+  .bk-tables .bk-table {
+    width: min(100%, 700px);
+  }
+
+  .bk-tables[data-n="2"] .bk-table:last-of-type {
+    justify-self: end;
+  }
+}
+
+@container ds-block (min-width: 1100px) {
+  .bk-tables {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  }
+
+  .bk-tables[data-n="2"] {
+    grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  }
+
+  .bk-tables .bk-table {
+    width: auto;
+  }
+}
+
+/* ━━━ The keys: labels on the drawers of one cabinet ━━━ */
+.bk-cabinet {
+  display: grid;
+  gap: 22px;
+  padding: 18px 18px 20px;
+}
+
+.bk-cabinet-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.bk-cabinet-group {
+  display: grid;
+  gap: 10px;
+}
+
+.bk-cabinet-name {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bk-drawers {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One drawer: its label first, then its name and what lies in it, and a knob to pull. */
+.bk-drawer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  gap: 5px 12px;
+  align-items: center;
+  padding: 11px 12px 12px;
+  border: 1.8px solid var(--bd-ink);
+  border-radius: 9px 12px 8px 13px / 12px 8px 13px 9px;
+  background-color: color-mix(in oklab, var(--bd-ground) 86%, var(--bd-grey-soft));
+}
+
+.bk-drawer::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 16px;
+  height: 16px;
+  border: 1.8px solid var(--bd-ink);
+  border-radius: 50%;
+  background-color: var(--bd-ground);
+}
+
+.bk-drawer > p {
+  grid-column: 1;
+  margin: 0;
+}
+
+/* The label: a slip of yellow paper in a holder. How long the entry lives is the largest word on the drawer. */
+.bk-drawer-label {
+  display: grid;
+  justify-self: start;
+  gap: 1px;
+  padding: 5px 11px 6px;
+  border: 1.5px solid var(--bd-ink);
+  border-radius: 4px 6px 5px 7px;
+  background-color: var(--bd-yellow-soft);
+  rotate: -1.2deg;
+}
+
+.bk-drawer-label b {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.bk-drawer-label small {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--bd-ink-2);
+}
+
+.bk-drawer-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.bk-drawer-name code {
+  font-weight: 600;
+}
+
+.bk-drawer-holds {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--bd-ink-2);
+}
+
+.bk-cabinet-notes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 0 20px;
+  font-size: 15.5px;
+  line-height: 1.42;
+  color: var(--bd-ink-2);
+}
+
+@container ds-block (min-width: 560px) {
+  .bk-drawer {
+    grid-template-columns: minmax(104px, 150px) minmax(0, 1fr) 16px;
+    gap: 3px 16px;
+  }
+
+  .bk-drawer::after {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .bk-drawer > p {
+    grid-column: 2;
+  }
+
+  .bk-drawer > .bk-drawer-label {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-self: stretch;
+    text-align: center;
+  }
+
+  /* Beside a high label the name and what it holds stay together. */
+  .bk-drawer-name {
+    align-self: end;
+  }
+
+  .bk-drawer-holds {
+    align-self: start;
+  }
+}
+
+@container ds-block (min-width: 940px) {
+  .bk-drawers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container ds-block (max-width: 559px) {
+  /* Folded: the first group, and a button for the rest. The other drawers stay in the page. */
+  .bk-cabinet[data-fold="true"] .bk-cabinet-group ~ .bk-cabinet-group {
+    display: none;
+  }
+
+  .bk-cabinet[data-fold] .bk-more {
+    display: inline-flex;
+  }
+}
+
+/* ━━━ The routes: a compact list, a mark for who may call each, and how a route says no ━━━ */
+.bk-routes {
+  display: grid;
+  gap: 16px;
+}
+
+.bk-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bk-filter-word {
+  margin-right: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--bd-rose);
+}
+
+.bk-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+ul.bk-filter .bk-mark {
+  margin-right: 10px;
+}
+
+.bk-route-list {
+  display: grid;
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+}
+
+.bk-route {
+  display: grid;
+  gap: 5px 20px;
+  padding: 12px 0;
+  border-bottom: 1.5px dashed var(--bd-grey-soft);
+}
+
+.bk-route[hidden] {
+  display: none;
+}
+
+.bk-route:last-child {
+  border-bottom: 0;
+}
+
+.bk-route > p {
+  margin: 0;
+}
+
+.bk-route-lines {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+
+.bk-route-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+}
+
+.bk-route-line code {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* The method: a small stamp. Its word says which one, its colour only helps the eye. */
+.bk-method {
+  display: inline-block;
+  padding: 1px 6px 0;
+  border: 1.6px solid currentColor;
+  border-radius: 5px;
+  font-family: var(--sy-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--bd-ink-2);
+  rotate: -3deg;
+}
+
+.bk-method[data-m="GET"] {
+  color: var(--bd-blue);
+}
+
+.bk-method[data-m="POST"] {
+  color: var(--bd-green-ink);
+}
+
+.bk-method[data-m="PATCH"],
+.bk-method[data-m="PUT"] {
+  color: var(--bd-violet);
+}
+
+.bk-method[data-m="DELETE"] {
+  color: var(--bd-red);
+}
+
+.bk-route-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 12px;
+}
+
+.bk-route-who small {
+  flex-basis: 100%;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--bd-ink-2);
+}
+
+.bk-route-does {
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--bd-ink-2);
+}
+
+.bk-no {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.bk-no-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bk-no ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bk-no li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 16.5px;
+  line-height: 1.3;
+}
+
+.bk-no .sy-stamp {
+  font-size: 15px;
+}
+
+@container ds-block (min-width: 860px) {
+  .bk-route {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr) minmax(0, 1.3fr);
+    align-items: start;
+  }
+}
+
+@container ds-block (max-width: 559px) {
+  .bk-routes[data-fold="true"] .bk-route:nth-child(n + 6) {
+    display: none;
+  }
+
+  .bk-routes[data-fold] .bk-more {
+    display: inline-flex;
+  }
+}
+
+/* ━━━ The frame of a live drawing ━━━ */
+.bk-live {
+  display: grid;
+  gap: 14px;
+}
+
+.bk-live-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+
+.bk-live-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.bk-live-hint {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--bd-rose);
+}
+
+.bk-live-stage {
+  min-width: 0;
+}
+
+.bk-live-none {
+  margin: 0;
+  font-size: 16px;
+  color: var(--bd-red);
+}
+
+/* The result line: what the drawing has just shown, in words */
+.bk-live-result {
+  margin: 0;
+  max-width: 62ch;
+  padding-left: 14px;
+  border-left: 3px solid var(--bd-rose);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+.bk-live-source {
+  margin: 0;
+  font-size: 15px;
+  color: var(--bd-ink-2);
+}
+
+.bk-live-source a {
+  font-family: var(--sy-mono);
+  font-size: 13.5px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* ━━━ Numbers, each with how it was measured ━━━ */
+.sy-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-number {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.sy-number-value {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+}
+
+.sy-number-label {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+/* ━━━ The blocks after a whiteboard go on in the column beside the big letters ━━━ */
+@media (max-width: 1099px) {
+  .sy-chapter-on > div:first-child {
+    display: none;
+  }
+}
+
+/* ━━━ The cover: two ways in ━━━ */
+.sy-ways {
+  display: grid;
+  gap: 12px;
+}
+
+.sy-way {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 14px;
+  align-items: center;
+  padding: 15px 18px 16px;
+  border-radius: 18px;
+  background-color: color-mix(in oklch, var(--text-primary) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--text-primary) 22%, transparent);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 0.3s var(--cs-out), scale 0.4s var(--cs-spring);
+}
+
+.sy-way:hover {
+  background-color: color-mix(in oklch, var(--text-primary) 14%, transparent);
+}
+
+.sy-way:active {
+  scale: 0.98;
+}
+
+.sy-way:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+.sy-way-word {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  font-weight: 660;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.sy-way-holds {
+  grid-column: 1;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--pt-ink-2, var(--text-secondary));
+}
+
+.sy-way svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 22px;
+  height: 22px;
+  transition: translate 0.4s var(--cs-spring);
+}
+
+.sy-way:hover svg {
+  translate: 0 3px;
+}
+
+@media (min-width: 560px) {
+  .sy-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A cover without a picture: the two ways in stand where the picture would, one under the other. */
+@media (min-width: 1280px) {
+  .sy-cover-ways .sy-cover-see .sy-ways {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 440px);
+  }
+}
+
+/* ━━━ The heading of a half ━━━ */
+.sy-half {
+  display: grid;
+  gap: clamp(8px, 1vw, 14px);
+  justify-items: start;
+  scroll-margin-top: 96px;
+}
+
+.sy-half[data-half="low"] {
+  padding-top: clamp(44px, 6vw, 96px);
+  border-top: 2.5px dashed var(--sy-line);
+}
+
+.sy-half > .cs-hand {
+  margin: 0;
+  rotate: -2deg;
+  transform-origin: left bottom;
+}
+
+.sy-half-word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 10vw, 8.5rem);
+  font-weight: 720;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+}
+
+.sy-half-ask {
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.9375rem);
+  font-weight: 560;
+  line-height: 1.26;
+  letter-spacing: -0.018em;
+  color: var(--text-secondary);
+  text-wrap: balance;
+}
+
+/* ━━━ The section bar: the name of each half over the letters of its chapters ━━━ */
+.sy-rail {
+  align-items: flex-end;
+  padding: 5px 7px 6px 6px;
+  border-radius: 28px;
+}
+
+.sy-rail > ol {
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.sy-rail-group {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+
+.sy-rail-group > ol {
+  justify-content: center;
+}
+
+.sy-rail .cs-rail-back,
+.sy-rail .cs-rail-stop {
+  min-width: 38px;
+  height: 38px;
+}
+
+.sy-rail .cs-rail-stop {
+  padding: 0 12px;
+}
+
+.sy-rail-half {
+  display: block;
+  min-height: 18px;
+  padding: 3px 9px 2px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 640;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: inherit;
+  opacity: 0.66;
+  transition: opacity 0.3s var(--cs-out), background-color 0.3s var(--cs-out);
+}
+
+button.sy-rail-half {
+  cursor: pointer;
+}
+
+button.sy-rail-half:hover {
+  background-color: oklch(1 0 0 / 0.14);
+  opacity: 1;
+}
+
+.sy-rail-group[data-on="true"] .sy-rail-half {
+  opacity: 1;
+}
+
+/* The half that is being read: a dot before its name. The button also says it with aria-current. */
+.sy-rail-group[data-on="true"] button.sy-rail-half::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background-color: var(--cs-pop);
+  vertical-align: 1.5px;
+}
+
+.sy-rail :is(.sy-rail-half, .cs-rail-stop, .cs-rail-back):focus-visible {
+  outline: 3px solid oklch(0.96 0.01 84);
+  outline-offset: 2px;
+}
+
+/* A page without chapters: the names of the halves are the stops. */
+.sy-rail-group[data-bare="true"] button.sy-rail-half {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14.5px;
+}
+
+@media (max-width: 479px) {
+  /* On a phone the open letter does not grow into its word: the name of the half over it says where you are. */
+  .sy-rail .cs-rail-stop[aria-current="step"] .cs-rail-rest {
+    grid-template-columns: 0fr;
+  }
+
+  .sy-rail > ol {
+    gap: 4px;
+  }
+
+  .sy-rail-half {
+    padding-inline: 5px;
+  }
+}
+
+@media (scripting: none) {
+  /* Without the page's code nothing is folded and nothing is filtered: the buttons for it are not there. */
+  .bk-more {
+    display: none !important;
+  }
+}

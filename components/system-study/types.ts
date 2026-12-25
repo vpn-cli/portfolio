@@ -28,6 +28,8 @@ export interface SystemPage {
 
   /** The handwritten words beside the name. Without it: "the system". */
   side?: string;
+  /** The project whose colours the page takes (project-themes.css). Without it: its own slug. */
+  theme?: string;
   /** A second paragraph on the cover, under the lead. */
   say?: string;
   /** Numbers on the cover. Each one says how it was measured. */
@@ -119,9 +121,11 @@ export interface EstimateBlock extends BlockHead {
   /** What the sum starts from: "My budget: 50 requests to Spotify in 30 seconds". */
   given: string[];
   /** One line each: "50 ÷ 12", "4", "fresh starts fit into the same 30 seconds, at most". */
-  sums: { sum: string; is: string; what: string }[];
+  sums: { sum: string; is: string; what: string; /** Between the sum and its result. Without it: "=". For a rounded result: "≈". */ sign?: string }[];
   /** What follows from the sums. */
   so?: string;
+  /** A small last line: why the sums say "at most". */
+  note?: string;
 }
 
 /** The whiteboard. Without `board` it draws the page's own board. */
@@ -179,6 +183,8 @@ export interface Drawer {
   label: string;
   /** A few words under the label: "renewed with each song". */
   labelNote?: string;
+  /** More names on the same drawer: "spotify_rl:app". */
+  also?: string[];
 }
 
 /** One cabinet: the keys of a store as labels on drawers, in groups. Also for topics and sorted sets. */
@@ -210,6 +216,8 @@ export interface Route {
   /** If the marks need a word more: "writes: own page". */
   who?: string;
   does: string;
+  /** More lines in the same row: a second route that belongs to the first. */
+  also?: { methods: string[]; path: string }[];
 }
 
 /** Routes as a compact list: the method as a stamp, one mark for who may call it, and a filter by that mark. */
