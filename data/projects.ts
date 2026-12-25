@@ -1862,9 +1862,9 @@ if (batchFailed) {
       },
       {
         value: "12.5 kB",
-        label: "Whole library, minified and gzipped",
+        label: "The main entry, minified and gzipped",
         howMeasured:
-          "The README of 1.0.0, measured by npm run size with esbuild: playSound alone adds 8.8 kB to a page, attachSounds with a sound switch 11.4 kB, and everything 12.5 kB. CI fails if one grows past its budget. package.json lists no dependencies.",
+          "The README of 1.0.0, measured by npm run size with esbuild: playSound alone adds 8.8 kB to a page, attachSounds with a sound switch 11.4 kB, and everything in the main entry 12.5 kB. The React entry is a file of its own. CI fails if one grows past its budget. package.json lists no dependencies.",
       },
       {
         value: "124",
@@ -1986,7 +1986,7 @@ if (batchFailed) {
             stage: "4. Sound",
             component: "buildEngine()",
             mechanism: "The kit's instruments, a room, and a limiter in front of the speakers",
-            guarantee: "A burst of quick presses never gets loud",
+            guarantee: "A limiter holds a burst of quick presses down",
           },
         ],
         branchNote: {
@@ -2001,7 +2001,7 @@ if (batchFailed) {
         figureNumber: "Figure 3",
         title: "From a tag to npm",
         caption:
-          "The first version was published by hand, because npm can only trust a workflow for a package that already exists. Every release since has gone this way.",
+          "The first version was published by hand, because npm can only trust a workflow for a package that already exists. Every release since has been staged this way. The tests in Firefox and WebKit came with 1.0.0.",
         source: ".github/workflows/release.yml · ci.yml · RELEASING.md, at v1.0.0",
         lanes: [
           {
@@ -2033,7 +2033,7 @@ if (batchFailed) {
         ],
         branchNote: {
           trigger: "The tag and package.json disagree",
-          fallback: "The job fails at its first check, before anything is built",
+          fallback: "The tag check fails, and the npm job never starts",
           outcome: "Nothing is staged",
         },
       },
