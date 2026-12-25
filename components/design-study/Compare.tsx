@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { Shot } from "@/data/punkrose";
 import { picture } from "./pictures";
 
@@ -18,8 +18,9 @@ interface CompareProps {
 // Two pictures of the same screen, one over the other, with a line between them. A mouse drags from
 // anywhere on the picture. A finger drags the line's handle, so a swipe over the picture still scrolls
 // the page. The arrow keys move the line through a range input that is there but not drawn.
+// The input carries its own name (aria-label). An id from useId came out different on the server and
+// in the browser on this page, which React reports as a hydration error.
 export function Compare({ before, after, beforeLabel, afterLabel, sizes, shape, name }: CompareProps) {
-  const id = useId();
   const [at, setAt] = useState(50);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -98,11 +99,8 @@ export function Compare({ before, after, beforeLabel, afterLabel, sizes, shape, 
           decoding="async"
           draggable={false}
         />
-        <label htmlFor={id} className="sr-only">
-          {name}: how much of the picture shows {beforeLabel}. The rest shows {afterLabel}.
-        </label>
         <input
-          id={id}
+          aria-label={`${name}: how much of the picture shows ${beforeLabel}. The rest shows ${afterLabel}.`}
           className="ds-compare-range sr-only"
           type="range"
           min={0}
