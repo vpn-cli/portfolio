@@ -47,11 +47,26 @@ const board: BoardData = {
     places: [
       { id: "browser", x: 60, y: 150, w: 290, h: 330 },
       { id: "api", x: 560, y: 150, w: 360, h: 240, door: { x: 16, w: 76, h: 124 } },
-      { id: "db", x: 1040, y: 440, rx: 62, tall: 80, words: "right" },
+      { id: "db", x: 950, y: 440, rx: 62, tall: 80, words: "right" },
     ],
     lanes: [
       { ends: ["browser", "api"], bow: 24, chars: 16 },
       { ends: ["api", "db"], from: { side: "right", at: 0.7 }, to: { side: "top", at: 0.5 }, chars: 14 },
+    ],
+  },
+  // The same parts for a phone, one under the other. Without `tall` a phone shows the wide drawing, far too small to read.
+  tall: {
+    w: 400,
+    h: 860,
+    words: "carries",
+    places: [
+      { id: "browser", x: 14, y: 62, w: 372, flat: true },
+      { id: "api", x: 60, y: 330, w: 280, h: 230, door: { x: 14, w: 60, h: 100 } },
+      { id: "db", x: 100, y: 700, rx: 54, tall: 68, words: "right" },
+    ],
+    lanes: [
+      { ends: ["browser", "api"], from: { side: "bottom", at: 0.66 }, to: { side: "top", at: 0.72 }, bow: 12, chars: 9 },
+      { ends: ["api", "db"], from: { side: "bottom", at: 0.5 }, to: { side: "top", at: 0.5 }, chars: 9 },
     ],
   },
 };
@@ -124,6 +139,7 @@ export const kitSystem: SystemPage = {
         sources: [at("src/routes.ts")],
       },
       { kind: "words", id: "words", hand: "words", heading: "Paragraphs, or cards with a title", items: [{ title: "A card", text: "Two cards stand side by side.", list: ["with a list", "of two lines"] }, { title: "A second card", text: "With a commit under it.", commit: { hash: "abc1234", href: "https://example.com/tea-shop/commit/abc1234" } }] },
+      { kind: "words", id: "plain-words", hand: "plain words", heading: "A paragraph without a card", items: [{ text: "Without a title there is no card. The list and the commit stay under the words.", list: ["a list of one line"], commit: { hash: "abc1234", href: "https://example.com/tea-shop/commit/abc1234" } }] },
     ],
   },
 

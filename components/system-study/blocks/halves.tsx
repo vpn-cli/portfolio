@@ -5,14 +5,9 @@ import { ArrowDown } from "lucide-react";
 import { useLenisInstance, LENIS_EXPO_EASING } from "@/components/motion/SmoothScrollProvider";
 import type { Half } from "../types";
 import { HalfArt } from "./HalfArt";
+import { HALVES, type HalfName } from "./half-words";
 
-/** The two halves of a system page: their anchors, their names, and the words they have when a page gives none. */
-export const HALVES = {
-  high: { id: "high-level", word: "High level", count: "the first half", ask: "What are the parts, and why these?", holds: "the parts, the journeys, the choices" },
-  low: { id: "low-level", word: "Low level", count: "the second half", ask: "What exactly is in them?", holds: "tables, keys, routes and code" },
-} as const;
-
-export type HalfName = keyof typeof HALVES;
+export { HALVES, type HalfName };
 
 // The two ways into the page, on the cover: each jumps to its half.
 export function WaysIn({ high, low }: { high?: Pick<Half, "holds">; low?: Pick<Half, "holds"> }) {

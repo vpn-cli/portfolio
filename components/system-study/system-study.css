@@ -23,6 +23,25 @@ html.dark .ds-page .cs-paper,
   --sy-no: oklch(0.8 0.125 25);
 }
 
+/* The next project, at the end of the page. On a narrow phone a long name and the round arrow beside it are wider than
+   the page: the row then pushes its column wider, and the line under it runs past the edge. Here the column can't
+   grow, and the name is as large as before or as large as the row allows, whichever is smaller.
+   Only on the system pages: the older studies keep their rule in case-study.css. */
+.sy-page .cs-next-inner {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sy-page .cs-next-title {
+  font-size: min(clamp(3rem, calc(78cqi / (var(--chars) * 0.64)), 13rem), max(1.75rem, calc((100cqi - 96px) / (var(--chars) * 0.56))));
+}
+
+/* The highlighter on dark paper. In a project's bright colour it leaves the light words too little contrast
+   (Sportz' yellow: 4.1 to 1, and 4.5 is needed). A thinner stroke is darker, so it passes in every theme.
+   Only on the system pages: the older studies keep their marker. */
+html.dark .sy-page .cs-marker {
+  background-color: color-mix(in oklch, var(--cs-pop) 38%, transparent);
+}
+
 .ds-page .cs-band {
   --sy-line: color-mix(in oklch, var(--cs-accent) 36%, transparent);
   --sy-faint: color-mix(in oklch, var(--text-primary) 15%, transparent);
@@ -100,7 +119,7 @@ html.dark .ds-page .cs-paper,
 .sy-sources a {
   padding-block: 5px;
   font-family: var(--sy-mono);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
   text-decoration: underline;
   text-decoration-color: var(--sy-line);
@@ -580,7 +599,7 @@ html.dark .sy-price {
 }
 
 .sy-seq-who {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 650;
   line-height: 1.4;
   color: var(--text-tertiary);

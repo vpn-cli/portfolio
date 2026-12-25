@@ -14,12 +14,16 @@ export function Estimate({ given, sums, so, note, honest }: Pick<EstimateBlock, 
       <ol className="bk-sums">
         {sums.map((each) => (
           <li key={each.sum}>
+            {/* Two pieces that never break inside: the sum, and the sign with the result. A narrow page breaks only between them. */}
             <span className="bk-sum-line">
-              {each.sum} {each.sign ?? "="}{" "}
-              <b className="bk-sum-is">
-                {each.is}
-                <Underline seed={each.sum} twice />
-              </b>
+              <span className="bk-sum-ask">{each.sum}</span>{" "}
+              <span className="bk-sum-ans">
+                {each.sign ?? "="}{" "}
+                <b className="bk-sum-is">
+                  {each.is}
+                  <Underline seed={each.sum} twice />
+                </b>
+              </span>
             </span>
             <span className="bk-sum-what">{each.what}</span>
           </li>

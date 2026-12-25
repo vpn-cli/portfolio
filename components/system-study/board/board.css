@@ -668,6 +668,13 @@ html.dark .bd {
   color: var(--bd-rose);
 }
 
+/* A phone has no number keys: the small key in the corner is left out there. */
+@media (hover: none), (pointer: coarse) {
+  .bd-tool kbd {
+    display: none;
+  }
+}
+
 .bd :is(.bd-tool, .bd-zoom button, .bd-tidy):focus-visible {
   outline: 3px solid var(--bd-rose);
   outline-offset: 2px;

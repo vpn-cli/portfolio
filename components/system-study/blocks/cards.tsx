@@ -6,13 +6,11 @@ import type { CodeExcerpt, GoalsBlock, NextBlock, NumbersBlock, OutcomesBlock, P
 
 // The blocks that are plain cards of the casebook: words, goals, numbers, before and after, what is next, the proof, code.
 
-/** Paragraphs, or cards with a title. Two cards stand side by side. */
+/** Paragraphs, or cards with a title. Two cards stand side by side. A paragraph may have a list and a commit too. */
 export function WordCards({ items }: Pick<WordsBlock, "items">) {
-  const cards = items.map((item, at) =>
-    item.title ? (
-      <div key={at} className="cs-tile sy-words cs-rise" data-watch>
-        <h3 className="cs-h3">{item.title}</h3>
-        <p className="cs-text">{item.text}</p>
+  const cards = items.map((item, at) => {
+    const more = (
+      <>
         {item.list && (
           <ul className="cs-list">
             {item.list.map((line) => (
@@ -21,13 +19,30 @@ export function WordCards({ items }: Pick<WordsBlock, "items">) {
           </ul>
         )}
         {item.commit && <Commit commit={item.commit} />}
-      </div>
-    ) : (
+      </>
+    );
+    if (item.title)
+      return (
+        <div key={at} className="cs-tile sy-words cs-rise" data-watch>
+          <h3 className="cs-h3">{item.title}</h3>
+          <p className="cs-text">{item.text}</p>
+          {more}
+        </div>
+      );
+    // Without a title there is no card: the words stand on the page, and what belongs to them stays under them.
+    if (item.list || item.commit)
+      return (
+        <div key={at} className="sy-words">
+          <p className="cs-text">{item.text}</p>
+          {more}
+        </div>
+      );
+    return (
       <p key={at} className="cs-text">
         {item.text}
       </p>
-    )
-  );
+    );
+  });
   return items.length > 1 ? <div className="sy-pair">{cards}</div> : <>{cards}</>;
 }
 

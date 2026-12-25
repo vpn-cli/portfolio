@@ -240,6 +240,8 @@ export interface CodeBlock extends BlockHead {
 export interface FailuresBlock extends BlockHead {
   kind: "failures";
   rows: { mark: string; stamp?: boolean; what: string; does: string }[];
+  /** The heading over the answers. Without it: "What the app does". A package or a workflow is not an app: "What the release does". */
+  doesWord?: string;
 }
 
 /** What each store may be wrong about: one choice for each kind of data. */

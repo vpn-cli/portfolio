@@ -17,6 +17,12 @@ export function Stamp({ name, kind, className }: { name: string; kind?: "yes" | 
   );
 }
 
+/**
+ * The kind of a stamp in a list of refusals (the failures, and how a route says no). A status code keeps its own rule,
+ * so a failure that answers 200 is stamped as 200 is. Any other sign there, such as "exit 1", is a "no".
+ */
+export const refusal = (name: string): "no" | undefined => (/^\d{3}$/.test(name) ? undefined : "no");
+
 /** A strip of tape with a name on it. */
 export function Tape({ children, className }: { children: string; className?: string }) {
   return <span className={`sy-tape${className ? ` ${className}` : ""}`}>{children}</span>;

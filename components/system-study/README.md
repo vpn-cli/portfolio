@@ -19,6 +19,7 @@ A project describes its page as data. Nothing in this folder knows a project.
 | The blocks | `components/system-study/blocks/` |
 | Your live drawing | `components/system-study/live/<slug>.tsx` |
 | The route | `app/work/[slug]/system/page.tsx` |
+| The link picture | `app/work/[slug]/system/opengraph-image.tsx`: the name, the lead and the two halves, in the project's colours from `lib/og/assets.ts` |
 
 `ready: false` keeps a page out of the build, the sitemap and every link. The dev server shows it. Set `ready: true` only when every fact has its source.
 
@@ -40,9 +41,14 @@ export const myProjectSystem: SystemPage = {
 
 Each block may have `id` (its anchor), `hand` (a few handwritten words), `heading`, `say`, `honest` (what it does not prove) and `sources` (the files it was read from, linked at one commit). `star: "S"` opens a chapter with its big letter and gives the section bar a stop. The board takes the whole width. The blocks after it go on beside the letters' column.
 
+- `theme: "appforge"` gives the page the colours of another project. Without it the page takes the colours of its own slug, and a slug without colours in `case-study.css` and `project-themes.css` has no accent.
+- Each half opens with its question and, from 1100 px on, a small drawing (`blocks/HalfArt.tsx`): the whole system far away for "High level", a key under a magnifying glass for "Low level". The drawings are the same on every page.
+
 ## 3. The board
 
 A board is its parts (`nodes`), the journeys through them (`journeys`) and where the parts stand (`wide`, and `tall` for a phone, `mini` for a small still drawing).
+
+Give every board a `tall` arrangement. Without it a phone shows the wide drawing, far too small to read. `data/systems/kit.ts` has a short one to copy.
 
 ```ts
 const board: BoardData = {
@@ -80,6 +86,18 @@ const board: BoardData = {
 - An aside is a sentence on the ground of the board: `{ x, y, text, to: [dx, dy] }` with an arrow, or `fence: [dx, dy]` with a fence.
 - A stamp from 400 on is drawn in red, every other in green. `moods: { MISS: "plain" }` changes one.
 
+More fields of an arrangement, all of them optional:
+
+| Field | What it does |
+|---|---|
+| `lane.via: "side"` | a second lane between the same two parts. A hop asks for it with the same `via`. |
+| `lane.stamp: [[dx, dy], null]` | the stamp of the path there stands at this point, counted from the path's number, and not under its words. Use it when the words stand over a flat arrow and the stamp would fall on the number. |
+| `place.door.quiet: true` | the machine keeps its door and leaves out the sentence about it. An aside says the sentence. |
+| `place.logos: false` | the part is drawn without its logos here: for a part too small to carry them. |
+| `frames: [{ x, y, w, h, text, hue }]` | a dashed frame around a group of parts, with its words on the upper edge at the left end. It is drawn first, under everything. A small drawing (`mini`) leaves the words out. |
+
+The journey buttons stand in one row that slides sideways when it is too long: the edge fades where there is more, and the chosen journey moves into view. While the board passes the top of the window the row stays in view under the page's bar. `--bd-under` (98 px) says how far from the top; set it on `.bd` if the page's bar has another height. From a board width of 1150 px down the row and the zoom buttons stand outside the drawing. Under 900 px the `tall` arrangement is drawn. Under 560 px "Draw it again" is an icon with the same name for a screen reader.
+
 ### The parts (`part:`)
 
 | Part | What it draws | The fields it reads |
@@ -96,6 +114,11 @@ const board: BoardData = {
 | `cloud` | somebody else's service | `sub: "not mine"`, `rows` |
 | `sandbox` | a box with a fence | `rows` |
 | `person` | a person | `name`, `sub` |
+| `card` | a sheet of paper with a folded corner: code that lives in a page | `rows`; with `words: "inside"` in the place, the name and the rows stand on the sheet |
+| `bars` | five wooden bars and a mallet: an instrument | `rows` |
+| `speaker` | a loudspeaker: where the sound leaves the code | `name`, `sub` |
+
+A new part is one file in `board/parts/`, one name in `PartKind` (`board/types.ts`) and one line in `board/parts.ts`. The page that uses a part may improve its drawing. Keep the shape of the function and the box that it returns: the lanes of every board end at that box. A change shows on every page that uses the part, so draw their boards again after it.
 
 Logos: `board/logos.ts` (made by `node components/system-study/board/make-logos.mjs`; add a line to its `WANT` list). Icons: `board/icons.ts`. Both are decoration: the name beside them says the same.
 
@@ -112,7 +135,7 @@ Logos: `board/logos.ts` (made by `node components/system-study/board/make-logos.
 | `drawers` | keys, topics or sorted sets as drawers | `groups: [{ name: "Song links", drawers: [{ name: "share:song:{id}", holds: "a shared song", label: "1 year" }] }]` |
 | `routes` | routes, who may call them, a filter | `marks: [{ id: "login", label: "a login", icon: "key" }]`, `routes: [{ methods: ["GET"], path: "/api/x", marks: ["login"], does: "..." }]`, `no: { title: "How a route says no", codes: [{ code: "401", means: "no login" }] }` |
 | `code` | lines out of one file | `code: { filename, language, code, note, href }` |
-| `failures` | one row for each failure | `rows: [{ mark: "429", stamp: true, what: "...", does: "..." }]` |
+| `failures` | one row for each failure | `rows: [{ mark: "429", stamp: true, what: "...", does: "..." }]`; `doesWord: "What the release does"` if the thing is not an app |
 | `tradeoffs` | what each store may be wrong about | `rows: [{ data, store, gone, choice: "available", why }]` |
 | `numbers` | numbers with how they were measured | `numbers: [{ value: "92 %", label: "...", how: "..." }]` |
 | `outcomes` | before and after | `outcomes: [{ title, first: { label, text }, then: { label, text }, source }]` |
@@ -121,7 +144,7 @@ Logos: `board/logos.ts` (made by `node components/system-study/board/make-logos.
 | `words` | paragraphs, or cards with a title | `items: [{ title: "...", text: "..." }]` |
 | `live` | your own live drawing, in its frame | `live: "my-project"`, `title`, `hint`, `result`, `source` |
 
-Rules that the blocks keep for you: a part in braces in a drawer's name is written in another colour; a status code from 400 on is stamped as a "no"; on a phone a table row has two lines, and drawers and routes start folded behind a real button, with everything in the page.
+Rules that the blocks keep for you: a part in braces in a drawer's name is written in another colour; a status code from 400 on is stamped as a "no", and so is every sign that is not a status code ("exit 1") in the failures and in a route's list of refusals; a sum breaks only before its sign, so no number is split on a narrow phone; on a phone a table row has two lines, and drawers and routes start folded behind a real button, with everything in the page.
 
 ### The live drawing
 
@@ -136,6 +159,8 @@ Rules that the blocks keep for you: a part in braces in a drawer's name is writt
 - The dev server: `http://127.0.0.1:3000/work/<slug>/system`. It belongs to the owner: don't stop it, and don't start a second one.
 - A board without the dev server, one picture for each journey, and a list of every word that touches a part or a line:
   `bash D:/Projects/spotify-wrapper-logs/portfolio-fun/tools/board.sh <slug> "data/systems/<slug>.ts#<export>.board" wide all light,dark`
+  `tall` and `mini` in place of `wide` draw the other two arrangements. "nothing touches" is the aim.
+- Every block once, with made-up words: `http://127.0.0.1:3000/work/kit/system` (`data/systems/kit.ts`). It is never built.
 - Check light and dark at 1440, 1280, 1024, 820 and 390, with reduced motion, and without JavaScript: the page must read in full.
 
 ## 6. The rules

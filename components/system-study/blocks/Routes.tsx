@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Stamp } from "../bits";
+import { Stamp, refusal } from "../bits";
 import type { RouteMark, RoutesBlock } from "../types";
 import { useReady } from "../useReady";
 import { Ico } from "./pen";
@@ -105,7 +105,7 @@ export function Routes({ marks, routes, no, noun = "routes" }: Pick<RoutesBlock,
           <ul>
             {no.codes.map((each) => (
               <li key={each.code}>
-                <Stamp name={each.code} />
+                <Stamp name={each.code} kind={refusal(each.code)} />
                 <span>{each.means}</span>
               </li>
             ))}

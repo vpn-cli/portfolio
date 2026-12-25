@@ -47,7 +47,7 @@ function Body({ block, board }: { block: Block; board: BoardData }) {
     case "code":
       return <Code code={block.code} />;
     case "failures":
-      return <FailureCards rows={block.rows} />;
+      return <FailureCards rows={block.rows} doesWord={block.doesWord} />;
     case "tradeoffs":
       return <TradeOffs rows={block.rows} />;
     case "numbers":

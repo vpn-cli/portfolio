@@ -48,8 +48,9 @@ export function SystemPageView({ page }: { page: SystemPage }) {
     [high, low, result]
   );
 
+  // The accent of a study page hangs on `data-slug` (case-study.css), so a page with a borrowed theme names that project there.
   return (
-    <main ref={pageRef} className={`cs-page ds-page sy-page ${hand.variable} ${boardHand.variable}`} data-slug={page.slug}>
+    <main ref={pageRef} className={`cs-page ds-page sy-page ${hand.variable} ${boardHand.variable}`} data-slug={page.theme ?? page.slug}>
       {high && <SystemRail groups={groups} />}
 
       {/* ━━━ COVER ━━━ */}

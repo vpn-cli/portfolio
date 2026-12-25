@@ -1,9 +1,9 @@
-import { Stamp, Tape } from "../bits";
+import { Stamp, Tape, refusal } from "../bits";
 import type { FailuresBlock, TradeoffsBlock } from "../types";
 
 // When something breaks: one row for each failure, with its sign, what breaks and what the system does then.
 // On a narrow page each row is a card.
-export function FailureCards({ rows }: Pick<FailuresBlock, "rows">) {
+export function FailureCards({ rows, doesWord = "What the app does" }: Pick<FailuresBlock, "rows" | "doesWord">) {
   return (
     <table className="sy-ledger cs-rise" data-watch role="table">
       <thead role="rowgroup">
@@ -15,7 +15,7 @@ export function FailureCards({ rows }: Pick<FailuresBlock, "rows">) {
             What breaks
           </th>
           <th scope="col" role="columnheader">
-            What the app does
+            {doesWord}
           </th>
         </tr>
       </thead>
@@ -23,7 +23,7 @@ export function FailureCards({ rows }: Pick<FailuresBlock, "rows">) {
         {rows.map((row) => (
           <tr key={row.mark} role="row">
             <td className="sy-ledger-mark" role="cell">
-              {row.stamp ? <Stamp name={row.mark} /> : <Tape>{row.mark}</Tape>}
+              {row.stamp ? <Stamp name={row.mark} kind={refusal(row.mark)} /> : <Tape>{row.mark}</Tape>}
             </td>
             <th scope="row" role="rowheader">
               {row.what}
