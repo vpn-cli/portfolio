@@ -362,36 +362,40 @@ export function StickersNotes({ block }: { block: Of<"stickers"> }) {
 
 function Seasons({ block }: { block: Of<"seasons"> }) {
   return (
-    <section id={block.id} aria-label="The seasons" className="cs-block">
-      <BlockIntro hand={block.hand} heading={block.heading} say={block.say} />
+    <section aria-label="The seasons, in words" className="cs-block">
+      <p className="cs-say">{block.say}</p>
 
       <div className="ds-night cs-rise" data-watch>
-        <p className="cs-hand ds-night-hint">
-          <span>{block.rail}</span>
-          <HandArrow />
-        </p>
-        <PicSet shots={block.days.map((day) => day.shot)}>
-          <ol className="ds-days" aria-label="From 23 December to 2 January, day by day">
-            {block.days.map(({ when, label, shot, film: clip }) => (
-              <li key={shot.name} className="ds-day">
-                <span className="ds-day-when">{when}</span>
-                {clip && film(clip.name) ? (
-                  <Film clip={clip} />
-                ) : (
-                  <Pic shot={shot} shape="iphone" sizes="(min-width: 640px) 230px, 58vw" />
-                )}
-                <span className="ds-day-label">{label}</span>
-              </li>
-            ))}
-          </ol>
-        </PicSet>
+        <div className="ds-night-days">
+          <p className="cs-hand ds-night-hint">
+            <span>{block.rail}</span>
+            <HandArrow />
+          </p>
+          <PicSet shots={block.days.map((day) => day.shot)}>
+            <ol className="ds-days" aria-label="From 31 December to 2 January, day by day">
+              {block.days.map(({ when, label, shot, film: clip }) => (
+                <li key={shot.name} className="ds-day">
+                  <span className="ds-day-when">{when}</span>
+                  {clip && film(clip.name) ? (
+                    <Film clip={clip} />
+                  ) : (
+                    <Pic shot={shot} shape="iphone" sizes="(min-width: 640px) 230px, 58vw" />
+                  )}
+                  <span className="ds-day-label">{label}</span>
+                </li>
+              ))}
+            </ol>
+          </PicSet>
+        </div>
 
-        <ul className="ds-night-facts">
-          {block.facts.map((fact) => (
-            <li key={fact}>{fact}</li>
-          ))}
-        </ul>
-        <p className="ds-night-source">{block.source}</p>
+        <div className="ds-night-words">
+          <ul className="ds-night-facts">
+            {block.facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+          <p className="ds-night-source">{block.source}</p>
+        </div>
       </div>
     </section>
   );

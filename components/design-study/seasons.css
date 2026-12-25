@@ -1,0 +1,142 @@
+/* ━━━ 11. Christmas and New Year come by themselves (SeasonsPanel.tsx) ━━━
+   Two phones on the rose of the album, and the fireworks on a strip of wine red, the colour of that
+   night in the app. The strip starts at 68% of the sheet's width and goes out to the right edge of the
+   window, from the top of the sheet to its foot. Measures are shares of the sheet's width, in the
+   proportions of the 1600 px wide picture this panel was first drawn as. */
+.ds-page .dp-seasons {
+  --dp-night: #4a1030;
+  padding-bottom: 0;
+  overflow: clip;
+}
+
+/* The strip lies behind the phones and over the sheet's own colour. */
+.dp-seasons .dp-wrap {
+  isolation: isolate;
+}
+
+.dp-seasons-hero {
+  position: relative;
+  display: grid;
+  gap: clamp(22px, 4.4cqi, 64px);
+}
+
+.dp-seasons-top {
+  display: grid;
+  justify-items: start;
+  gap: clamp(10px, 1.5cqi, 20px);
+}
+
+.dp-seasons .dp-h span {
+  display: block;
+}
+
+.dp-seasons-row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-seasons-row > li {
+  min-width: 0;
+}
+
+/* The phone of midnight: its shadow is the dark of the strip. */
+.ds-page .dp-seasons-row > li[data-night] .iph-body {
+  box-shadow:
+    inset 0 0 0 0.24cqi oklch(1 0 0 / 0.36),
+    0 0.5cqi 1.4cqi rgb(12 0 8 / 0.3),
+    0 8cqi 13cqi -6cqi rgb(12 0 8 / 0.62);
+}
+
+/* On a narrow sheet: a row to slide, each phone on its own ground. The three phones have one width. */
+@container dp (max-width: 619.98px) {
+  .dp-seasons .dp-slide-hint {
+    display: flex;
+  }
+
+  .dp-seasons-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    margin-inline: calc(var(--cs-gutter) * -1);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .dp-seasons-row > li {
+    padding: 6px var(--cs-gutter) calc(var(--cs-pad) * 0.62 + var(--cs-lap));
+    scroll-snap-align: start;
+  }
+
+  .dp-seasons-row > li > * {
+    width: min(66cqi, 280px);
+  }
+
+  .dp-seasons-row > li + li {
+    padding-left: 0;
+  }
+
+  .dp-seasons-row > li[data-night] {
+    padding-left: var(--cs-gutter);
+    background-color: var(--dp-night);
+  }
+}
+
+/* On a wide one: the headline over the first two phones, the third phone beside it and higher. The
+   row of phones takes the headline's lines of the grid too, so the third can start beside it. */
+@container dp (min-width: 620px) {
+  .dp-seasons-hero {
+    grid-template-columns: 29.67% 4.19% 29.67% 7.14% 29.33%;
+    grid-template-rows: auto auto;
+    gap: clamp(28px, 4.4cqi, 64px) 0;
+    margin-bottom: calc(var(--cs-lap) - 5cqi);
+  }
+
+  .dp-seasons-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -300vh -100vw -300vh 68%;
+    background-color: var(--dp-night);
+  }
+
+  .dp-seasons-top {
+    grid-column: 1 / 4;
+    grid-row: 1;
+  }
+
+  .dp-seasons .dp-h span {
+    white-space: nowrap;
+  }
+
+  .dp-seasons-row {
+    grid-column: 1 / -1;
+    grid-row: 1 / 3;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    pointer-events: none;
+  }
+
+  .dp-seasons-row > li {
+    grid-row: 2;
+    pointer-events: auto;
+  }
+
+  .dp-seasons-row > li:nth-child(1) {
+    grid-column: 1;
+  }
+
+  .dp-seasons-row > li:nth-child(2) {
+    grid-column: 3;
+  }
+
+  .dp-seasons-row > li[data-night] {
+    grid-column: 5;
+    grid-row: 1 / 3;
+    align-self: start;
+    margin-top: 2.6cqi;
+  }
+}

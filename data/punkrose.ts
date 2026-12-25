@@ -266,6 +266,16 @@ export interface DesignStudy {
       alt: string;
       cuts: { album: AlbumName; song: string; artist: string; shot: Shot }[];
     };
+    /** Christmas and New Year: Home and the player on the album's rose, the fireworks on a strip of wine red. */
+    seasons: {
+      heading: { first: string; second: string };
+      /** Home at Christmas: the film where it can play, the picture where not. */
+      home: { shot: Shot; film: Film };
+      player: Shot;
+      midnight: Shot;
+      /** Handwritten, where the three phones are a row to slide. */
+      slide: string;
+    };
     /** Snoopy's jobs: real parts of the app, each with a sticker at work. The cards lie on the sheet as they are. */
     snoopy: {
       heading: string;
@@ -932,6 +942,32 @@ export const punkrose: DesignStudy = {
         },
       ],
     },
+    seasons: {
+      heading: { first: "Christmas and New Year", second: "come by themselves" },
+      home: {
+        shot: own(
+          "real-xmas-home",
+          "Home at Christmas",
+          "Home at Christmas: a card with a string of lights, the words Merry Christmas, New Year in 7 days, a snowman Snoopy and a Snoopy on skates, and snowflakes over the page."
+        ),
+        film: {
+          name: "film-christmas",
+          label:
+            "Home at Christmas on a phone: snow falls over the page, the string of lights glows, and Snoopy skates on the ice of the Merry Christmas card.",
+        },
+      },
+      player: own(
+        "real-xmas-player",
+        "The player at Christmas",
+        "The player at Christmas: snowflakes over the record, small fir trees on the road, and Snoopy on skates in place of the scooter."
+      ),
+      midnight: plain(
+        "real-fireworks",
+        "Midnight",
+        "Midnight on 1 January: fireworks of small stars over the words Happy New Year 2027 in white and gold, and three Snoopys: one with pompoms, one dancing, and one with a party hat and a cake."
+      ),
+      slide: "Christmas, the player, midnight: slide the row",
+    },
     snoopy: {
       heading: "35 stickers of Snoopy, each with a job",
       jobs: [
@@ -1479,31 +1515,8 @@ export const punkrose: DesignStudy = {
       hand: "the seasons",
       heading: "Christmas and New Year come by themselves",
       say: "The app looked the same on every day of the year. Now the date on the phone decides. From 23 to 30 December there is snow, a string of lights and a skating rink on Home, and Snoopy skates along the song. On 31 December a clock counts down. The last ten seconds and the fireworks fill the screen. Nobody has to switch anything on or off.",
-      rail: "six moments, from 23 Dec to 2 Jan: slide the row",
+      rail: "three more moments, from 31 December to 2 January",
       days: [
-        {
-          when: "23 to 30 Dec",
-          label: "Christmas on Home",
-          shot: own(
-            "real-xmas-home",
-            "Home at Christmas",
-            "Home at Christmas: a card with a string of lights, the words Merry Christmas, New Year in 7 days, a snowman Snoopy and a Snoopy on skates, and snowflakes over the page."
-          ),
-          film: {
-            name: "film-christmas",
-            label:
-              "Home at Christmas on a phone: snow falls over the page, the string of lights glows, and Snoopy skates on the ice of the Merry Christmas card.",
-          },
-        },
-        {
-          when: "23 to 30 Dec",
-          label: "in the player",
-          shot: own(
-            "real-xmas-player",
-            "The player at Christmas",
-            "The player at Christmas: snowflakes over the record, small fir trees on the road, and Snoopy on skates in place of the scooter."
-          ),
-        },
         {
           when: "31 Dec",
           label: "a clock counts down",
@@ -1517,15 +1530,6 @@ export const punkrose: DesignStudy = {
           when: "23:59:54",
           label: "the last ten seconds",
           shot: plain("midnight-count", "The last ten seconds", "The whole screen is wine red, with a large white 6 in the middle."),
-        },
-        {
-          when: "00:00",
-          label: "midnight",
-          shot: plain(
-            "real-fireworks",
-            "Midnight",
-            "Fireworks of small stars over the words Happy New Year 2027 in white and gold, and three Snoopys: one with pompoms, one dancing, and one with a party hat and a cake."
-          ),
         },
         {
           when: "1 and 2 Jan",

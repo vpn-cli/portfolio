@@ -28,6 +28,7 @@ import {
 } from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
+import { SeasonsPanel } from "./SeasonsPanel";
 import { SharePanel } from "./SharePanel";
 import { SnoopyPanel } from "./SnoopyPanel";
 import { picture } from "./pictures";
@@ -587,6 +588,7 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
           </Sheet>
         </Paper>
         <SnoopyPanel slug={study.slug} panel={study.panels.snoopy} block={block("stickers")} />
+        <SeasonsPanel slug={study.slug} id={block("seasons").id} panel={study.panels.seasons} />
         <Paper>
           {sheets(["seasons", "faults"])}
           <Sheet hand={study.screens.iphone.hand}>
