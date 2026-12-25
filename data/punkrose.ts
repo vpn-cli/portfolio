@@ -319,8 +319,8 @@ export interface DesignStudy {
         /** One short answer for each question, in the order of the questions. */
         answers: { says: string; stamp?: boolean }[];
       };
-      /** The big words on the right. The second value is the median of the system study. */
-      numbers: { value: string; text: string }[];
+      /** The big words on the right. One without a value shows the median of the system study. */
+      numbers: { value?: string; text: string }[];
       /** Small, after the system study's own source line. */
       source: string;
       /** Handwritten, under the small map. */
@@ -1110,7 +1110,7 @@ export const punkrose: DesignStudy = {
       },
       numbers: [
         { value: "11 of 12", text: "answers came from the cache when I started the app a second time." },
-        { value: "", text: "for a typical answer: first start, second start. Measured by hand on 25 December 2026." },
+        { text: "for a typical answer: first start, second start. Measured by hand on 25 December 2026." },
         { value: "No password here", text: "Sign-in happens at Spotify, with PKCE. The page's code cannot read the 30-day key." },
       ],
       source:

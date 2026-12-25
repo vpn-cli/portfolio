@@ -87,9 +87,9 @@ export function SystemPanel({ slug, panel, system }: { slug: string; panel: Desi
           </div>
 
           <ul className="dp-sys-numbers" role="list">
-            {panel.numbers.map((number, at) => (
+            {panel.numbers.map((number) => (
               <li key={number.text}>
-                <strong className="dp-sys-value">{at === 1 ? system.median : number.value}</strong>
+                <strong className="dp-sys-value">{number.value ?? system.median}</strong>
                 <p>{number.text}</p>
               </li>
             ))}
