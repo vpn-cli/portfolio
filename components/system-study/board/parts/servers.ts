@@ -4,7 +4,7 @@
 
 import { dash, seeded } from "../rough";
 import type { BoardNode, Place } from "../types";
-import { CAREFUL, caption, done, kit, machine, wrap, type Art, type Type } from "./kit";
+import { CAREFUL, caption, done, kit, machine, nameLine, wrap, type Art, type Type } from "./kit";
 
 const STRIP = 26;
 
@@ -31,7 +31,12 @@ export function servers(node: BoardNode, place: Place, type: Type): Art {
     // The name stands in the middle of the room under the strip, also when it needs two lines.
     const lines = wrap(name, Math.max(4, Math.floor((each - 16) / (type.text * 0.53))));
     const middle = STRIP + (h - STRIP) / 2;
-    k.words.push({ x: x + each / 2, y: middle - ((lines.length - 1) * type.lead) / 2 + type.text * 0.34, lines, c: "wb", a: "middle" });
+    const y = middle - ((lines.length - 1) * type.lead) / 2 + type.text * 0.34;
+    // One machine that carries the part's own name inside: its logos stand before the name, if the room is wide enough.
+    const logos = names.length === 1 && lines.length === 1 && name === node.name && place.words === "inside" ? (node.logos ?? []).length : 0;
+    const needs = name.length * type.text * 0.6 + logos * (Math.round(type.text * 0.93) + 6);
+    if (logos > 0 && needs <= each - 12) nameLine(k, node, x + each / 2, y, "middle", "wb");
+    else k.words.push({ x: x + each / 2, y, lines, c: "wb", a: "middle" });
   });
   caption(k, node, place, [0, 0, w, h], "above");
   return done(k, [0, 0, w, h]);
