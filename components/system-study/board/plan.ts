@@ -173,7 +173,7 @@ export function arrange(board: BoardData, kind: Kind): Plan {
     }
   }
 
-  const asides: Thing[] = (spec.asides ?? []).map((each, at) => ({ id: `aside-${at}`, x: each.x, y: each.y, art: asideArt(each.text, each.chars ?? 24, each.hue ?? "rose", type, each.to) }));
+  const asides: Thing[] = (spec.asides ?? []).map((each, at) => ({ id: `aside-${at}`, x: each.x, y: each.y, art: asideArt(each.text, each.chars ?? 24, each.hue ?? "rose", type, each.to, each.fence) }));
 
   return { kind: real, w: spec.w, h: spec.h, type, things, asides, lanes, links, threads, words: spec.words ?? (real === "mini" ? "none" : "says") };
 }

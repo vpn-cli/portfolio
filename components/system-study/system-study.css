@@ -416,6 +416,21 @@ p.sy-receipt-source {
   color: var(--text-secondary);
 }
 
+/* A part that does not work in this journey: the list says it in words, as the board shows it with a mark. */
+.sy-map-out {
+  margin: 0;
+  max-width: 64ch;
+  padding-left: 12px;
+  border-left: 3px solid var(--sy-no);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.sy-map-out b {
+  color: var(--text-primary);
+}
+
 .sy-map-end {
   margin: 0;
   max-width: 64ch;

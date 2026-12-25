@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useReady } from "../useReady";
 import { boardHand } from "./font";
 import { ICONS, type IconName } from "./icons";
 import { LOGOS, type LogoName } from "./logos";
 import type { Art, Pic, Words } from "./parts";
 import { arrange, arrives, hopShape, linkCurve, placesOf, threadCurve, type HopShape, type Kind, type Plan, type PlanThread, type Places } from "./plan";
-import { boxPoints, dashes, ellipse, hatch, head, note, pointOn, seeded, shaft, wayOn, type Cubic, type Pt } from "./rough";
+import { boxPoints, cos, dashes, ellipse, hatch, head, line, note, pointOn, seeded, shaft, sin, TAU, wayOn, type Cubic, type Pt } from "./rough";
 import type { BoardData, BoardHop, BoardJourney } from "./types";
 
 import "./board.css";
@@ -24,7 +24,16 @@ const moodOf = (board: BoardData, stamp: string) => MOOD_PEN[board.moods?.[stamp
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const one = (value: number) => Math.round(value * 10) / 10;
-const plainId = (id: string) => `b${id.replace(/[^a-zA-Z0-9]/g, "")}`;
+// The ids of a drawing come from what it shows, so they are the same on the server and in the browser.
+// (useId is not the same on both sides on this site, and the icons and logos are found by these ids.)
+function idOf(text: string): string {
+  let hash = 2166136261;
+  for (let at = 0; at < text.length; at++) {
+    hash ^= text.charCodeAt(at);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `bd${(hash >>> 0).toString(36)}`;
+}
 
 function Say({ words, lead }: { words: Words; lead: number }) {
   return (
@@ -173,6 +182,49 @@ function Hop({ shape, hop, n, journeyId, lead, wait, mood }: { shape: HopShape; 
   );
 }
 
+// A part that does not work during a journey: a cross in the red pen over it, or a small mark of ice at its corner.
+function OutMark({ is, box, seed }: { is: "gone" | "frozen"; box: Art["box"]; seed: string }) {
+  const rand = seeded(`out ${seed} ${is}`);
+  const [x, y, w, h] = box;
+  if (is === "gone") {
+    const least = Math.min(w, h) * 0.5;
+    const rx = Math.min(w * 0.42, least * 2.6);
+    const ry = Math.min(h * 0.46, least * 2.6);
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    return (
+      <g className="bd-out" aria-hidden="true">
+        <path d={line(rand, [cx - rx, cy - ry], [cx + rx, cy + ry], { rough: 1.3 }) + line(rand, [cx + rx, cy - ry], [cx - rx, cy + ry], { rough: 1.3 })} className="bl r bd-cross" />
+      </g>
+    );
+  }
+  // A snowflake: three strokes through one point, and two short twigs near each end.
+  const cx = x + w - 5;
+  const cy = y + 5;
+  const reach = 15;
+  let d = "";
+  for (let arm = 0; arm < 3; arm++) {
+    const angle = (arm * TAU) / 6 + 0.26;
+    const ax = cos(angle) * reach;
+    const ay = sin(angle) * reach;
+    d += line(rand, [cx - ax, cy - ay], [cx + ax, cy + ay], { rough: 0.4 });
+    for (const end of [-1, 1]) {
+      const bx = cx + ax * end * 0.6;
+      const by = cy + ay * end * 0.6;
+      for (const turn of [-0.8, 0.8]) {
+        const twig = angle + (end < 0 ? TAU / 2 : 0) + turn;
+        d += line(rand, [bx, by], [bx + cos(twig) * 5.6, by + sin(twig) * 5.6], { rough: 0.3, once: true });
+      }
+    }
+  }
+  return (
+    <g className="bd-out" aria-hidden="true">
+      <circle cx={one(cx)} cy={one(cy)} r={reach + 5} className="bg" />
+      <path d={d} className="bl b bd-ice" />
+    </g>
+  );
+}
+
 // A second person's pointer, as on a shared whiteboard: it runs along the arrow and says what travels.
 function Pointer({ name }: { name: string }) {
   const wide = name.length * 8.2 + 18;
@@ -237,19 +289,27 @@ function Scene({ board, plan, places, journey, uid, state, run, onThingDown }: S
 
       {asides}
 
-      {plan.things.map((thing, at) => (
-        <g
-          key={thing.id}
-          className="bd-thing"
-          data-node={thing.id}
-          data-on={onPath.has(thing.id)}
-          transform={`translate(${one(places[thing.id][0])} ${one(places[thing.id][1])})`}
-          onPointerDown={onThingDown ? (event) => onThingDown(event, thing.id) : undefined}
-        >
-          <rect className="bd-hold" x={one(thing.art.box[0])} y={one(thing.art.box[1])} width={one(thing.art.box[2])} height={one(thing.art.box[3])} />
-          {things[at]}
-        </g>
-      ))}
+      {plan.things.map((thing, at) => {
+        // A part that is out is pale and carries its mark. While the journey is drawn it comes back with the hop that `until` names.
+        const out = journey.out?.id === thing.id ? journey.out : undefined;
+        return (
+          <g
+            key={out ? `${thing.id}-${journey.id}-${run}` : thing.id}
+            className="bd-thing"
+            data-node={thing.id}
+            data-on={onPath.has(thing.id)}
+            data-out={out?.is}
+            data-back={out?.until && state === "play" ? "play" : undefined}
+            style={out?.until ? ({ "--back": `${(out.until - 1) * STEP}ms` } as CSSProperties) : undefined}
+            transform={`translate(${one(places[thing.id][0])} ${one(places[thing.id][1])})`}
+            onPointerDown={onThingDown ? (event) => onThingDown(event, thing.id) : undefined}
+          >
+            <rect className="bd-hold" x={one(thing.art.box[0])} y={one(thing.art.box[1])} width={one(thing.art.box[2])} height={one(thing.art.box[3])} />
+            {things[at]}
+            {out && <OutMark is={out.is} box={thing.art.box} seed={thing.id} />}
+          </g>
+        );
+      })}
 
       <g key={`${journey.id}-${run}`} className="bd-run" data-state={state}>
         {shapes.map((shape, at) =>
@@ -269,9 +329,9 @@ function Scene({ board, plan, places, journey, uid, state, run, onThingDown }: S
 }
 
 /** A board that only stands there: one arrangement and one journey, all drawn. Nothing to press, nothing that moves. */
-export function StillBoard({ board, kind = "mini", journey }: { board: BoardData; kind?: Kind; journey?: BoardJourney }) {
-  const id = useId();
-  const uid = plainId(id);
+export function StillBoard({ board, kind = "mini", journey, name = "" }: { board: BoardData; kind?: Kind; journey?: BoardJourney; /** Tells two drawings of one board on the same page apart. */ name?: string }) {
+  const uid = idOf(`still ${name} ${kind} ${journey?.id ?? ""} ${board.title}`);
+  const id = uid;
   const plan = useMemo(() => arrange(board, kind), [board, kind]);
   const places = useMemo(() => placesOf(plan, {}), [plan]);
   return (
@@ -314,9 +374,9 @@ type Grab =
   | { kind: "pinch"; span: number; mx: number; my: number; base: View };
 
 /** The whiteboard: the parts of a system, drawn by hand, and the journeys through them that the board draws on request. */
-export function Board({ board, journey, onChoose }: { board: BoardData; journey: BoardJourney; onChoose: (id: string) => void }) {
-  const id = useId();
-  const uid = plainId(id);
+export function Board({ board, journey, onChoose, name = "" }: { board: BoardData; journey: BoardJourney; onChoose: (id: string) => void; /** Tells two boards with the same title on one page apart. */ name?: string }) {
+  const uid = idOf(`board ${name} ${board.title}`);
+  const id = uid;
   const ready = useReady();
   const boardRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);

@@ -4,7 +4,9 @@
 
    What moves: only transform, opacity and stroke-dashoffset, and only when motion is welcome. */
 
-.bd {
+/* The marker set. The blocks of the page (blocks/blocks.css, class bk) write with the same pens. */
+.bd,
+.bk {
   --bd-ground: oklch(0.992 0.005 86);
   --bd-dot: oklch(0.3 0.02 70 / 0.16);
   --bd-edge: oklch(0.3 0.02 70 / 0.16);
@@ -28,6 +30,9 @@
   --bd-rose: oklch(0.47 0.185 5);
   --bd-rose-soft: oklch(0.87 0.075 352);
   --bd-rose-wash: oklch(0.94 0.04 352);
+}
+
+.bd {
   position: relative;
   overflow: hidden;
   container: bd / inline-size;
@@ -40,7 +45,8 @@
   color: var(--bd-ink);
 }
 
-html.dark .bd {
+html.dark .bd,
+html.dark .bk {
   --bd-ground: oklch(0.178 0.007 72);
   --bd-dot: oklch(0.95 0.01 84 / 0.13);
   --bd-edge: oklch(0.95 0.01 84 / 0.14);
@@ -64,6 +70,9 @@ html.dark .bd {
   --bd-rose: oklch(0.83 0.1 352);
   --bd-rose-soft: oklch(0.4 0.095 356);
   --bd-rose-wash: oklch(0.31 0.06 356);
+}
+
+html.dark .bd {
   box-shadow:
     0 0 0 1.5px var(--bd-edge),
     0 30px 44px -34px oklch(0 0 0 / 0.8);
@@ -262,6 +271,45 @@ html.dark .bd {
 .bd-thing[data-on="false"] path,
 .bd-thing[data-on="false"] use {
   opacity: 0.4;
+}
+
+/* ━━━ A part that does not work during a journey: pale, with its mark. It comes back with the hop that the journey names. ━━━ */
+.bd-thing[data-out] :is(path, use):not(.bd-out *) {
+  opacity: 0.3;
+}
+
+.bd-thing[data-out] text {
+  opacity: 0.62;
+}
+
+.bd-svg .bd-cross {
+  stroke-width: 3.4;
+}
+
+.bd-svg .bd-ice {
+  stroke-width: 1.9;
+}
+
+@keyframes bd-back {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bd-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd-thing[data-back="play"] :is(path, use, text):not(.bd-out *) {
+    animation: bd-back 0.5s cubic-bezier(0.2, 0, 0, 1) var(--back, 0ms) forwards;
+  }
+
+  .bd-thing[data-back="play"] .bd-out {
+    animation: bd-leave 0.4s cubic-bezier(0.2, 0, 0, 1) var(--back, 0ms) forwards;
+  }
 }
 
 /* ━━━ The small pictures: a drawn icon in front of a line, a logo beside a name ━━━ */

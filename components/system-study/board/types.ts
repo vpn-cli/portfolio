@@ -65,8 +65,8 @@ export interface BoardNode {
   door?: string;
   /** servers: the name of each machine. */
   instances?: string[];
-  /** topic: how many boxes it shows, which box the reader has reached, and the word at that mark. */
-  topic?: { boxes: number; offset: number; mark: string };
+  /** topic: how many boxes it shows, which box the reader has reached, and the word at that mark. `names` and `bin` are read by parts/topic.ts: see there. */
+  topic?: { boxes: number; offset: number; mark: string; names?: string[]; bin?: { name: string; after: number } };
   /** table: its columns. `key` marks a column of the unique key. */
   columns?: { name: string; type?: string; key?: boolean }[];
 }
@@ -94,6 +94,13 @@ export interface BoardJourney {
   hops: BoardHop[];
   /** What the journey shows, in one sentence. */
   end: string;
+  /**
+   * A part that does not work during this journey. "gone": it is drawn pale, with a cross in the red pen over it.
+   * "frozen": pale, with a small ice mark in the blue pen at its corner. `until` is the number of the hop, counted
+   * from 1, with which the part is back. Without `until` it stays out for the whole journey. A still drawing shows
+   * the part out, and the written list under the board says it in words.
+   */
+  out?: { id: string; is: "gone" | "frozen"; until?: number };
 }
 
 /** Where a part stands in one arrangement, and how large it is drawn. Every part has sensible sizes of its own. */
@@ -170,7 +177,10 @@ export interface Aside {
   text: string;
   chars?: number;
   hue?: Hue;
+  /** A small arrow from the words to this point, measured from the aside's place. */
   to?: Pair;
+  /** A short fence (posts and two rails) to this point, measured from the aside's place. It starts under the words, or over them if the point lies higher. It is drawn in place of the arrow. */
+  fence?: Pair;
 }
 
 export interface Arrangement {

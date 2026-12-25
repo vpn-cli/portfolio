@@ -208,12 +208,24 @@ export const PARTS: Record<PartKind, PartMaker> = {
 };
 
 /** A sentence on the ground of the board, in the owner's voice, with a small arrow if it points at something. */
-export function asideArt(text: string, chars: number, hue: Hue, type: Type, to?: readonly [number, number]): Art {
+export function asideArt(text: string, chars: number, hue: Hue, type: Type, to?: readonly [number, number], fence?: readonly [number, number]): Art {
   const k = kit(type);
   const rand = seeded(`aside ${text}`);
   const lines = wrap(text, chars);
   k.words.push({ x: 0, y: 0, lines, c: `wo${PEN[hue]}` });
-  if (to) {
+  if (fence) {
+    // Two rails, and a post across them every few steps.
+    const from: Pt = [0, fence[1] < 0 ? -type.lead - 8 : (lines.length - 1) * (type.lead + 1) + 14];
+    const dx = fence[0] - from[0];
+    const dy = fence[1] - from[1];
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+    const [ux, uy] = [dx / len, dy / len];
+    const at = (along: number, side: number): Pt => [from[0] + ux * along - uy * side, from[1] + uy * along + ux * side];
+    const posts = Math.max(2, Math.round(len / 26) + 1);
+    let d = line(rand, at(-4, -4.5), at(len + 4, -4.5), CAREFUL) + line(rand, at(-4, 4.5), at(len + 4, 4.5), CAREFUL);
+    for (let post = 0; post < posts; post++) d += line(rand, at((len * post) / (posts - 1), -11), at((len * post) / (posts - 1), 10), CAREFUL);
+    k.marks.push({ d, c: `bl${PEN[hue]}` });
+  } else if (to) {
     const from: Pt = to[0] < 0 ? [-8, -6] : [widest(lines, type.text + 2, 600) + 8, -6];
     const dx = to[0] - from[0];
     const dy = to[1] - from[1];

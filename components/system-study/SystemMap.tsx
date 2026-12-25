@@ -27,6 +27,12 @@ export function SystemMap({ map, mini = false }: SystemMapProps) {
 
   const written = (each: BoardJourney) => (
     <>
+      {each.out && (
+        <p className="sy-map-out">
+          <b>{nameOf(each.out.id)}</b> {each.out.is === "gone" ? "is gone" : "is frozen"} in this journey.
+          {each.out.until ? ` It is back with step ${each.out.until}.` : " It stays out to the end."}
+        </p>
+      )}
       <ol key={each.id} className="sy-hops">
         {each.hops.map((hop, at) => (
           <li key={at} className="sy-hop" style={{ "--i": at } as CSSProperties}>
