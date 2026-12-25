@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { useReady } from "../useReady";
 import { boardHand } from "./font";
 import { ICONS, type IconName } from "./icons";
+import { widest } from "./measure";
 import { LOGOS, type LogoName } from "./logos";
 import type { Art, Pic, Words } from "./parts";
 import { arrange, arrives, hopShape, linkCurve, placesOf, threadCurve, type HopShape, type Kind, type Plan, type PlanThread, type Places } from "./plan";
@@ -183,8 +184,40 @@ function Hop({ shape, hop, n, journeyId, lead, wait, mood }: { shape: HopShape; 
   );
 }
 
-// A part that does not work during a journey: a cross in the red pen over it, or a small mark of ice at its corner.
-function OutMark({ is, box, seed }: { is: "gone" | "frozen"; box: Art["box"]; seed: string }) {
+/** Left, top, right, bottom. */
+type Room = [number, number, number, number];
+
+// The room that the number, the words and the stamp of one hop take on the board.
+function roomOf(shape: HopShape, hop: BoardHop, lead: number, size: number): Room[] {
+  const { badge, label } = shape;
+  const rooms: Room[] = [[badge[0] - 13, badge[1] - 13, badge[0] + 13, badge[1] + 13]];
+  if (label.lines.length) {
+    const wide = widest(label.lines, size, 600);
+    const left = label.a === "middle" ? label.x - wide / 2 : label.a === "end" ? label.x - wide : label.x;
+    rooms.push([left, label.y - size, left + wide, label.y + (label.lines.length - 1) * (lead + 1) + 5]);
+  }
+  if (hop.stamp && label.stamp) {
+    const half = hop.stamp.length * 5.4 + 9;
+    const side = label.free || label.a === "middle" ? 0 : label.a === "end" ? -1 : 1;
+    const middle = label.stamp[0] + side * half;
+    rooms.push([middle - half, label.stamp[1] - 3, middle + half, label.stamp[1] + 25]);
+  }
+  return rooms;
+}
+
+// The room that a part's own words take, counted from its place.
+function wordRooms(art: Art, type: Plan["type"]): Room[] {
+  return art.words.map((words) => {
+    const size = words.c.startsWith("wt") ? type.title : type.text;
+    const wide = widest(words.lines, size, 600);
+    const left = words.a === "middle" ? words.x - wide / 2 : words.a === "end" ? words.x - wide : words.x;
+    return [left, words.y - size, left + wide, words.y + (words.lines.length - 1) * type.lead + 5];
+  });
+}
+
+// A part that does not work during a journey: a cross in the red pen over it, or a small mark of ice at a corner.
+// The mark of ice takes the first corner where no words, no stamp and no number stand: `avoid`, counted from the part's place.
+function OutMark({ is, box, seed, avoid = [] }: { is: "gone" | "frozen"; box: Art["box"]; seed: string; avoid?: Room[] }) {
   const rand = seeded(`out ${seed} ${is}`);
   const [x, y, w, h] = box;
   if (is === "gone") {
@@ -200,9 +233,15 @@ function OutMark({ is, box, seed }: { is: "gone" | "frozen"; box: Art["box"]; se
     );
   }
   // A snowflake: three strokes through one point, and two short twigs near each end.
-  const cx = x + w - 5;
-  const cy = y + 5;
   const reach = 15;
+  const room = reach + 7;
+  const corners: Pt[] = [
+    [x + w - 5, y + 5],
+    [x + 5, y + 5],
+    [x + w - 5, y + h - 5],
+    [x + 5, y + h - 5],
+  ];
+  const [cx, cy] = corners.find(([px, py]) => !avoid.some(([left, top, right, bottom]) => px + room > left && px - room < right && py + room > top && py - room < bottom)) ?? corners[0];
   let d = "";
   for (let arm = 0; arm < 3; arm++) {
     const angle = (arm * TAU) / 6 + 0.26;
@@ -259,6 +298,9 @@ function Scene({ board, plan, places, journey, uid, state, run, onThingDown }: S
   const used = new Set(journey.hops.map((hop) => [hop.from, hop.to].sort().join("+")));
   const shapes = journey.hops.map((_, at) => hopShape(plan, places, journey, at));
   const onThread = new Set(shapes.map((shape) => shape.thread));
+
+  // Where the words, stamps and numbers of this journey stand: the mark of ice keeps away from them.
+  const busy = journey.out?.is === "frozen" ? shapes.flatMap((shape, at) => roomOf(shape, journey.hops[at], lead, plan.type.text + 1)) : [];
 
   // The things themselves never change, so they are drawn once.
   const things = useMemo(() => plan.things.map((thing) => <Drawn key={thing.id} art={thing.art} lead={lead} uid={uid} />), [plan, lead, uid]);
@@ -322,7 +364,14 @@ function Scene({ board, plan, places, journey, uid, state, run, onThingDown }: S
           >
             <rect className="bd-hold" x={one(thing.art.box[0])} y={one(thing.art.box[1])} width={one(thing.art.box[2])} height={one(thing.art.box[3])} />
             {things[at]}
-            {out && <OutMark is={out.is} box={thing.art.box} seed={thing.id} />}
+            {out && (
+              <OutMark
+                is={out.is}
+                box={thing.art.box}
+                seed={thing.id}
+                avoid={[...busy.map(([left, top, right, bottom]): Room => [left - places[thing.id][0], top - places[thing.id][1], right - places[thing.id][0], bottom - places[thing.id][1]]), ...wordRooms(thing.art, plan.type)]}
+              />
+            )}
           </g>
         );
       })}
