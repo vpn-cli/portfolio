@@ -770,6 +770,11 @@ html.dark .sy-price {
   color: var(--text-secondary);
 }
 
+/* The coloured tag is darker at night, so its small words take the full ink. */
+.sy-tag[data-reaches="true"] :is(dt, dd) {
+  color: var(--text-primary);
+}
+
 /* ━━━ One door: seven questions ━━━ */
 .sy-door {
   display: grid;
@@ -953,9 +958,9 @@ html.dark .sy-price {
   color: var(--text-tertiary);
 }
 
-.sy-gate[data-state="skip"] .sy-gate-words,
-.sy-gate[data-state="unreached"] .sy-gate-words {
-  opacity: 0.6;
+.sy-gate[data-state="skip"] :is(.sy-gate-q, .sy-gate-detail),
+.sy-gate[data-state="unreached"] :is(.sy-gate-q, .sy-gate-detail) {
+  color: var(--text-tertiary);
 }
 
 .sy-gate[data-state="skip"] .sy-gate-says {

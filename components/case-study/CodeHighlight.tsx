@@ -60,7 +60,8 @@ export function CodeHighlight({
         </button>
       </div>
 
-      <div className="cs-code-sheet">
+      {/* A long line slides sideways, so the sheet takes the focus: then the arrow keys move it. */}
+      <div className="cs-code-sheet" tabIndex={0} role="region" aria-label={`Code of ${filename}`}>
         <table>
           <tbody>
             {lines.map((line, idx) => (
