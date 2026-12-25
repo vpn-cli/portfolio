@@ -599,18 +599,15 @@ html.dark .sy-price {
 @container ds-block (min-width: 760px) {
   .sy-seq-lanes {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--lanes, 3), minmax(0, 1fr));
     justify-items: center;
   }
 
-  /* Three life lines, one under each name */
+  /* A life line under each name: one tile of the background for each lane, with the line in its middle */
   .sy-seq-steps {
     gap: 20px;
     padding-block: 16px 8px;
-    background:
-      linear-gradient(var(--sy-faint), var(--sy-faint)) calc(100% / 6) 0 / 2px 100% no-repeat,
-      linear-gradient(var(--sy-faint), var(--sy-faint)) 50% 0 / 2px 100% no-repeat,
-      linear-gradient(var(--sy-faint), var(--sy-faint)) calc(100% * 5 / 6) 0 / 2px 100% no-repeat;
+    background: linear-gradient(90deg, transparent calc(50% - 1px), var(--sy-faint) calc(50% - 1px), var(--sy-faint) calc(50% + 1px), transparent calc(50% + 1px)) 0 0 / calc(100% / var(--lanes, 3)) 100% repeat-x;
   }
 
   .sy-seq-step {
@@ -675,8 +672,8 @@ html.dark .sy-price {
 
   /* A step inside one lane is a note on that lane's line. */
   .sy-seq-step[data-self="true"] {
-    width: calc(100% / 3 - 28px);
-    margin-left: calc(var(--lane) * 100% - 100% / 6 + 14px);
+    width: calc(100% / var(--lanes, 3) - 28px);
+    margin-left: calc(var(--lane) * 100% - 50% / var(--lanes, 3) + 14px);
     padding: 10px 12px;
     border-radius: 12px;
     background-color: var(--surface-tile-elevated);
@@ -1854,17 +1851,25 @@ html.dark .sy-price {
 
 .sy-next-list {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
-  padding-left: 1.5em;
-  font-size: 15.5px;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--text-secondary);
 }
 
-.sy-next-list li::marker {
-  font-weight: 700;
-  color: var(--cs-accent);
+/* The number stands in a ring, in the hand of the board (blocks/pen.tsx) */
+.sy-next-list li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.sy-next-list li > span {
+  padding-top: 3px;
 }
 
 .sy-tests {

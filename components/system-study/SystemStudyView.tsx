@@ -8,7 +8,6 @@ import { siteConfig } from "@/content/site";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
 import { hand } from "@/components/surfaces/hand";
-import { StarRail } from "@/components/case-study/StarRail";
 import { Chapter } from "@/components/case-study/CaseStudyBits";
 import { CodeHighlight } from "@/components/case-study/CodeHighlight";
 import { StudySwitch } from "@/components/design-study/StudySwitch";
@@ -16,9 +15,20 @@ import { useStudyPage } from "@/components/design-study/useStudyPage";
 import { sticker } from "@/components/design-study/pictures";
 
 import { Commit, PartIntro, Sources, Stamp } from "./bits";
-import { CapTable, Failures, KeyTags, Lifetimes, LoginSequence, Measured, Pages } from "./Diagrams";
+import { boardHand } from "./board/font";
+import { Next } from "./blocks/cards";
+import { Drawers } from "./blocks/Drawers";
+import { Estimate } from "./blocks/Estimate";
+import { HALVES, HalfHead, WaysIn } from "./blocks/halves";
+import { FailureCards, TradeOffs } from "./blocks/ledgers";
+import { Must } from "./blocks/Must";
+import { Routes } from "./blocks/Routes";
+import { Sequence } from "./blocks/Sequence";
+import { TableCards } from "./blocks/TableCards";
+import { KeyTags, Lifetimes, Measured, Pages } from "./Diagrams";
 import { RequestPath } from "./RequestPath";
 import { SystemMap } from "./SystemMap";
+import { SystemRail, type RailGroup } from "./SystemRail";
 import { Window } from "./Window";
 
 import "@/components/surfaces/paper.css";
@@ -26,6 +36,22 @@ import "@/components/projects/project-themes.css";
 import "@/components/case-study/case-study.css";
 import "@/components/design-study/design-study.css";
 import "./system-study.css";
+import "./blocks/blocks.css";
+
+// The section bar: the two halves, and the chapters in each.
+const RAIL: RailGroup[] = [
+  {
+    id: HALVES.high.id,
+    word: HALVES.high.word,
+    stops: [
+      { id: "situation", word: "Situation" },
+      { id: "task", word: "Task" },
+      { id: "action", word: "Action" },
+    ],
+  },
+  { id: HALVES.low.id, word: HALVES.low.word, stops: [{ id: "details", word: "Action" }] },
+  { stops: [{ id: "result", word: "Result" }] },
+];
 
 // One of the app's own stickers, where it means something: Snoopy asleep beside "Spotify is resting".
 function Sticker({ name, className }: { name: string; className?: string }) {
@@ -86,7 +112,7 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
   const prevProject = projects[projects.length - 1];
   const nextProject = projects[0];
 
-  const { situation, task, keys, request, cache, limits, lists, failures, cap, safety, result, links } = study;
+  const { situation, must, estimate, task, keys, request, cache, limits, lists, failures, cap, safety, tables, redisKeys, routes, shareId, result, links } = study;
 
   const out = (url: string, label: string, location: string) => () =>
     trackEvent("outbound_click", {
@@ -97,8 +123,8 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
     });
 
   return (
-    <main ref={pageRef} className={`cs-page ds-page sy-page ${hand.variable}`} data-slug={study.slug}>
-      <StarRail />
+    <main ref={pageRef} className={`cs-page ds-page sy-page ${hand.variable} ${boardHand.variable}`} data-slug={study.slug}>
+      <SystemRail groups={RAIL} />
 
       {/* ━━━ COVER: the back of the paper, on the project's darkest tone ━━━ */}
       <header id="hook" className="cs-band cs-cover sy-cover" data-project-theme={study.slug} data-tone="deep" aria-label="Project overview">
@@ -162,6 +188,10 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
               <p data-reveal data-reveal-order="4" className="cs-text sy-cover-text">
                 {study.say}
               </p>
+
+              <div data-reveal data-reveal-order="5">
+                <WaysIn />
+              </div>
 
               <div data-reveal data-reveal-order="5" className="cs-ctas">
                 <TransitionLink
@@ -237,22 +267,44 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
         </div>
       </header>
 
-      {/* ━━━ THE CASEBOOK: S, T and A on squared paper ━━━ */}
+      {/* ━━━ THE CASEBOOK, in two halves, on squared paper ━━━ */}
       <div className="cs-band cs-paper warm-scope sy-paper">
         <div className="cs-wrap cs-chapters">
+          {/* ━━━ HIGH LEVEL: what are the parts, and why these? ━━━ */}
+          <HalfHead name="high" />
+
           <Chapter letter="S" word="Situation">
-            <section id="situation" aria-label="Situation" className="cs-block">
-              <div className="cs-intro">
-                <h2 className="cs-h2 sy-h2-long">{situation.heading}</h2>
-                <p className="cs-say">{situation.summary}</p>
-              </div>
-            </section>
+            <div id="situation" className="cs-block cs-block-wide">
+              <section aria-label="Situation" className="cs-block">
+                <div className="cs-intro">
+                  <h2 className="cs-h2 sy-h2-long">{situation.heading}</h2>
+                  <p className="cs-say">{situation.summary}</p>
+                </div>
+              </section>
+
+              <section id="must" aria-label={must.heading} className="cs-block">
+                <PartIntro hand={must.hand} heading={must.heading} />
+                <Must does={must.does} is={must.is} not={must.not} />
+              </section>
+            </div>
           </Chapter>
 
           {/* The whiteboard takes the whole width of the page, so it stands under the chapter's opening and not beside the big letter. */}
           <section aria-label={situation.map.title} className="cs-block sy-board-row">
             <SystemMap map={situation.map} />
           </section>
+
+          {/* The estimate goes on in the column beside the big letters. */}
+          <div className="cs-chapter sy-chapter-on">
+            <div aria-hidden="true" />
+            <div className="cs-body">
+              <section id="estimate" aria-label={estimate.heading} className="cs-block">
+                <PartIntro hand={estimate.hand} heading={estimate.heading} />
+                <Estimate given={estimate.given} sums={estimate.sums} so={estimate.so} note={estimate.note} honest={estimate.honest} />
+                <Sources files={estimate.sources} />
+              </section>
+            </div>
+          </div>
 
           <Chapter letter="T" word="Task">
             <section id="task" aria-label="Task" className="cs-block">
@@ -277,10 +329,63 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
 
           <Chapter letter="A" word="Action">
             <div id="action" className="cs-block cs-block-wide">
+              {/* ── One door ── */}
+              <section id="request" aria-label="The life of one request" className="cs-block">
+                <PartIntro hand={request.hand} heading={request.heading} say={request.say} />
+                <RequestPath request={request} />
+                <div className="cs-tile sy-words sy-exception cs-rise" data-watch>
+                  <h3 className="cs-h3">{request.exception.title}</h3>
+                  <p className="cs-text">{request.exception.text}</p>
+                  <Commit commit={request.exception.commit} />
+                </div>
+                <p className="cs-text sy-honest">{request.honest}</p>
+                <Sources files={request.sources} />
+              </section>
+
+              {/* ── CAP ── */}
+              <section id="cap" aria-label="CAP: what each store may be wrong about" className="cs-block">
+                <PartIntro hand={cap.hand} heading={cap.heading} say={cap.say} />
+                <TradeOffs rows={cap.rows} />
+                <div className="sy-pair">
+                  <div className="cs-tile sy-words sy-letters cs-rise" data-watch>
+                    <p className="cs-text">{cap.twice}</p>
+                    <Commit commit={cap.commit} />
+                    <Sticker name="love-letters" className="sy-letters-sticker" />
+                  </div>
+                  <p className="sy-price cs-rise" data-watch>
+                    {cap.careful}
+                  </p>
+                </div>
+                <Sources files={cap.sources} />
+              </section>
+
+              {/* ── When something breaks ── */}
+              <section id="failures" aria-label="When something breaks" className="cs-block">
+                <PartIntro hand={failures.hand} heading={failures.heading} say={failures.say} />
+                <FailureCards rows={failures.rows} />
+                <div className="cs-tile sy-words cs-rise" data-watch>
+                  <h3 className="cs-h3">{failures.optimistic.title}</h3>
+                  <p className="cs-text">{failures.optimistic.text}</p>
+                </div>
+                <Sources files={failures.sources} />
+              </section>
+
+              {/* ── What changes when it grows ── */}
+              <section id="next" aria-label={result.next.title} className="cs-block">
+                <Next title={result.next.title} text={result.next.say} items={result.next.items} />
+              </section>
+            </div>
+          </Chapter>
+
+          {/* ━━━ LOW LEVEL: what exactly is in them? ━━━ */}
+          <HalfHead name="low" />
+
+          <Chapter letter="A" word="Action, up close">
+            <div id="details" className="cs-block cs-block-wide">
               {/* ── The keys ── */}
               <section id="keys" aria-label="Signing in" className="cs-block">
                 <PartIntro hand={keys.hand} heading={keys.heading} say={keys.say} />
-                <LoginSequence keys={keys} />
+                <Sequence lanes={keys.lanes} steps={keys.steps} />
                 <KeyTags keys={keys} />
                 <p className="sy-price cs-rise" data-watch>
                   {keys.price}
@@ -306,19 +411,6 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
                   />
                 </div>
                 <Sources files={keys.sources} />
-              </section>
-
-              {/* ── One door ── */}
-              <section id="request" aria-label="The life of one request" className="cs-block">
-                <PartIntro hand={request.hand} heading={request.heading} say={request.say} />
-                <RequestPath request={request} />
-                <div className="cs-tile sy-words sy-exception cs-rise" data-watch>
-                  <h3 className="cs-h3">{request.exception.title}</h3>
-                  <p className="cs-text">{request.exception.text}</p>
-                  <Commit commit={request.exception.commit} />
-                </div>
-                <p className="cs-text sy-honest">{request.honest}</p>
-                <Sources files={request.sources} />
               </section>
 
               {/* ── The memory ── */}
@@ -415,32 +507,32 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
                 <Sources files={lists.sources} />
               </section>
 
-              {/* ── When something breaks ── */}
-              <section id="failures" aria-label="When something breaks" className="cs-block">
-                <PartIntro hand={failures.hand} heading={failures.heading} say={failures.say} />
-                <Failures failures={failures} />
-                <div className="cs-tile sy-words cs-rise" data-watch>
-                  <h3 className="cs-h3">{failures.optimistic.title}</h3>
-                  <p className="cs-text">{failures.optimistic.text}</p>
-                </div>
-                <Sources files={failures.sources} />
+              {/* ── The tables ── */}
+              <section id="tables" aria-label={tables.heading} className="cs-block">
+                <PartIntro hand={tables.hand} heading={tables.heading} say={tables.say} />
+                <TableCards tables={tables.tables} apart={tables.apart} />
+                <Sources files={tables.sources} />
               </section>
 
-              {/* ── CAP ── */}
-              <section id="cap" aria-label="CAP: what each store may be wrong about" className="cs-block">
-                <PartIntro hand={cap.hand} heading={cap.heading} say={cap.say} />
-                <CapTable cap={cap} />
-                <div className="sy-pair">
-                  <div className="cs-tile sy-words sy-letters cs-rise" data-watch>
-                    <p className="cs-text">{cap.twice}</p>
-                    <Commit commit={cap.commit} />
-                    <Sticker name="love-letters" className="sy-letters-sticker" />
-                  </div>
-                  <p className="sy-price cs-rise" data-watch>
-                    {cap.careful}
-                  </p>
-                </div>
-                <Sources files={cap.sources} />
+              {/* ── The keys in Redis ── */}
+              <section id="redis" aria-label={redisKeys.heading} className="cs-block">
+                <PartIntro hand={redisKeys.hand} heading={redisKeys.heading} say={redisKeys.say} />
+                <Drawers groups={redisKeys.groups} notes={redisKeys.notes} />
+                <Sources files={redisKeys.sources} />
+              </section>
+
+              {/* ── The routes ── */}
+              <section id="routes" aria-label={routes.heading} className="cs-block">
+                <PartIntro hand={routes.hand} heading={routes.heading} say={routes.say} />
+                <Routes marks={routes.marks} routes={routes.routes} no={routes.no} />
+                <p className="cs-text sy-honest">{routes.honest}</p>
+                <Sources files={routes.sources} />
+              </section>
+
+              {/* ── The id of a song link ── */}
+              <section id="share-id" aria-label={shareId.heading} className="cs-block">
+                <PartIntro hand={shareId.hand} heading={shareId.heading} say={shareId.text} />
+                <Sources files={shareId.sources} />
               </section>
 
               {/* ── Safety, short ── */}
@@ -461,7 +553,7 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
         </div>
       </div>
 
-      {/* ━━━ R: what it gave, and what is next ━━━ */}
+      {/* ━━━ R: what it gave, with the sources ━━━ */}
       <div className="cs-band ds-result" data-project-theme={study.slug}>
         <div className="cs-wrap">
           <Chapter letter="R" word="Result">
@@ -487,18 +579,6 @@ export function SystemStudyView({ study }: { study: SystemStudy }) {
                   </li>
                 ))}
               </ul>
-
-              <div className="cs-tile sy-next cs-rise" data-watch>
-                <div className="ds-part-words">
-                  <h3 className="cs-h3">{result.next.title}</h3>
-                  <p className="cs-text">{result.next.say}</p>
-                </div>
-                <ol className="sy-next-list">
-                  {result.next.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ol>
-              </div>
 
               <div className="cs-tile sy-proof cs-rise" data-watch>
                 <div className="ds-part-words">

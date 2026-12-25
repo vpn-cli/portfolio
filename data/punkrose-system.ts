@@ -10,8 +10,14 @@
 //   · every claim about the code was checked against the files at that commit. Where the first notes
 //     said more than the code does, the page says what the code does.
 // A number that is in neither of the two is not on the page.
+//
+// The page has two halves. High level: what the system must do, the board, a small estimate, the goals,
+// the life of one request, the trade-offs, the failures, and what changes with 10,000 listeners.
+// Low level: the login, the cache, the limits, long lists, the tables, the keys in Redis, the routes,
+// the id of a song link, and safety. The result stays last.
 
 import type { BoardData } from "@/components/system-study/board/types";
+import type { DrawersBlock, EstimateBlock, MustBlock, RoutesBlock, TablesBlock } from "@/components/system-study/types";
 import { FUN_PROJECTS } from "@/content/fun";
 
 const fun = FUN_PROJECTS.find((project) => project.slug === "punkrose")!;
@@ -102,6 +108,24 @@ export interface SystemStudy {
     summary: string;
     goals: { title: string; target: string; detail: string }[];
   };
+
+  /** High level: what the system must do, what it must be, and what it leaves out. */
+  must: { hand: string; heading: string } & Pick<MustBlock, "does" | "is" | "not">;
+
+  /** High level: a small sum. A calculation, not a measurement. */
+  estimate: { hand: string; heading: string; sources: SourceFile[] } & Pick<EstimateBlock, "given" | "sums" | "so" | "note" | "honest">;
+
+  /** Low level: the two tables in Postgres. */
+  tables: { hand: string; heading: string; say: string; sources: SourceFile[] } & Pick<TablesBlock, "tables" | "apart">;
+
+  /** Low level: the keys in Redis, with how long each lives. */
+  redisKeys: { hand: string; heading: string; say: string; sources: SourceFile[] } & Pick<DrawersBlock, "groups" | "notes">;
+
+  /** Low level: the routes, who may call each, and how a route says no. */
+  routes: { hand: string; heading: string; say: string; honest: string; sources: SourceFile[] } & Pick<RoutesBlock, "marks" | "routes" | "no">;
+
+  /** Low level: how the id of a song link is made. */
+  shareId: { hand: string; heading: string; text: string; sources: SourceFile[] };
 
   keys: {
     hand: string;
@@ -538,6 +562,186 @@ export const punkroseSystem: SystemStudy = {
         detail: "\"I can't reach Spotify\" is not \"you are logged out\". A note that was not saved must not look saved. The app says what it knows.",
       },
     ],
+  },
+
+  must: {
+    hand: "the brief",
+    heading: "What the system must do",
+    does: [
+      "sign a listener in with Spotify",
+      "show their playlists, liked songs, recent songs, top songs and search",
+      "play in the browser",
+      "keep a queue order",
+      "save memories and lyrics",
+      "make a link for a song",
+      "feed an iPhone widget",
+    ],
+    is: [
+      "quick to a press",
+      "careful with Spotify's limit",
+      "honest when a part is gone",
+      "light on data about people: a key name in Redis carries only the hash of a token or of a person's id",
+    ],
+    not: ["store or send music: the sound goes from Spotify to the browser"],
+  },
+
+  estimate: {
+    hand: "a small sum",
+    heading: "How far does the budget go?",
+    honest: "A calculation, not a measurement.",
+    given: [
+      "My budget: 50 requests to Spotify in 30 seconds for the whole app, and 30 for one login.",
+      "A first start sends 12 reads that can be cached. None is in the cache yet.",
+      "A second start within the hour asks Spotify for 1 of those 12.",
+    ],
+    sums: [
+      { sum: "50 ÷ 12", sign: "≈", is: "4", what: "fresh starts fit into the same 30 seconds, at most" },
+      { sum: "50 ÷ 1", is: "50", what: "second starts fit, at most" },
+    ],
+    so: "That is what the cache is for: about twelve times as many starts with the same budget.",
+    note: "\"At most\", because a start also sends a few reads that are never cached: the queue, for example.",
+    sources: src("src/lib/server/redis.ts"),
+  },
+
+  tables: {
+    hand: "the tables",
+    heading: "Two tables in Postgres",
+    say: "Postgres holds what must not be lost: the memory cards and the lyrics. Drizzle describes both tables in one file.",
+    tables: [
+      {
+        name: "memories",
+        what: "one card for one person and one Spotify item",
+        logo: "postgres",
+        columns: [
+          { name: "id", type: "uuid", rule: "random", key: "primary" },
+          { name: "spotify_user_id", type: "text", rule: "who", key: "unique" },
+          { name: "spotify_uri", type: "text", rule: "what: a song, an artist or a playlist", key: "unique" },
+          { name: "entity_type", type: "text", rule: "track, artist or playlist" },
+          { name: "note", type: "text", rule: "1 to 2,000 characters, checked in the route" },
+          { name: "category, date_label", type: "text, optional", rule: "cut at 50 characters" },
+          { name: "created_at, updated_at", type: "timestamp with time zone" },
+        ],
+        unique: "One person, one item, one card. Saving again changes the same row, so a repeated request makes no second card.",
+        rules: ["An import takes at most 500 cards. A card that is there already stays as it is."],
+      },
+      {
+        name: "lyrics_cache",
+        what: "one row for one song, shared by all listeners",
+        logo: "postgres",
+        columns: [
+          { name: "spotify_id", type: "text", rule: "the song", key: "primary" },
+          { name: "source", type: "text", rule: "lrclib, not_found or manual" },
+          { name: "synced, plain", type: "text, optional", rule: "lines with times; lines without" },
+          { name: "instrumental", type: "boolean" },
+          { name: "offset_ms", type: "integer", rule: "moves the timing, between -5,000 and 5,000" },
+          { name: "fetched_at", type: "timestamp", rule: "when it was looked up" },
+        ],
+        rules: [
+          "A row written by hand is never overwritten.",
+          "\"not_found\" is believed for 7 days.",
+          "A listener may ask again, at most every 10 minutes for one song.",
+        ],
+      },
+    ],
+    apart: "These two are not connected.",
+    sources: src("src/db/schema.ts", "src/app/api/memories/route.ts", "src/app/api/lyrics/route.ts"),
+  },
+
+  redisKeys: {
+    hand: "the keys in Redis",
+    heading: "What lies in Redis, and for how long",
+    say: "Redis holds what may be lost: answers, counters and small notes. Every entry has an end. \"Hash\" is SHA-256.",
+    groups: [
+      {
+        name: "Spotify",
+        drawers: [
+          { name: "spotify_cache:{token hash}:{Spotify address}", holds: "one answer of Spotify", label: "60 s, 1 h or 6 h" },
+          { name: "spotify_user:{token hash}", holds: "the person's Spotify id", label: "1 h" },
+          { name: "spotify_rl:{token hash}", also: ["spotify_rl:app"], holds: "a sorted set: one entry for each request of the last 30 s", label: "35 s", labelNote: "after the last entry" },
+          { name: "spotify_api_lock", holds: "the breaker: \"Spotify is resting\"", label: "as Spotify says", labelNote: "its Retry-After, or 60 s if it names none" },
+        ],
+      },
+      {
+        name: "Song links",
+        drawers: [
+          { name: "share:song:{id}", holds: "title, artists, cover and colour of a shared song", label: "1 year", labelNote: "renewed when it is shared again" },
+          { name: "share:limit:{person hash}", holds: "the limiter for links: 20 in 60 s for one person, 300 for the app", label: "65 s" },
+        ],
+      },
+      {
+        name: "The widget",
+        drawers: [
+          { name: "widget:key:{key hash}", holds: "whose widget this is", label: "180 days", labelNote: "renewed with each song" },
+          { name: "widget:person:{person hash}", holds: "the hash of the widget's key", label: "180 days" },
+          { name: "widget:song:{person hash}", holds: "the song that the widget shows", label: "30 days" },
+          { name: "widget:memory:{person hash}", holds: "today's memory card", label: "1 h" },
+        ],
+      },
+    ],
+    notes: [
+      "In development every key starts with dev:.",
+      "One Lua script limits Spotify requests, links and the widget. Only the names and the numbers change.",
+      "A write deletes little, and only for this login. A playlist change deletes the list of playlists and that playlist. A liked or unliked song deletes the liked songs and \"is it saved?\".",
+    ],
+    sources: src("src/lib/server/redis.ts", "src/lib/server/spotifyAuthUser.ts", "src/app/api/share/store.ts", "src/app/api/share/linkLimit.ts", "src/app/api/widget/store.ts"),
+  },
+
+  routes: {
+    hand: "the routes",
+    heading: "The routes, and who may call each",
+    say: "\"Own page only\" means: the server reads the Origin and Sec-Fetch-Site headers, and answers 403 to another website.",
+    marks: [
+      { id: "everyone", label: "everyone", icon: "globe" },
+      { id: "login", label: "a login", icon: "key" },
+      { id: "own", label: "own page only", icon: "lock" },
+      { id: "widget", label: "the widget's key", icon: "phone" },
+      { id: "owner", label: "the owner", icon: "person" },
+    ],
+    routes: [
+      { methods: ["GET"], path: "/api/spotify/login", marks: ["everyone"], does: "makes the secret and sends the person to Spotify" },
+      { methods: ["GET"], path: "/api/spotify/callback", marks: ["everyone"], who: "Spotify sends the person here", does: "code and secret against tokens" },
+      { methods: ["GET"], path: "/api/spotify/session", marks: ["login"], who: "the login's cookies", does: "gives the access token and its end time; the only route that refreshes" },
+      { methods: ["POST"], path: "/api/spotify/logout", marks: ["own"], does: "deletes the cookies" },
+      { methods: ["any"], path: "/api/spotify/proxy/…", marks: ["login", "own"], who: "the login's cookies; a write also needs the own page", does: "the one door to Spotify" },
+      { methods: ["GET"], path: "/api/lyrics", marks: ["everyone", "login"], who: "saved lyrics: everyone. A new lookup: only with a login", does: "lyrics with times" },
+      { methods: ["POST", "PATCH"], path: "/api/lyrics", marks: ["owner"], who: "the owner's secret", does: "lyrics written by hand, and their offset" },
+      { methods: ["GET", "POST", "PATCH", "DELETE"], path: "/api/memories", marks: ["login", "own"], who: "a write also needs the own page", does: "the memory cards" },
+      {
+        methods: ["GET"],
+        path: "/api/memories/export",
+        also: [{ methods: ["POST"], path: "/api/memories/import" }],
+        marks: ["login", "own"],
+        who: "the import also needs the own page",
+        does: "a copy of all cards as a file, and back; 500 at most",
+      },
+      { methods: ["POST"], path: "/api/share", marks: ["login", "own"], does: "takes only the song's id; title and cover come from Spotify, so nobody can write their own words on a card" },
+      { methods: ["GET"], path: "/s/{id}", marks: ["everyone"], does: "the page and the picture of a shared song" },
+      { methods: ["POST", "DELETE"], path: "/api/widget/key", marks: ["login", "own"], does: "makes a key (shown once) or takes it back; 10 in 10 minutes" },
+      { methods: ["POST"], path: "/api/widget/song", marks: ["login", "own"], does: "tells the widget what plays; 20 in 60 s" },
+      { methods: ["GET"], path: "/api/widget/feed", marks: ["widget"], does: "song and memory for the iPhone; 30 in 5 minutes" },
+      { methods: ["GET"], path: "/api/album-palette", marks: ["own"], does: "the colour of a cover; only Spotify's image hosts and the app's own pictures" },
+      { methods: ["POST"], path: "/api/crash", marks: ["own"], does: "one line in the log; 10,000 characters at most, 30 reports a minute" },
+    ],
+    no: {
+      title: "How a route says no",
+      codes: [
+        { code: "400", means: "wrong input" },
+        { code: "401", means: "no login" },
+        { code: "403", means: "another website" },
+        { code: "429", means: "with the seconds to wait" },
+        { code: "503", means: "a part behind it is gone" },
+        { code: "504", means: "Spotify gave no answer in 10 seconds" },
+      ],
+    },
+    honest: "One more route exists for development only: a check of the Spotify connection. In the live app it answers 404.",
+    sources: [{ path: "src/app/api/", href: `${fun.repo}/tree/${SYSTEM_AT}/src/app/api` }, ...src("src/app/s/[id]/page.tsx", "src/app/api/spotify/diagnose/route.ts")],
+  },
+
+  shareId: {
+    hand: "a small choice",
+    heading: "The id of a song link",
+    text: "Ten characters, made from the song's id with HMAC-SHA-256 and a secret that only the server has. One song has one link, so sharing twice makes no second entry. Without the secret nobody can work out a link, and so nobody can look whether somebody shared a song.",
+    sources: src("src/app/api/share/shareId.ts"),
   },
 
   keys: {
@@ -1018,7 +1222,7 @@ return { 1, 0, appCount + 1, userCount + 1, '' }`,
   result: {
     heading: "Eleven of twelve answers from memory, and a list of what is next",
     summary:
-      "The app can't be faster than the way to my server. Inside that, the second start asks Spotify once and not twelve times. The numbers are from one evening, so the last part of this page says what I would measure and change next.",
+      "The app can't be faster than the way to my server. Inside that, the second start asks Spotify once and not twelve times. The numbers are from one evening, so the first half of this page ends with what I would measure and change next.",
     outcomes: [
       {
         title: "Starting the app",

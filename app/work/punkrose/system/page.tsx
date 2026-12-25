@@ -5,7 +5,8 @@ import { SystemStudyView } from "@/components/system-study/SystemStudyView";
 
 // The second page of punkrose: the system behind the screens. The design study is the page above this one.
 const title = `${punkroseSystem.title}: the system · ${siteConfig.name}`;
-const description = `${punkroseSystem.tagline} The login, the one door for every request, the cache, the limits, and what happens when a part is gone.`;
+// The description names the two halves of the page once, in plain words.
+const description = `${punkroseSystem.tagline} High level: the parts, the journeys through them and the choices. Low level: the tables, the keys in Redis, the routes and the code.`;
 
 // The preview picture comes from opengraph-image.tsx beside this file.
 export const metadata: Metadata = {
