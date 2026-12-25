@@ -1,0 +1,118 @@
+/* The live drawing of woodnote, "Too early" (live/woodnote.tsx). The pens, the writing and the buttons come from the
+   board (board/board.css) and from the blocks (blocks/blocks.css). Here stands only what this drawing adds:
+   two sheets of the same drawing, the ring of a wait, and the hands of the two clocks.
+
+   What moves: opacity, transform and stroke-dashoffset, and only when motion is welcome. */
+
+.tel {
+  display: grid;
+  gap: 14px;
+  container-type: inline-size;
+}
+
+.tel-keys {
+  display: grid;
+  gap: 10px;
+}
+
+.tel-note {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--bd-ink-2);
+}
+
+/* A button that has nothing to do now stays where it is, and can still be reached with the keyboard */
+.tel .bk-chip[aria-disabled="true"] {
+  border-style: dashed;
+  color: var(--bd-grey);
+  cursor: default;
+}
+
+.tel .bk-chip[aria-disabled="true"]:hover {
+  background-color: var(--bd-island);
+}
+
+.tel .bk-chip[aria-disabled="true"]:active {
+  scale: 1;
+}
+
+/* A wide sheet: time runs to the right, and the audio clock stands under the wall clock. */
+.tel .tel-wide {
+  max-width: 1000px;
+  margin-inline: auto;
+}
+
+/* A tall sheet for a narrow frame: time runs down, and the two clocks stand side by side. */
+.tel .tel-tall {
+  display: none;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+@container (max-width: 660px) {
+  .tel .tel-wide {
+    display: none;
+  }
+
+  .tel .tel-tall {
+    display: block;
+  }
+}
+
+.tel .tel-dot {
+  fill: var(--bd-ink);
+  stroke: none;
+}
+
+.tel .tel-dot.p {
+  fill: var(--bd-rose);
+}
+
+/* The audio clock's line, from the first press on */
+.tel .tel-runs {
+  stroke-width: 2.6;
+}
+
+/* The ring around a sound that waits: it runs empty in the time the sound may wait. For ever: a ring of dots. */
+.tel .tel-ring {
+  fill: none;
+  stroke: var(--bd-rose);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transform: rotate(-90deg);
+}
+
+.tel .tel-ring[data-ever="true"] {
+  stroke-dasharray: 2.4 4.2;
+}
+
+@keyframes tel-empty {
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes tel-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tel .tel-ring[data-ever="false"] {
+    animation: tel-empty var(--wait) linear both;
+  }
+
+  /* A clock that runs moves its hand, one tick each half second, while the drawing is on the screen.
+     The audio clock's hand stands until the first press. */
+  .tel[data-on="true"] .tel-hand[data-runs="true"] {
+    animation: tel-turn 6s steps(12) infinite;
+  }
+
+  /* A new thing is written, it does not jump in */
+  .tel .tel-in {
+    animation: bd-show 0.24s linear both;
+  }
+}
