@@ -43,6 +43,8 @@ const src = (...paths: string[]): SourceFile[] => paths.map((path) => ({ path, h
 const at = (hash: string): CommitRef => ({ hash, href: commit(hash) });
 
 const PROXY = "src/app/api/spotify/proxy/[...path]/route.ts";
+// The sentence about the door of my server. The wide board writes it beside the door, the tall one beside the roof.
+const ONE_DOOR = "every Web API request of the browser goes through this one door";
 
 // ━━━ The map ━━━
 // The board itself is described with the types of components/system-study/board/types.ts.
@@ -340,7 +342,7 @@ export const punkroseSystem: SystemStudy = {
           name: "My server",
           sub: "Next.js routes on Vercel, in Mumbai",
           logos: ["next", "vercel"],
-          door: "every Web API request of the browser goes through this one door",
+          door: ONE_DOOR,
           rows: [
             { icon: "key", text: "the login and its cookies", wide: true },
             { icon: "heart", text: "memories" },
@@ -415,28 +417,31 @@ export const punkroseSystem: SystemStudy = {
           { ends: ["spotify", "browser"], from: [-100, -28], to: [270, -10], pull: [[-90, -44], [236, -80]], hue: "green", says: "the sound never passes my server", note: [-120, 44], music: true },
         ],
       },
-      // For a phone: the server is a tower on the right, and every other part has its own floor.
+      // For a phone: the server is a tower on the right, and every other part has its own floor on the left.
+      // Between a part and the tower there is room for one line of words over the arrow and one under it,
+      // so a stamp is set inside the tower, where the arrow starts or arrives.
       tall: {
         w: 400,
-        h: 1100,
+        h: 1264,
         words: "carries",
         places: [
           { id: "browser", x: 14, y: 62, w: 372, flat: true },
-          { id: "server", x: 236, y: 560, w: 150, h: 500, words: "inside", chars: 14, door: { x: 8, w: 56, h: 60, top: true, chars: 9 } },
-          { id: "spotify", x: 82, y: 606, rx: 64, ry: 46, bare: false, words: "inside", chars: 14 },
-          { id: "lrclib", x: 82, y: 736, rx: 64, ry: 46, words: "inside", chars: 14 },
-          { id: "redis", x: 34, y: 836, rx: 44, words: "under", bare: true },
-          { id: "postgres", x: 42, y: 966, rx: 40, tall: 46, words: "under", bare: true },
+          { id: "server", x: 226, y: 566, w: 160, h: 668, words: "inside", chars: 15, door: { x: 2, w: 44, h: 58, top: true, quiet: true } },
+          { id: "spotify", x: 72, y: 632, rx: 58, ry: 46, chars: 19 },
+          { id: "lrclib", x: 72, y: 834, rx: 58, ry: 42, chars: 19 },
+          { id: "redis", x: 18, y: 950, rx: 40, words: "above", bare: true },
+          { id: "postgres", x: 28, y: 1124, rx: 38, tall: 46, words: "above", bare: true },
         ],
         lanes: [
-          { ends: ["browser", "server"], from: { side: "bottom", at: 0.694 }, to: { x: 36, y: -68 }, gap: 30, bow: 12, chars: 9 },
-          { ends: ["browser", "server"], via: "side", from: { side: "bottom", at: 0.9 }, to: { side: "top", at: 0.76 }, gap: 26, bow: 10, chars: 9 },
-          { ends: ["server", "spotify"], from: { side: "left", at: 0.092 }, to: { side: "right", at: 0.5 }, gap: 34, bow: 10, chars: 11 },
-          { ends: ["server", "lrclib"], from: { side: "left", at: 0.352 }, to: { side: "right", at: 0.5 }, gap: 34, bow: 10, chars: 11 },
-          { ends: ["server", "redis"], from: { side: "left", at: 0.63 }, to: { side: "right", at: 0.5 }, gap: 34, bow: 10, chars: 11 },
-          { ends: ["server", "postgres"], from: { side: "left", at: 0.89 }, to: { side: "right", at: 0.5 }, gap: 34, bow: 10, chars: 11 },
+          { ends: ["browser", "server"], from: { side: "bottom", at: 0.634 }, to: { x: 24, y: -66 }, gap: 30, bow: 12, chars: 9 },
+          { ends: ["browser", "server"], via: "side", from: { side: "bottom", at: 0.758 }, to: { side: "top", at: 0.4375 }, gap: 22, bow: -8, chars: [7, 6], nudge: [[0, -36], [-7, 0]] },
+          { ends: ["server", "spotify"], from: { side: "left", at: 0.0838 }, to: { side: "right", at: 0.39 }, gap: 34, bow: -10, chars: 12, nudge: [[-7, 2], null] },
+          { ends: ["server", "lrclib"], from: { side: "left", at: 0.4012 }, to: { side: "right", at: 0.5 }, gap: 34, bow: -10, chars: 12, nudge: [[-5, 0], null] },
+          { ends: ["server", "redis"], from: { side: "left", at: 0.6662 }, to: { side: "right", at: 0.85 }, gap: 34, bow: 10, chars: 12, nudge: [null, [6, 0]], stamp: [[98, -12], [92, -12]] },
+          { ends: ["server", "postgres"], from: { side: "left", at: 0.9222 }, to: { side: "right", at: 0.85 }, gap: 34, bow: -10, chars: 12, stamp: [null, [105, -12]] },
         ],
-        threads: [{ ends: ["spotify", "browser"], from: [0, -56], to: [68, 276], pull: [[0, -40], [0, 40]], hue: "green", says: "the sound never passes my server", chars: 15, note: [92, -94], music: true }],
+        threads: [{ ends: ["spotify", "browser"], from: [-18, -54], to: [40, 276], pull: [[0, -40], [0, 40]], hue: "green", says: "the sound never passes my server", chars: 15, note: [76, -98], music: true }],
+        asides: [{ x: 90, y: 456, text: ONE_DOOR, chars: 13, hue: "rose" }],
       },
       // The small drawing for the design page: names only, and the first journey.
       mini: {
@@ -580,7 +585,7 @@ export const punkroseSystem: SystemStudy = {
       "quick to a press",
       "careful with Spotify's limit",
       "honest when a part is gone",
-      "light on data about people: a key name in Redis carries only the hash of a token or of a person's id",
+      "light on data about people: no token and no person's id stands in the name of a Redis key, only a hash of it",
     ],
     not: ["store or send music: the sound goes from Spotify to the browser"],
   },
@@ -606,7 +611,7 @@ export const punkroseSystem: SystemStudy = {
   tables: {
     hand: "the tables",
     heading: "Two tables in Postgres",
-    say: "Postgres holds what must not be lost: the memory cards and the lyrics. Drizzle describes both tables in one file.",
+    say: "Postgres holds what should stay: the memory cards and the saved lyrics. Drizzle describes both tables in one file.",
     tables: [
       {
         name: "memories",
@@ -766,7 +771,7 @@ export const punkroseSystem: SystemStudy = {
     ],
     tagsNote: "All four cookies are httpOnly, SameSite=Lax, and Secure on the live site.",
     price:
-      "The price: the access token does reach the page, because the Web Playback SDK needs it to play sound. The refresh token never does. So the worst leak lasts an hour, not a month.",
+      "The price: the access token does reach the page, because the Web Playback SDK needs it to play sound. The refresh token never does. So a stolen one works for an hour, not for a month.",
     refresh: {
       title: "One refresh at a time",
       text: "Two tabs that refresh together can use up each other's token. So only one route refreshes: when it is asked and the token has 60 seconds or less left. In the browser there is one shared promise for each tab and one lock over all tabs. A tab that comes too late waits 600 ms and asks once more: by then the winner's cookie is set.",
@@ -1206,7 +1211,7 @@ return { 1, 0, appCount + 1, userCount + 1, '' }`,
 
   safety: {
     hand: "safety, short",
-    heading: "Four things I closed",
+    heading: "Four doors I keep shut",
     items: [
       {
         text: "The colour route fetched any address it was given. Now it takes only https pictures on four image hosts of Spotify, and picture files of the app itself: 5 seconds, 5 MB, at most 3 redirects, and each one is checked.",

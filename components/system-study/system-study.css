@@ -299,6 +299,7 @@ p.sy-receipt-source {
    chapters is too much between an opening and its own drawing: most of it is taken back here. */
 .sy-board-row {
   margin-top: calc(clamp(84px, 11vw, 176px) * -1 + clamp(30px, 3.6vw, 52px));
+  scroll-margin-top: 96px;
 }
 
 /* A page that opens with its board: nothing stands over it. */
