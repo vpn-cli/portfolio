@@ -1,0 +1,183 @@
+/* The live drawing of StreamMart, "Pull the plug" (live/stream-mart.tsx): where its buttons, its two sheets and
+   its written list stand. The pens and the writing come from board/board.css, the buttons from blocks/blocks.css.
+
+   What moves: opacity and transform, and only when motion is welcome. */
+
+.lv-plug {
+  container-type: inline-size;
+}
+
+.lv-plug-in {
+  display: grid;
+  gap: 18px;
+}
+
+.lv-plug-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.lv-plug-word {
+  margin: 0 4px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--bd-rose);
+}
+
+/* In a narrow frame a button carries only its letter: the same letter stands at its plug, and its name in the list */
+@container (max-width: 559px) {
+  .lv-plug-keys {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .lv-plug-keys .lv-plug-word {
+    grid-column: 1 / -1;
+  }
+
+  .lv-plug-keys .bk-chip {
+    justify-content: center;
+    padding-inline: 4px;
+  }
+
+  .lv-plug-keys .bk-chip-n {
+    font-size: 17px;
+    font-weight: 700;
+    color: inherit;
+  }
+
+  .lv-plug-name {
+    display: none;
+  }
+}
+
+/* Two sheets of the same drawing: the tall one for a narrow frame, the wide one where there is room for it */
+.lv-plug-draw[data-kind="tall"] {
+  justify-self: center;
+  max-width: 440px;
+}
+
+.lv-plug-draw[data-kind="wide"] {
+  display: none;
+}
+
+@container (min-width: 800px) {
+  .lv-plug-draw[data-kind="wide"] {
+    display: block;
+  }
+
+  .lv-plug-draw[data-kind="tall"] {
+    display: none;
+  }
+}
+
+/* The same five stories in words */
+.lv-plug-words {
+  display: grid;
+  gap: 8px;
+}
+
+.lv-plug-words ol {
+  display: grid;
+  gap: 9px 44px;
+  margin: 0;
+  padding-left: 1.5em;
+  list-style: lower-alpha;
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--bd-ink-2);
+}
+
+@container (min-width: 800px) {
+  .lv-plug-words ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lv-plug-words li::marker {
+  font-weight: 700;
+  color: var(--bd-rose);
+}
+
+.lv-plug-words b {
+  font-weight: 700;
+  color: var(--bd-ink);
+}
+
+/* The chosen place: its story in full ink, and its name under the marker of the pressed button */
+.lv-plug-words li[data-on] {
+  color: var(--bd-ink);
+}
+
+.lv-plug-words li[data-on] b {
+  border-radius: 3px;
+  background-color: var(--bd-yellow-soft);
+  box-shadow: 0 0 0 3px var(--bd-yellow-soft);
+}
+
+/* The writing in the drawing */
+.lv-plug-draw .lv-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.lv-plug-draw .lv-lab {
+  font-size: 16px;
+}
+
+.lv-plug-draw .lv-num {
+  font-size: 15px;
+  font-weight: 700;
+  stroke-width: 4px;
+}
+
+.lv-plug-draw .lv-let {
+  font-size: 15.5px;
+  font-weight: 700;
+  fill: var(--bd-rose);
+}
+
+.lv-plug-draw .lv-small {
+  font-size: 14.5px;
+  fill: var(--bd-ink-2);
+}
+
+.lv-plug-draw .lv-two {
+  font-size: 14.5px;
+  font-weight: 700;
+  fill: var(--bd-red);
+}
+
+/* What never happens, and the places that were not chosen, step back */
+.lv-plug-draw [data-off] {
+  opacity: 0.3;
+}
+
+/* A pulled plug hangs beside its socket */
+.lv-plug-draw .lv-pin {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+
+.lv-plug-draw .lv-pin[data-out] {
+  transform: translate(-6px, -7px) rotate(-24deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lv-plug-draw [data-in] {
+    animation: bd-rise 0.4s var(--d, 0s) cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .lv-plug-draw .lv-pin {
+    transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .lv-plug-draw .lv-fade {
+    transition: opacity 0.3s linear;
+  }
+}
