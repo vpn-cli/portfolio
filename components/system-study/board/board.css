@@ -547,7 +547,7 @@ html.dark .bd {
    While the board passes the top of the window it stays in view, under the page's bar (--bd-under: how far from the top). */
 .bd-tools {
   position: sticky;
-  top: var(--bd-under, 94px);
+  top: var(--bd-under, 98px);
   width: fit-content;
   max-width: calc(100% - 24px);
   margin: 30px auto -84px;
