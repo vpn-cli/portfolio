@@ -268,24 +268,29 @@ function Scene({ board, plan, places, journey, uid, state, run, onThingDown }: S
   );
 }
 
-/** The small board for another page: the same drawing, calm, with the first journey on it. Nothing to press. */
-export function MiniBoard({ board }: { board: BoardData }) {
+/** A board that only stands there: one arrangement and one journey, all drawn. Nothing to press, nothing that moves. */
+export function StillBoard({ board, kind = "mini", journey }: { board: BoardData; kind?: Kind; journey?: BoardJourney }) {
   const id = useId();
   const uid = plainId(id);
-  const plan = useMemo(() => arrange(board, "mini"), [board]);
+  const plan = useMemo(() => arrange(board, kind), [board, kind]);
   const places = useMemo(() => placesOf(plan, {}), [plan]);
   return (
-    <div className={`bd bd-mini ${boardHand.variable}`}>
+    <div className={`bd bd-still ${boardHand.variable}`} data-kind={plan.kind}>
       <svg className="bd-svg" data-kind={plan.kind} viewBox={`0 0 ${plan.w} ${plan.h}`} role="img" aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`}>
         <title id={`${id}-t`}>{board.title}</title>
         <desc id={`${id}-d`}>{board.describes}</desc>
         <defs>
           <Shapes plan={plan} uid={uid} />
         </defs>
-        <Scene board={board} plan={plan} places={places} journey={board.journeys[0]} uid={uid} state="still" run={0} />
+        <Scene board={board} plan={plan} places={places} journey={journey ?? board.journeys[0]} uid={uid} state="still" run={0} />
       </svg>
     </div>
   );
+}
+
+/** The small board for another page: the same drawing, calm, with the first journey on it. */
+export function MiniBoard({ board }: { board: BoardData }) {
+  return <StillBoard board={board} kind="mini" />;
 }
 
 interface View {
@@ -575,10 +580,15 @@ export function Board({ board, journey, onChoose }: { board: BoardData; journey:
     </svg>
   );
 
+  // A narrow board keeps room for its tall arrangement, so the page does not jump when it arrives.
+  const tallShape = board.tall ? ({ "--bd-tall": `${board.tall.w} / ${board.tall.h}`, "--bd-tall-w": `${Math.round(board.tall.w * 1.5)}px` } as CSSProperties) : undefined;
+
   if (!ready) {
     return (
       <div ref={boardRef} className={`bd ${boardHand.variable}`} data-kind={plan.kind}>
-        <div className="bd-view">{scene}</div>
+        <div className="bd-view" data-tall={board.tall ? "" : undefined} style={tallShape}>
+          {scene}
+        </div>
       </div>
     );
   }
@@ -604,7 +614,9 @@ export function Board({ board, journey, onChoose }: { board: BoardData; journey:
         </button>
       </div>
 
-      <div className="bd-view">{scene}</div>
+      <div className="bd-view" data-tall={board.tall ? "" : undefined} style={tallShape}>
+        {scene}
+      </div>
 
       <div className="bd-zoom" role="group" aria-label="Zoom">
         <button type="button" aria-label="Zoom out" disabled={view.z <= MIN_ZOOM + 0.001} onClick={() => zoomAt(1 / 1.25)}>

@@ -30,6 +30,7 @@
   --bd-rose-wash: oklch(0.94 0.04 352);
   position: relative;
   overflow: hidden;
+  container: bd / inline-size;
   border-radius: clamp(16px, 1.7vw, 24px);
   background-color: var(--bd-ground);
   box-shadow:
@@ -223,7 +224,15 @@ html.dark .bd {
 }
 
 .bd-svg[data-kind="tall"] .wt {
-  font-size: 23px;
+  font-size: 22px;
+}
+
+.bd-svg[data-kind="mini"] text {
+  font-size: 16px;
+}
+
+.bd-svg[data-kind="mini"] .wt {
+  font-size: 21px;
 }
 
 .bd-svg[data-kind="tall"] .wo,
@@ -613,7 +622,51 @@ html.dark .bd {
   background-color: var(--bd-hover);
 }
 
-/* The small board on the design page: nothing to press, nothing that moves. */
-.bd-mini {
+/* A board that only stands there: nothing to press, nothing that moves. */
+.bd-still {
   pointer-events: none;
+}
+
+/* ━━━ A narrow board: the tall arrangement, the buttons over it and the zoom under it ━━━ */
+@container bd (max-width: 899px) {
+  .bd-view[data-tall] {
+    aspect-ratio: var(--bd-tall);
+    max-width: var(--bd-tall-w);
+    margin-inline: auto;
+  }
+
+  .bd-tools {
+    position: static;
+    flex-wrap: wrap;
+    max-width: none;
+    margin: 10px 10px 0;
+    translate: none;
+  }
+
+  .bd-tools .bd-rule {
+    display: none;
+  }
+
+  .bd-zoom {
+    position: static;
+    width: fit-content;
+    margin: 0 10px 12px;
+  }
+
+  .bd-hint {
+    display: none;
+  }
+}
+
+/* Without its code the board can't choose the tall arrangement: the wide one can be pushed sideways. */
+@media (scripting: none) {
+  .bd-view[data-tall] {
+    aspect-ratio: auto;
+    max-width: none;
+    overflow-x: auto;
+  }
+
+  .bd-view[data-tall] .bd-svg {
+    min-width: 1040px;
+  }
 }
