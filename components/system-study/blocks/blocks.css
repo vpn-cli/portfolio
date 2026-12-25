@@ -1046,6 +1046,58 @@ ul.bk-filter .bk-mark {
   scroll-margin-top: 96px;
 }
 
+/* A small drawing in the board's pen, on the empty paper beside the heading. Only a wide page has that paper. */
+.sy-half-art {
+  display: none;
+  overflow: visible;
+}
+
+.sy-half-art path {
+  fill: none;
+  stroke: var(--bd-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sy-half-art .thin {
+  stroke-width: 1.4;
+}
+
+.sy-half-art .p { stroke: var(--bd-rose); }
+.sy-half-art .b { stroke: var(--bd-blue); }
+.sy-half-art .y { stroke: var(--bd-yellow); }
+.sy-half-art .soft { stroke-width: 1.5; }
+.sy-half-art .soft.p { stroke: var(--bd-rose-soft); }
+.sy-half-art .soft.b { stroke: var(--bd-blue-soft); }
+.sy-half-art .soft.v { stroke: var(--bd-violet-soft); }
+.sy-half-art .soft.y { stroke: var(--bd-yellow-soft); }
+
+.sy-half-art .ground {
+  fill: var(--cs-sheet, var(--bd-ground));
+}
+
+@media (min-width: 1100px) {
+  .sy-half {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(32px, 5vw, 96px);
+  }
+
+  .sy-half > :not(.sy-half-art) {
+    grid-column: 1;
+  }
+
+  .sy-half-art {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+    width: clamp(250px, 23vw, 340px);
+    margin-right: clamp(24px, 7vw, 120px);
+    rotate: -1.5deg;
+  }
+}
+
 .sy-half[data-half="low"] {
   padding-top: clamp(44px, 6vw, 96px);
   border-top: 2.5px dashed var(--sy-line);

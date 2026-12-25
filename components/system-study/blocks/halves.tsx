@@ -4,6 +4,7 @@ import type { MouseEvent } from "react";
 import { ArrowDown } from "lucide-react";
 import { useLenisInstance, LENIS_EXPO_EASING } from "@/components/motion/SmoothScrollProvider";
 import type { Half } from "../types";
+import { HalfArt } from "./HalfArt";
 
 /** The two halves of a system page: their anchors, their names, and the words they have when a page gives none. */
 export const HALVES = {
@@ -50,6 +51,7 @@ export function HalfHead({ name, ask }: { name: HalfName; ask?: string }) {
       <p className="cs-hand">{half.count}</p>
       <h2 className="sy-half-word">{half.word}</h2>
       <p className="sy-half-ask">{ask ?? half.ask}</p>
+      <HalfArt name={name} />
     </header>
   );
 }
