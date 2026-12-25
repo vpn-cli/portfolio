@@ -48,6 +48,7 @@ const WANT = {
   cloudflare: "siCloudflare",
   render: "siRender",
   railway: "siRailway",
+  nginx: "siNginx",
 };
 
 // ---- a small seeded random number, the same every time the script runs ----
