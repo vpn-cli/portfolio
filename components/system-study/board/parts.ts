@@ -214,8 +214,9 @@ export function asideArt(text: string, chars: number, hue: Hue, type: Type, to?:
   const lines = wrap(text, chars);
   k.words.push({ x: 0, y: 0, lines, c: `wo${PEN[hue]}` });
   if (fence) {
-    // Two rails, and a post across them every few steps.
-    const from: Pt = [0, fence[1] < 0 ? -type.lead - 8 : (lines.length - 1) * (type.lead + 1) + 14];
+    // Two rails, and a post across them every few steps. A post stands 11 over the middle of the rails,
+    // so the fence starts far enough from the words to leave paper between them.
+    const from: Pt = [0, fence[1] < 0 ? -type.lead - 18 : (lines.length - 1) * (type.lead + 1) + 24];
     const dx = fence[0] - from[0];
     const dy = fence[1] - from[1];
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
