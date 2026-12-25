@@ -20,7 +20,7 @@ const FLOW_STEPS = [
     title: "Keep-alive gateway",
     owner: "api-gateway",
     code: "POST /api/payment",
-    tech: "Express 5, strict JWT",
+    tech: "Express 4, strict JWT",
     description:
       "API Gateway enforces a 32+ char JWT_SECRET and proxies checkouts over HTTP keep-alive.",
   },
@@ -40,7 +40,7 @@ const FLOW_STEPS = [
     code: "FOR UPDATE SKIP LOCKED",
     tech: "Batched KafkaJS, topic payment-successful",
     description:
-      "The relay claims 50 rows lock-free, batch-publishes to KRaft Kafka, and prunes old rows.",
+      "The relay claims 50 rows that no other relay holds, batch-publishes to KRaft Kafka, and prunes old rows.",
   },
   {
     id: "consumers",

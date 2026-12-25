@@ -1298,19 +1298,19 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
         value: "320/s",
         label: "Completed checkouts (100 VUs, local)",
         howMeasured:
-          "README.md, final pipeline (eachBatch in the order, email and analytic services, batched relays): 3-run mean of 319.53/s at 100 VUs with all three services drained to lag 0, up 6.6× from 48.42/s baseline_consumer.",
+          "README.md, final pipeline (eachBatch in the order, email and analytic services, batched relays): 3-run mean of 319.53/s at 100 VUs with all three services drained to lag 0, up 6.6× from 48.42/s baseline_consumer (the older run counted only the order service).",
       },
       {
         value: "0 msgs",
         label: "Full-pipeline lag @ 30s",
         howMeasured:
-          "README.md & PHASE1-BENCHMARKS.md: Order, Email, and Analytic consumer lag @ 30s dropped from 7,420 / 5,050 / 20,480 msgs to 0 msgs (0.00s catch-up) at 100 VUs.",
+          "README.md & PHASE1-BENCHMARKS.md: Order, Email, and Analytic consumer lag @ 30s dropped from 7,420 / 5,050 / 20,480 msgs (from two separate runs before the change) to 0 msgs (0.00s catch-up) at 100 VUs.",
       },
       {
         value: "500 / 500",
-        label: "Kafka outage zero-loss recovery",
+        label: "Checkouts kept through a Kafka outage",
         howMeasured:
-          "scripts/test-outbox-outage.js (CI): 500 checkouts returned HTTP 200 in 2.21s while Kafka was stopped; 500/500 orders fulfilled in 31.1s after restart with 0 duplicates.",
+          "scripts/test-outbox-outage.js on my laptop: 500 checkouts returned HTTP 200 in 2.21s while Kafka was stopped; 500/500 orders fulfilled in 31.1s after restart with 0 duplicates. The same script runs in CI as pass or fail.",
       },
     ],
     situation: {
@@ -1339,7 +1339,7 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
           title: "Poison-Pill & Crash Fault Isolation",
           target: "4 automated CI fault tests",
           detail:
-            "Roll back failed batches cleanly, replay 1-by-1 in offset order, route only poison payloads to payment-successful.DLQ after 3 retries, and survive mid-batch SIGKILL.",
+            "Roll back failed batches cleanly, replay 1-by-1 in offset order, route only poison payloads to payment-successful.DLQ after 3 tries, and survive mid-batch SIGKILL.",
         },
         {
           title: "Ingress Keep-Alive & Split Health",
@@ -1522,7 +1522,7 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
             stage: "2. Batch Commit",
             component: "db.transaction() (1 per batch)",
             mechanism: "Bulk INSERT orders + processed_events + outbox_events",
-            guarantee: "48 → 320 completed checkouts/s, per-user FIFO preserved",
+            guarantee: "48 → 320 completed checkouts/s",
             highlight: true,
           },
           {
@@ -1535,7 +1535,7 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
           {
             stage: "4. DLQ Isolation",
             component: "payment-successful.DLQ",
-            mechanism: "After 3 retries, sends only poison payload with error headers",
+            mechanism: "After 3 tries, sends only poison payload with error headers",
             guarantee: "Follow-up msg #51 processes; Kafka lag = 0",
           },
         ],
@@ -1594,15 +1594,15 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
         ],
       },
     },
-    architectureClaim: "SKIP LOCKED relays and eachBatch consumers guarantee zero-loss throughput",
+    architectureClaim: "SKIP LOCKED relays and eachBatch consumers carry each checkout to its order, also after a crash",
     architectureText:
-      "API Gateway validates JWTs over keep-alive connections into Payment Service, which commits payments and outbox rows atomically. SKIP LOCKED relays batch-publish to KRaft Kafka, feeding idempotent eachBatch consumers with DLQ isolation.",
+      "API Gateway validates JWTs over keep-alive connections into Payment Service, which commits payments and outbox rows atomically. SKIP LOCKED relays batch-publish to KRaft Kafka, feeding idempotent eachBatch consumers. The order service puts bad messages into a dead-letter topic.",
     architectureNodes: [
       {
         id: "gateway",
         title: "Keep-Alive Gateway",
         subtitle: "Port 8085 · Strict JWT",
-        tech: "Express 5 & HTTP Keep-Alive",
+        tech: "Express 4 & HTTP Keep-Alive",
         role: "Enforces 32+ char JWT_SECRET & reuses backend TCP sockets.",
         codeSnippet: {
           filename: "api-gateway/config.js",
@@ -1647,7 +1647,7 @@ await db.transaction(async (tx) => {
         title: "SKIP LOCKED Relay",
         subtitle: "Batched Send & Pruner",
         tech: "FOR UPDATE SKIP LOCKED",
-        role: "Claims 50 rows lock-free, batch-sends to Kafka, prunes old rows.",
+        role: "Claims 50 rows that no other relay holds, batch-sends to Kafka, prunes old rows.",
         codeSnippet: {
           filename: "payment-service/worker.js",
           language: "javascript",
@@ -1662,7 +1662,7 @@ if (process.env.RELAY_BATCH_SEND === "true") {
   }
 }`,
           explanation:
-            "Allows concurrent relay workers without duplicate publishes while topic-scoped partial indexes and pruners bound table growth.",
+            "Two relays never hold the same row at once. After a crash a row can be sent twice, and the readers drop the second one. Topic-scoped partial indexes and pruners bound table growth.",
         },
       },
       {
@@ -1684,7 +1684,7 @@ if (batchFailed) {
   }
 }`,
           explanation:
-            "Preserves per-user FIFO order on 1 partition while raising completed checkouts 6.6× (48 → 320/s) and isolating poison messages.",
+            "Raises completed checkouts 6.6× (48 → 320/s) on 1 partition and isolates poison messages.",
         },
       },
       {
@@ -1711,7 +1711,7 @@ if (batchFailed) {
       {
         chosenOver: "Chose 1-partition eachBatch (1 tx/batch) over 6-partition concurrent eachMessage",
         tradeoffSummary:
-          "375.75/s vs 87.88/s at 100 VUs (order service alone) while preserving strict per-user FIFO order, with batch fallback complexity.",
+          "375.75/s vs 87.88/s at 100 VUs (order service alone). The price: the fallback for a bad batch makes the code more complex.",
         optionsConsidered: [
           "1-partition sequential eachMessage (48.42/s)",
           "6 partitions + partitionsConsumedConcurrently=6 (87.88/s)",
@@ -1729,7 +1729,7 @@ if (batchFailed) {
         optionsConsidered: [
           "Fail and retry entire batch indefinitely (head-of-line blocking)",
           "Skip entire batch on error (data loss)",
-          "Rollback batch → replay 1-by-1 in offset order → DLQ after 3 retries",
+          "Rollback batch → replay 1-by-1 in offset order → DLQ after 3 tries",
         ],
         problemFaced:
           "A single malformed or constraint-violating message inside a 50-message batch rolls back the entire SQL transaction.",
@@ -1788,7 +1788,7 @@ if (batchFailed) {
         title: "API Gateway opened a new TCP socket for every proxied request",
         symptom: "20-VU probe recorded 4,405 TCP ActiveOpens for 4,396 HTTP requests (141.57 opens/s).",
         cause: "Omitting an HTTP Agent in http-proxy-middleware defaulted to agent: false.",
-        fix: "Configured persistent HTTP keep-alive agent, raising 50–100 VU ingress throughput past 370 req/s.",
+        fix: "Configured persistent HTTP keep-alive agent, raising ingress at 50 to 100 VUs to 317 to 327 req/s on its own.",
         // 51cc87c only measured the problem; the keep-alive agent went in with 177b1aa.
         commitHash: "177b1aa",
         commitUrl: "https://github.com/vpn-cli/streammart/commit/177b1aa",
