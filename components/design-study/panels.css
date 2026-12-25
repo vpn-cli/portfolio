@@ -8,12 +8,16 @@
    links) take the album's colours without rules of their own. A sheet is light in both themes, as
    the app is. */
 
-.ds-page .dp-band {
+.ds-page .dp-band,
+.ds-page .dp-band [data-album="rose"] {
   --dp-page: #eedce6;
   --dp-deep: #9b2463;
   --dp-ink: #3e0a24;
   --dp-ring: #d9afc6;
   --dp-shade: 62 10 36;
+}
+
+.ds-page .dp-band {
   --cs-pad: clamp(80px, 7.4vw, 112px);
   --pt-field: var(--dp-page);
   --pt-ink: var(--dp-ink);
@@ -30,7 +34,8 @@
   color-scheme: light;
 }
 
-.ds-page .dp-band[data-album="blue"] {
+.ds-page .dp-band[data-album="blue"],
+.ds-page .dp-band [data-album="blue"] {
   --dp-page: #dbeff6;
   --dp-deep: #49afd6;
   --dp-ink: #0d3b4f;
@@ -38,7 +43,8 @@
   --dp-shade: 13 59 79;
 }
 
-.ds-page .dp-band[data-album="cream"] {
+.ds-page .dp-band[data-album="cream"],
+.ds-page .dp-band [data-album="cream"] {
   --dp-page: #f5e8e1;
   --dp-deep: #d48f66;
   --dp-ink: #532b16;
@@ -46,7 +52,8 @@
   --dp-shade: 83 43 22;
 }
 
-.ds-page .dp-band[data-album="green"] {
+.ds-page .dp-band[data-album="green"],
+.ds-page .dp-band [data-album="green"] {
   --dp-page: #e3f1e7;
   --dp-deep: #70bb85;
   --dp-ink: #1c4429;
@@ -54,7 +61,8 @@
   --dp-shade: 28 68 41;
 }
 
-.ds-page .dp-band[data-album="night"] {
+.ds-page .dp-band[data-album="night"],
+.ds-page .dp-band [data-album="night"] {
   --dp-page: #d7e8f7;
   --dp-deep: #0474d8;
   --dp-ink: #062a4d;
@@ -62,7 +70,8 @@
   --dp-shade: 6 42 77;
 }
 
-.ds-page .dp-band[data-album="yellow"] {
+.ds-page .dp-band[data-album="yellow"],
+.ds-page .dp-band [data-album="yellow"] {
   --dp-page: #f9f3e1;
   --dp-deep: #dfb946;
   --dp-ink: #4e3f10;
@@ -440,5 +449,131 @@
   .dp-colour-glow[data-new],
   .dp-swatch > i > i {
     animation: none;
+  }
+}
+
+/* A handwritten word that says "this row slides". Only where the row does slide. */
+.dp-slide-hint {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  rotate: -2deg;
+  transform-origin: left center;
+}
+
+.dp-slide-hint svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+/* ━━━ 04. One design, six album colours ━━━
+   Six stripes over the whole width of the window. A stripe is measured from its own width (--six):
+   the phone takes 84% of it, every second stripe hangs 0.315 of it lower, and the Homes run off the
+   sheet's lower edge. The stripes reach up behind the headline, to the top of the sheet. */
+.ds-page .dp-six {
+  --six: calc(100vw / 6);
+  padding-bottom: 0;
+  overflow: clip;
+}
+
+.dp-six .dp-wrap {
+  z-index: 1;
+}
+
+.dp-six-top {
+  display: grid;
+  justify-items: start;
+  gap: clamp(10px, 1.5cqi, 20px);
+}
+
+.dp-six .dp-sub {
+  max-width: 32em;
+  font-size: clamp(1.0625rem, 1.75cqi, 1.625rem);
+}
+
+.dp-six-row {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: clamp(26px, 3vw, 48px) calc(var(--cs-gutter) * -1) calc(var(--six) * -0.86);
+  padding: 0;
+  list-style: none;
+}
+
+.dp-six-row > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: calc(var(--six) * 0.1);
+  min-width: 0;
+  padding: 0 8%;
+  color: var(--dp-ink);
+}
+
+.dp-six-row > li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -300vh 0 0;
+  background-color: var(--dp-page);
+}
+
+.dp-six-row > li:nth-child(even) {
+  padding-top: calc(var(--six) * 0.315);
+}
+
+/* The song of the stripe, in the ink of its album. It keeps the height of three lines, so the phones stay in line. */
+.dp-six-song {
+  display: grid;
+  align-content: end;
+  gap: 1px;
+  min-height: 3.5em;
+  margin: 0 0 calc(var(--six) * -0.04);
+  max-width: none;
+  font-size: clamp(0.8125rem, calc(var(--six) * 0.062), 1.125rem);
+  line-height: 1.14;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.dp-six-song b {
+  font-weight: 600;
+}
+
+.dp-six-song span {
+  font-size: 0.86em;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--dp-ink) 76%, var(--dp-page));
+}
+
+@media (max-width: 899px) {
+  .ds-page .dp-six {
+    --six: clamp(236px, 40vw, 330px);
+  }
+
+  .dp-six .dp-slide-hint {
+    display: flex;
+  }
+
+  .dp-six-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--six);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .dp-six-row > li {
+    scroll-snap-align: start;
+  }
+
+  .dp-six-row > li::before {
+    inset: 0;
   }
 }

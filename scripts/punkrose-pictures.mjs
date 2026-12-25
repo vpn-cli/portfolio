@@ -65,6 +65,8 @@ const PICTURES = [
   ["real-green-player", fresh("phone-colour-green-player.png")],
   ["real-night-player", fresh("phone-colour-night-player.png")],
   ["real-yellow-player", fresh("phone-colour-yellow-player.png")],
+  ["real-blue-home", fresh("phone-colour-blue-home.png")],
+  ["real-yellow-home", fresh("phone-colour-yellow-home.png")],
   ["real-cream-home", fresh("phone-colour-cream-home.png")],
   ["real-green-home", fresh("phone-colour-green-home.png")],
   ["real-night-home", fresh("phone-colour-night-home.png")],

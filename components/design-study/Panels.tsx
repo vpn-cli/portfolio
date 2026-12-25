@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
-import type { ActionBlock, DesignStudy } from "@/data/punkrose";
+import type { ActionBlock, AlbumName, DesignStudy } from "@/data/punkrose";
 import { HandArrow } from "@/components/case-study/CaseStudyBits";
 import { trackEvent, getOutboundDestination } from "@/lib/analytics";
 import { ColourNotes } from "./ActionBlocks";
@@ -17,12 +17,10 @@ import "./panels.css";
 type Panels = DesignStudy["panels"];
 type Of<K extends ActionBlock["kind"]> = Extract<ActionBlock, { kind: K }>;
 
-export type Album = "rose" | "blue" | "cream" | "green" | "night" | "yellow";
-
 interface BandProps {
   id: string;
   slug: string;
-  album?: Album;
+  album?: AlbumName;
   /** The heading's id, so the section is named by it. */
   labelledBy: string;
   className?: string;
@@ -197,6 +195,48 @@ export function ColourPanel({ slug, panel, block }: { slug: string; panel: Panel
           <ColourNotes block={block} />
         </div>
       </div>
+    </Band>
+  );
+}
+
+// ━━━ 04. One design, six album colours ━━━
+// Six stripes from one edge of the window to the other, each in the page colour of its album, with the
+// player of that album and its Home under it. Every second stripe hangs lower, and the Homes run off the
+// sheet. On a narrow screen the stripes are a row to slide.
+export function SixPanel({ slug, panel }: { slug: string; panel: Panels["six"] }) {
+  const shots = useMemo(() => panel.stripes.flatMap((stripe) => [stripe.player, stripe.home]), [panel.stripes]);
+  const sizes = "(min-width: 900px) 14vw, (min-width: 600px) 34vw, 200px";
+
+  return (
+    <Band id="albums" slug={slug} album="rose" labelledBy="dp-six-h" className="dp-six">
+      <div className="cs-wrap dp-wrap">
+        <div className="dp-hero dp-six-top">
+          <h2 id="dp-six-h" className="dp-h">
+            {panel.heading}
+          </h2>
+          <p className="dp-sub">{panel.text}</p>
+          <p className="cs-small">{panel.note}</p>
+          <p className="cs-hand dp-slide-hint">
+            <span>six songs: slide the row</span>
+            <HandArrow />
+          </p>
+        </div>
+      </div>
+
+      <PicSet shots={shots}>
+        <ul className="dp-hero dp-six-row">
+          {panel.stripes.map((stripe) => (
+            <li key={stripe.album} data-album={stripe.album}>
+              <p className="dp-six-song">
+                <b>{stripe.song}</b>
+                <span>{stripe.artist}</span>
+              </p>
+              <Pic shot={stripe.player} shape="iphone" sizes={sizes} />
+              <Pic shot={stripe.home} shape="iphone" sizes={sizes} />
+            </li>
+          ))}
+        </ul>
+      </PicSet>
     </Band>
   );
 }

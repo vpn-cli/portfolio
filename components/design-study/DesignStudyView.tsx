@@ -15,7 +15,7 @@ import { Chapter, Fold, HandArrow, Squiggle } from "@/components/case-study/Case
 import { ActionBlocks } from "./ActionBlocks";
 import { Compare } from "./Compare";
 import { fredoka } from "./fredoka";
-import { ColourPanel, IdeaPanel, StartPanel } from "./Panels";
+import { ColourPanel, IdeaPanel, SixPanel, StartPanel } from "./Panels";
 import { Pic, PicSet } from "./Pic";
 import { Pie, PIE_ALBUMS } from "./Pie";
 import { picture } from "./pictures";
@@ -148,20 +148,6 @@ function Screens({ screens }: { screens: DesignStudy["screens"] }) {
         <h2 className="cs-h2">{screens.heading}</h2>
         <p className="cs-say">{screens.say}</p>
       </div>
-
-      <figure className="ds-albums cs-rise" data-watch>
-        <PicSet shots={screens.albums.players.map((player) => player.shot)}>
-          <ul className="ds-albums-row">
-            {screens.albums.players.map(({ label, shot }) => (
-              <li key={shot.name}>
-                <Pic shot={shot} shape="iphone" sizes="(min-width: 1400px) 200px, (min-width: 900px) 15vw, 46vw" />
-                <span className="cs-hand ds-cap">{label}</span>
-              </li>
-            ))}
-          </ul>
-        </PicSet>
-        <figcaption className="cs-small">{screens.albums.caption}</figcaption>
-      </figure>
 
       <PicSet shots={computers}>
         <div className="ds-computers">
@@ -622,6 +608,7 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
 
         {/* ━━━ The choices: coloured sheets in the app's own look, with paper between them ━━━ */}
         <ColourPanel slug={study.slug} panel={study.panels.colour} block={block("colour")} />
+        <SixPanel slug={study.slug} panel={study.panels.six} />
 
         <div className="cs-band cs-paper warm-scope">
           <div className="cs-wrap cs-chapters">

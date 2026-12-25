@@ -34,6 +34,9 @@ export interface Film {
   note?: string;
 }
 
+/** The albums whose page colours the sheets of the study stand on (components/design-study/panels.css). */
+export type AlbumName = "rose" | "blue" | "cream" | "green" | "night" | "yellow";
+
 export interface StudyMetric {
   value: string;
   label: string;
@@ -215,14 +218,19 @@ export interface DesignStudy {
        *  pixels: the page beside the record, the play button, and the darkest part of the words Now Playing. */
       albums: { from: number; name: string; page: string; colour: string; ink: string }[];
     };
+    /** One design in six albums: a stripe for each, with the player and Home of that album. */
+    six: {
+      heading: string;
+      text: string;
+      note: string;
+      stripes: { album: AlbumName; song: string; artist: string; player: Shot; home: Shot }[];
+    };
   };
   /** The plate between the casebook and the result: the same app in four places. */
   screens: {
     hand: string;
     heading: string;
     say: string;
-    /** The big moment: one design in the colours of several albums, side by side. */
-    albums: { players: { label: string; shot: Shot }[]; caption: string };
     computer: { text: string; wide: Shot; more: Shot[]; source: string };
     iphone: { heading: string; text: string; shots: Shot[]; source: string };
     widget: { heading: string; text: string; shots: { label: string; shot: Shot }[]; source: string };
@@ -537,6 +545,103 @@ export const punkrose: DesignStudy = {
         { from: 0.76, name: "blue", page: "#daeef6", colour: "#49afd6", ink: "#093a47" },
         { from: 3.02, name: "yellow", page: "#f8f3e1", colour: "#deb945", ink: "#534617" },
         { from: 5.29, name: "sand", page: "#f0e9e3", colour: "#bc9874", ink: "#40301d" },
+      ],
+    },
+    six: {
+      heading: "One design, six album colours",
+      text: "Nothing here was styled by hand. The same two screens took their colours from six covers in my own playlists.",
+      note: "The app on 25 Dec 2026. The small line of lyrics over each title is sample text.",
+      stripes: [
+        {
+          album: "rose",
+          song: "What Once Was",
+          artist: "Her's",
+          player: own(
+            "real-player",
+            "What Once Was, Her's",
+            "The player with a rose album: the page, the record's deck, the road and the play button are rose."
+          ),
+          home: own(
+            "real-home",
+            "Home, rose album",
+            "Home while What Once Was plays: the page is rose, and the Playing button and the small play buttons on the covers are a deep rose."
+          ),
+        },
+        {
+          album: "cream",
+          song: "Be My Baby",
+          artist: "The Ronettes",
+          player: own(
+            "real-cream-player",
+            "Be My Baby, The Ronettes",
+            "The same player with a cream and brown album: the page is a warm cream and the play button is terracotta."
+          ),
+          home: own(
+            "real-cream-home",
+            "Home, cream album",
+            "Home while Be My Baby plays: the page is a warm cream and the buttons are terracotta."
+          ),
+        },
+        {
+          album: "yellow",
+          song: "Goodbye Yellow Brick Road",
+          artist: "Elton John",
+          player: own(
+            "real-yellow-player",
+            "Goodbye Yellow Brick Road, Elton John",
+            "The same player with a yellow album: the page is pale yellow, the play button is mustard, and the long title takes two lines."
+          ),
+          home: own(
+            "real-yellow-home",
+            "Home, yellow album",
+            "Home while Goodbye Yellow Brick Road plays: the page is pale yellow and the buttons are mustard."
+          ),
+        },
+        {
+          album: "green",
+          song: "green to blue",
+          artist: "daniel.mp3",
+          player: own(
+            "real-green-player",
+            "green to blue, daniel.mp3",
+            "The same player with a dark green album: the page is pale green and the play button is green."
+          ),
+          home: own(
+            "real-green-home",
+            "Home, green album",
+            "Home while a song from a green album plays: the page, the buttons and the small player are green."
+          ),
+        },
+        {
+          album: "blue",
+          song: "Moon (And It Went Like)",
+          artist: "Kid Francescoli",
+          player: own(
+            "real-blue-player",
+            "Moon (And It Went Like), Kid Francescoli",
+            "The same player with a light blue album: everything on the screen is light blue, and the play button is a deeper blue."
+          ),
+          home: own(
+            "real-blue-home",
+            "Home, light blue album",
+            "Home while Moon (And It Went Like) plays: the page is light blue and the buttons are a deeper blue."
+          ),
+        },
+        {
+          album: "night",
+          song: "as the light fades",
+          artist: "a vow",
+          player: own(
+            "real-night-player",
+            "as the light fades, a vow",
+            "The same player with a deep blue album: the page is pale blue and the play button is a strong blue."
+          ),
+          home: own(
+            "real-night-home",
+            "Home, deep blue album",
+            "Home while a song from a deep blue album plays: the page is pale blue and the buttons are a strong blue."
+          ),
+        },
       ],
     },
   },
@@ -1290,61 +1395,8 @@ export const punkrose: DesignStudy = {
 
   screens: {
     hand: "the screens",
-    heading: "One design, six albums, three kinds of screen",
-    say: "Nothing in these six pictures was styled by hand. The same player took its colours from six covers of my own playlists.",
-    albums: {
-      players: [
-        {
-          label: "What Once Was",
-          shot: own(
-            "real-player",
-            "What Once Was, Her's",
-            "The player with a rose album: the page, the record's deck, the road and the play button are rose."
-          ),
-        },
-        {
-          label: "Moon (And It Went Like)",
-          shot: own(
-            "real-blue-player",
-            "Moon (And It Went Like), Kid Francescoli",
-            "The same player with a light blue album: everything on the screen is light blue, and the play button is a deeper blue."
-          ),
-        },
-        {
-          label: "Be My Baby",
-          shot: own(
-            "real-cream-player",
-            "Be My Baby, The Ronettes",
-            "The same player with a cream and brown album: the page is a warm cream and the play button is terracotta."
-          ),
-        },
-        {
-          label: "green to blue",
-          shot: own(
-            "real-green-player",
-            "green to blue, daniel.mp3",
-            "The same player with a dark green album: the page is pale green and the play button is green."
-          ),
-        },
-        {
-          label: "as the light fades",
-          shot: own(
-            "real-night-player",
-            "as the light fades, a vow",
-            "The same player with a deep blue album: the page is pale blue and the play button is a strong blue."
-          ),
-        },
-        {
-          label: "Goodbye Yellow Brick Road",
-          shot: own(
-            "real-yellow-player",
-            "Goodbye Yellow Brick Road, Elton John",
-            "The same player with a yellow album: the page is pale yellow, the play button is mustard, and the long title takes two lines."
-          ),
-        },
-      ],
-      caption: "The player on 25 Dec 2026 with six songs from my own playlists. The small line of lyrics over each title is sample text.",
-    },
+    heading: "The same design on three kinds of screen",
+    say: "A computer, Apple's iPhone simulator, and the iPhone's Home Screen. The layout differs and the materials are the same.",
     computer: {
       text: "The layout differs and the materials are the same. On a computer the player never leaves: it has a column of its own, with the queue under it. The playlists from the phone's menu stand as stickers in the side bar. A phone and a computer read the same styles, not copies of them.",
       wide: own(
