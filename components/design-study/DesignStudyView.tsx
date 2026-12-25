@@ -17,6 +17,7 @@ import { Compare } from "./Compare";
 import { fredoka } from "./fredoka";
 import {
   ColourPanel,
+  DesktopPanel,
   GesturesPanel,
   IdeaPanel,
   JourneyPanel,
@@ -110,48 +111,37 @@ function Shift({ compare }: { compare: DesignStudy["situation"]["compare"] }) {
   );
 }
 
-function Screens({ screens }: { screens: DesignStudy["screens"] }) {
-  const computers = [screens.computer.wide, ...screens.computer.more];
+// More of the computer, on paper: three other pages in the same window. The whole window is the sheet above.
+function ComputerMore({ computer }: { computer: DesignStudy["screens"]["computer"] }) {
   return (
-    <section id="screens" aria-label="The screens" className="ds-plate-inner">
-      <div className="cs-intro ds-plate-intro">
-        <p className="cs-hand">{screens.hand}</p>
-        <h2 className="cs-h2">{screens.heading}</h2>
-        <p className="cs-say">{screens.say}</p>
+    <section id="screens" aria-label="More of the computer" className="cs-block">
+      <div className="cs-intro">
+        <h2 className="cs-h2">{computer.heading}</h2>
+        <p className="cs-say">{computer.text}</p>
       </div>
 
-      <PicSet shots={computers}>
-        <div className="ds-computers">
-        <figure className="ds-wide cs-rise" data-watch>
-          <Pic shot={screens.computer.wide} shape="screen" sizes="(min-width: 1400px) 1320px, 94vw" />
-          <figcaption className="ds-wide-cap">
-            <p className="cs-text">{screens.computer.text}</p>
-            <p className="cs-small">{screens.computer.source}</p>
-          </figcaption>
-        </figure>
-
+      <PicSet shots={computer.more}>
         <div className="ds-trio cs-rise" data-watch>
-          {screens.computer.more.map((shot, at) => (
+          {computer.more.map((shot) => (
             <figure key={shot.name}>
-              <Pic
-                shot={shot}
-                shape="screen"
-                sizes={
-                  at < 3
-                    ? "(min-width: 1400px) 430px, (min-width: 800px) 31vw, 94vw"
-                    : "(min-width: 1400px) 650px, (min-width: 800px) 47vw, 94vw"
-                }
-              />
+              <Pic shot={shot} shape="screen" sizes="(min-width: 1400px) 330px, (min-width: 800px) 26vw, 94vw" />
               <figcaption className="cs-hand ds-cap">{shot.title.replace(" on a computer", "").toLowerCase()}</figcaption>
             </figure>
           ))}
         </div>
-        </div>
       </PicSet>
+      <p className="cs-small">{computer.source}</p>
+    </section>
+  );
+}
 
+// The iPhone: Apple's simulator, and the widget on the Home Screen.
+function IphoneScreens({ screens }: { screens: DesignStudy["screens"] }) {
+  return (
+    <section id="iphone" aria-label="On an iPhone" className="cs-block ds-other">
       <div className="ds-iphone">
         <div className="ds-iphone-words">
-          <h3 className="cs-h2 ds-h2-small">{screens.iphone.heading}</h3>
+          <h2 className="cs-h2 ds-h2-small">{screens.iphone.heading}</h2>
           <p className="cs-text">{screens.iphone.text}</p>
           <p className="cs-small">{screens.iphone.source}</p>
         </div>
@@ -159,7 +149,7 @@ function Screens({ screens }: { screens: DesignStudy["screens"] }) {
           <ul className="ds-phone-wall cs-rise" data-watch>
             {screens.iphone.shots.map((shot) => (
               <li key={shot.name}>
-                <Pic shot={shot} shape="iphone" sizes="(min-width: 1100px) 240px, (min-width: 640px) 30vw, 44vw" />
+                <Pic shot={shot} shape="iphone" sizes="(min-width: 1100px) 200px, (min-width: 640px) 30vw, 44vw" />
               </li>
             ))}
           </ul>
@@ -182,7 +172,7 @@ function Screens({ screens }: { screens: DesignStudy["screens"] }) {
                   className="ds-row-item"
                   style={{ "--ratio": pic ? (pic.width / pic.height).toFixed(4) : 1 } as CSSProperties}
                 >
-                  <Pic shot={shot} shape="crop" sizes="(min-width: 1100px) 330px, (min-width: 700px) 40vw, 86vw" />
+                  <Pic shot={shot} shape="crop" sizes="(min-width: 1100px) 260px, (min-width: 700px) 40vw, 86vw" />
                   <figcaption className="cs-hand ds-cap">{label}</figcaption>
                 </figure>
               );
@@ -191,6 +181,15 @@ function Screens({ screens }: { screens: DesignStudy["screens"] }) {
         </PicSet>
       </div>
     </section>
+  );
+}
+
+/** A band of paper between two coloured sheets. */
+function Paper({ children }: { children: ReactNode }) {
+  return (
+    <div className="cs-band cs-paper warm-scope">
+      <div className="cs-wrap cs-chapters">{children}</div>
+    </div>
   );
 }
 
@@ -314,20 +313,15 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
   const block = <K extends ActionBlock["kind"]>(kind: K) =>
     study.action.find((each) => each.kind === kind) as Extract<ActionBlock, { kind: K }>;
 
-  // The reading parts between two coloured sheets, on paper: one sheet of paper for each of these parts.
-  const paper = (kinds: ActionBlock["kind"][]) => (
-    <div className="cs-band cs-paper warm-scope">
-      <div className="cs-wrap cs-chapters">
-        {study.action
-          .filter((each) => kinds.includes(each.kind))
-          .map((each) => (
-            <Sheet key={each.id} hand={each.hand}>
-              <ActionBlocks blocks={[each]} />
-            </Sheet>
-          ))}
-      </div>
-    </div>
-  );
+  // The reading parts between two coloured sheets: one sheet of paper for each of these parts.
+  const sheets = (kinds: ActionBlock["kind"][]) =>
+    study.action
+      .filter((each) => kinds.includes(each.kind))
+      .map((each) => (
+        <Sheet key={each.id} hand={each.hand}>
+          <ActionBlocks blocks={[each]} />
+        </Sheet>
+      ));
 
   const out = (url: string, label: string, kind: "project_live" | "project_repo") => () =>
     trackEvent("outbound_click", {
@@ -580,18 +574,20 @@ export function DesignStudyView({ study }: { study: DesignStudy }) {
         <MaterialsPanel slug={study.slug} panel={study.panels.materials} block={block("materials")} />
         <PlayerPanel slug={study.slug} panel={study.panels.player} />
 
-        {paper(["choices"])}
+        <Paper>{sheets(["choices"])}</Paper>
         <GesturesPanel slug={study.slug} block={block("gestures")} />
-        {paper(["gestures", "states"])}
+        <Paper>{sheets(["gestures", "states"])}</Paper>
         <JourneyPanel slug={study.slug} panel={study.panels.journey} />
-        {paper(["stickers", "seasons", "faults"])}
-
-        {/* ━━━ A plate between the chapters: the same app in four places, on the app's darkest tone ━━━ */}
-        <div className="cs-band ds-plate" data-project-theme={study.slug} data-tone="deep">
-          <div className="cs-wrap">
-            <Screens screens={study.screens} />
-          </div>
-        </div>
+        <DesktopPanel slug={study.slug} panel={study.panels.desk} />
+        <Paper>
+          <Sheet hand={study.screens.computer.hand}>
+            <ComputerMore computer={study.screens.computer} />
+          </Sheet>
+          {sheets(["stickers", "seasons", "faults"])}
+          <Sheet hand={study.screens.iphone.hand}>
+            <IphoneScreens screens={study.screens} />
+          </Sheet>
+        </Paper>
 
         {/* ━━━ R: the ending, back on the project's colour ━━━ */}
         <div className="cs-band ds-result" data-project-theme={study.slug}>

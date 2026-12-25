@@ -21,7 +21,6 @@
 
 html.dark .ds-page .cs-paper,
 .ds-page .cs-cover,
-.ds-page .ds-plate,
 .ds-page .ds-night {
   --ds-edge: color-mix(in oklch, var(--cs-pop) 26%, transparent);
   --ds-lip: color-mix(in oklch, var(--cs-pop) 38%, transparent);
@@ -1205,53 +1204,7 @@ html.dark .ds-page .ds-wall {
   }
 }
 
-/* ━━━ The plate: the app's darkest tone, for the pictures that need the most room ━━━
-   The tone itself is in components/projects/project-themes.css ([data-tone="deep"]): it is also
-   the ground of both covers and of the card in the Made for fun room. */
-
-.ds-plate-inner {
-  display: grid;
-  gap: clamp(64px, 8vw, 128px);
-}
-
-.ds-plate-intro .cs-h2 {
-  max-width: 17ch;
-  font-size: clamp(2.25rem, 5.2vw, 4.75rem);
-  line-height: 0.98;
-  letter-spacing: -0.044em;
-}
-
-.ds-plate-intro {
-  margin-bottom: calc(clamp(64px, 8vw, 128px) * -0.45);
-}
-
-.ds-computers {
-  display: grid;
-  gap: clamp(22px, 2.6vw, 36px);
-}
-
-.ds-wide {
-  display: grid;
-  gap: 20px;
-}
-
-.ds-wide-cap {
-  display: grid;
-  gap: 10px 48px;
-}
-
-.ds-wide-cap .cs-text {
-  max-width: 70ch;
-  font-size: clamp(1rem, 1.2vw, 1.125rem);
-}
-
-@media (min-width: 900px) {
-  .ds-wide-cap {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-
+/* ━━━ The other screens, on paper: more of the computer, the iPhone simulator, the widget ━━━ */
 .ds-trio {
   display: grid;
   gap: 24px 18px;
@@ -1263,19 +1216,14 @@ html.dark .ds-page .ds-wall {
   min-width: 0;
 }
 
-/* Three in a row, then two larger ones under them. */
 @media (min-width: 800px) {
   .ds-trio {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .ds-trio figure {
-    grid-column: span 2;
-  }
-
-  .ds-trio figure:nth-child(n + 4) {
-    grid-column: span 3;
-  }
+.ds-other {
+  gap: clamp(56px, 7vw, 96px);
 }
 
 .ds-iphone,

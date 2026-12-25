@@ -256,14 +256,21 @@ export interface DesignStudy {
       }[];
       source: string;
     };
+    /** One computer window, cut by two slanted lines into three albums. A press shows one album whole. */
+    desk: {
+      heading: string;
+      text: string;
+      /** A handwritten line beside the three album buttons. */
+      hint: string;
+      /** The whole cut picture in words, for a screen reader. */
+      alt: string;
+      cuts: { album: AlbumName; song: string; artist: string; shot: Shot }[];
+    };
   };
-  /** The plate between the casebook and the result: the same app in four places. */
+  /** The reading parts about the other screens, on paper: more of the computer, the iPhone simulator, the widget. */
   screens: {
-    hand: string;
-    heading: string;
-    say: string;
-    computer: { text: string; wide: Shot; more: Shot[]; source: string };
-    iphone: { heading: string; text: string; shots: Shot[]; source: string };
+    computer: { hand: string; heading: string; text: string; more: Shot[]; source: string };
+    iphone: { hand: string; heading: string; text: string; shots: Shot[]; source: string };
     widget: { heading: string; text: string; shots: { label: string; shot: Shot }[]; source: string };
   };
   result: {
@@ -857,6 +864,44 @@ export const punkrose: DesignStudy = {
       ],
       source:
         "All five windows are 1440 x 900 px. I started the old versions again from their commits on 25 Dec 2026 and gave them the same invented songs and covers, so only the design differs. Each change is checked at 1440, 1280 and 1024 px.",
+    },
+    desk: {
+      heading: "On a computer, the player stays",
+      text: "It has a column of its own, with the queue under it. This is one window, cut into three albums.",
+      hint: "press an album: the whole window takes its colour",
+      alt: "Home on a computer at 1440 x 900, cut by two slanted lines into three parts. Each part is the same screen while another album plays: rose on the left with the side bar, light blue in the middle with the playlists, and pale yellow on the right with the player and its record.",
+      cuts: [
+        {
+          album: "rose",
+          song: "What Once Was",
+          artist: "Her's",
+          shot: own(
+            "real-computer-home",
+            "Home on a computer",
+            "Home on a computer at 1440 x 900: a side bar with the pages and a shelf of playlist stickers, a middle column with the current song and playlists, and a player column with the record, the song and the queue."
+          ),
+        },
+        {
+          album: "blue",
+          song: "Moon (And It Went Like)",
+          artist: "Kid Francescoli, Julia Minkin",
+          shot: own(
+            "real-computer-blue",
+            "Home on a computer, blue album",
+            "The same Home on a computer while a song from a light blue album plays: the whole screen is light blue."
+          ),
+        },
+        {
+          album: "yellow",
+          song: "Goodbye Yellow Brick Road",
+          artist: "Elton John",
+          shot: own(
+            "real-computer-yellow",
+            "Home on a computer, yellow album",
+            "The same Home on a computer while a song from a yellow album plays: the whole screen is pale yellow."
+          ),
+        },
+      ],
     },
   },
 
@@ -1491,27 +1536,11 @@ export const punkrose: DesignStudy = {
   ],
 
   screens: {
-    hand: "the screens",
-    heading: "The same design on three kinds of screen",
-    say: "A computer, Apple's iPhone simulator, and the iPhone's Home Screen. The layout differs and the materials are the same.",
     computer: {
-      text: "The layout differs and the materials are the same. On a computer the player never leaves: it has a column of its own, with the queue under it. The playlists from the phone's menu stand as stickers in the side bar. A phone and a computer read the same styles, not copies of them.",
-      wide: own(
-        "real-computer-home",
-        "Home on a computer",
-        "Home on a computer at 1440 x 900: a side bar with the pages and a shelf of playlist stickers, a middle column with the current song and playlists, and a player column with the record, the song and the queue."
-      ),
+      hand: "on a computer",
+      heading: "Three columns, and the same four materials",
+      text: "The layout is the computer's own. The playlists from the phone's menu stand as stickers in the side bar, the page is in the middle, and the player keeps its column on every page. The materials are the phone's. A phone and a computer read the same styles, not copies of them.",
       more: [
-        own(
-          "real-computer-blue",
-          "Home on a computer, blue album",
-          "The same Home on a computer while a song from a light blue album plays: the whole screen is light blue."
-        ),
-        own(
-          "real-computer-yellow",
-          "Home on a computer, yellow album",
-          "The same Home on a computer while a song from a yellow album plays: the whole screen is pale yellow."
-        ),
         ownText(
           "real-computer-memories",
           "Memories on a computer",
@@ -1533,6 +1562,7 @@ export const punkrose: DesignStudy = {
         "The app on 25 Dec 2026 at 1440 x 900, with my own playlists. The lyrics and the notes on the memory cards are sample text.",
     },
     iphone: {
+      hand: "on an iPhone",
       heading: "On an iPhone that I do not have",
       text: "I have an Android phone and I work on a Windows PC, so I had never seen the app on an iPhone. A job on a Mac at GitHub starts Apple's iPhone simulator, opens the app in a frame of its own, and takes a picture of each screen: 17 screens, six Christmas screens and four New Year screens in one run. The rounded corners, the camera and the bar at the bottom change what fits. The simulator also showed two faults that no other test had shown: coloured strips above and under the first screen, and a cut title in the widget.",
       shots: [

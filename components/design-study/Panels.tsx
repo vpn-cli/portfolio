@@ -507,3 +507,102 @@ export function JourneyPanel({ slug, panel }: { slug: string; panel: Panels["jou
     </Band>
   );
 }
+
+// ━━━ 09. On a computer, the player stays ━━━
+// One computer window, cut by two slanted lines into three albums, on a ground that is cut the same way.
+// A press on an album shows the whole window, and the whole sheet, in that album. A second press cuts it again.
+type Look = AlbumName | "all";
+type Cuts = Panels["desk"]["cuts"];
+
+/** The window in one look: the three cuts, or one album whole. The first picture is whole, the others are cut over it. */
+function DeskWindow({ look, cuts, fresh }: { look: Look; cuts: Cuts; fresh?: boolean }) {
+  const shown = look === "all" ? cuts : cuts.filter((cut) => cut.album === look);
+  return (
+    <span className="dp-desk-layer" data-new={fresh || undefined}>
+      {shown.map((cut, at) => {
+        const pic = picture(cut.shot.name);
+        if (!pic) return null;
+        return (
+          // eslint-disable-next-line @next/next/no-img-element -- the copies are made ahead by scripts/punkrose-pictures.mjs
+          <img
+            key={cut.album}
+            data-cut={look === "all" ? at : undefined}
+            src={pic.src}
+            srcSet={pic.srcSet}
+            sizes="(min-width: 1400px) 1250px, 94vw"
+            width={pic.width}
+            height={pic.height}
+            alt=""
+            decoding="sync"
+            draggable={false}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+/** The ground behind the window: three slanted stripes that go on where the cuts of the window end, or one album. */
+function DeskGround({ look, cuts, fresh }: { look: Look; cuts: Cuts; fresh?: boolean }) {
+  return (
+    <i className="dp-desk-ground" data-album={look === "all" ? cuts[0].album : look} data-new={fresh || undefined}>
+      {look === "all" && cuts.slice(1).map((cut) => <i key={cut.album} data-album={cut.album} />)}
+    </i>
+  );
+}
+
+export function DesktopPanel({ slug, panel }: { slug: string; panel: Panels["desk"] }) {
+  const [look, setLook] = useState<{ now: Look; was: Look; turn: number }>({ now: "all", was: "all", turn: 0 });
+  const press = (album: AlbumName) =>
+    setLook((last) => ({ now: last.now === album ? "all" : album, was: last.now, turn: last.turn + 1 }));
+  const whole = panel.cuts.find((cut) => cut.album === look.now);
+
+  return (
+    <Band
+      id="desktop"
+      slug={slug}
+      album={look.now === "all" ? "rose" : look.now}
+      labelledBy="dp-desk-h"
+      className="dp-desk"
+    >
+      <div className="cs-wrap dp-wrap">
+        <div className="dp-hero dp-desk-hero">
+          <h2 id="dp-desk-h" className="dp-h">
+            {panel.heading}
+          </h2>
+
+          <div className="dp-desk-stage">
+            <span aria-hidden="true">
+              <DeskGround look={look.was} cuts={panel.cuts} />
+              <DeskGround key={look.turn} look={look.now} cuts={panel.cuts} fresh={look.turn > 0} />
+            </span>
+            <div className="dp-screen dp-desk-screen" role="img" aria-label={whole ? whole.shot.alt : panel.alt}>
+              <DeskWindow look={look.was} cuts={panel.cuts} />
+              <DeskWindow key={look.turn} look={look.now} cuts={panel.cuts} fresh={look.turn > 0} />
+            </div>
+          </div>
+
+          <div className="dp-desk-foot">
+            <p className="dp-sub">{panel.text}</p>
+            <div className="dp-desk-pick">
+              <ul className="dp-desk-albums">
+                {panel.cuts.map((cut) => (
+                  <li key={cut.album} data-album={cut.album}>
+                    <button type="button" aria-pressed={look.now === cut.album} onClick={() => press(cut.album)}>
+                      <i aria-hidden="true" />
+                      <span>
+                        <b>{cut.song}</b>
+                        <span>{cut.artist}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="cs-hand dp-desk-hint">{panel.hint}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Band>
+  );
+}

@@ -1232,3 +1232,190 @@
     scroll-snap-align: start;
   }
 }
+
+/* ━━━ 09. On a computer, the player stays ━━━
+   The window is 1440 x 900. Two slanted lines cut it into three albums: the first line goes from 26.77%
+   of its upper edge to 11.15% of its lower edge, the second from 80.73% to 65.1%. The first album lies
+   whole under the others, so no fine line of the ground shows in a cut. The ground is a box around the
+   window, 5 windows wide and 21 high, with the same two lines drawn on through it. */
+.ds-page .dp-desk {
+  overflow: clip;
+}
+
+.dp-desk-hero {
+  display: grid;
+  gap: clamp(26px, 3.4cqi, 50px);
+}
+
+/* The ground lies behind the headline and the window, and over the sheet's own colour. */
+.dp-desk .dp-wrap {
+  isolation: isolate;
+}
+
+.dp-desk-stage {
+  position: relative;
+}
+
+@container dp (min-width: 1100px) {
+  .dp-desk-stage,
+  .dp-desk-foot {
+    margin-right: var(--ds-narrator);
+  }
+}
+
+.dp-desk-ground {
+  position: absolute;
+  z-index: -1;
+  inset: -1000% -200%;
+  background-color: var(--dp-ring);
+  pointer-events: none;
+}
+
+.dp-desk-ground > i {
+  position: absolute;
+  inset: 0;
+  background-color: var(--dp-ring);
+  clip-path: polygon(76.604% 0, 100% 0, 100% 100%, 10.979% 100%);
+}
+
+.dp-desk-ground > i + i {
+  clip-path: polygon(87.396% 0, 100% 0, 100% 100%, 21.771% 100%);
+}
+
+.ds-page .dp-band .dp-desk-screen {
+  position: relative;
+  aspect-ratio: 1440 / 900;
+}
+
+.dp-desk-layer,
+.dp-desk-layer img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dp-desk-layer img[data-cut="1"] {
+  clip-path: polygon(26.771% 0, 100% 0, 100% 100%, 11.146% 100%);
+}
+
+.dp-desk-layer img[data-cut="2"] {
+  clip-path: polygon(80.729% 0, 100% 0, 100% 100%, 65.104% 100%);
+}
+
+/* A new look fades in over the look before. */
+.dp-desk-layer[data-new],
+.dp-desk-ground[data-new] {
+  animation: dp-ground 0.36s linear both;
+}
+
+.dp-desk-foot {
+  display: grid;
+  gap: clamp(18px, 2.2cqi, 28px);
+}
+
+.dp-desk .dp-sub {
+  max-width: 30em;
+  font-size: clamp(1.0625rem, 1.9cqi, 1.75rem);
+}
+
+.dp-desk-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+}
+
+.dp-desk-hint {
+  margin: 0;
+  max-width: none;
+  font-size: 1.375rem;
+  line-height: 1.1;
+  color: var(--dp-ink);
+  rotate: -1.5deg;
+}
+
+.dp-desk-albums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A button of the app: white paper with a thicker lower edge. Pressed, it sits down on its edge. */
+.dp-desk-albums button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 7px 16px 7px 9px;
+  border: 0;
+  border-radius: 999px;
+  background-color: #fff;
+  box-shadow:
+    0 0 0 2px var(--dp-ring),
+    0 4px 0 0 var(--dp-ring);
+  font: inherit;
+  text-align: left;
+  color: var(--dp-ink);
+  cursor: pointer;
+  transition: translate 0.18s var(--cs-out);
+}
+
+.dp-desk-albums button > i {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background-color: var(--dp-deep);
+  box-shadow: 0 0 0 1.5px var(--dp-ring);
+}
+
+.dp-desk-albums button > span {
+  display: grid;
+  gap: 1px;
+  font-size: 0.9375rem;
+  line-height: 1.12;
+}
+
+.dp-desk-albums b {
+  font-weight: 600;
+}
+
+.dp-desk-albums span span {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--dp-ink) 76%, white);
+}
+
+.dp-desk-albums button:hover {
+  translate: 0 -1px;
+}
+
+.dp-desk-albums button[aria-pressed="true"] {
+  translate: 0 3px;
+  background-color: var(--dp-page);
+  box-shadow:
+    0 0 0 2px var(--dp-deep),
+    0 1px 0 0 var(--dp-deep);
+}
+
+.dp-desk-albums button:focus-visible {
+  outline: 3px solid var(--dp-ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-desk-layer[data-new],
+  .dp-desk-ground[data-new] {
+    animation: none;
+  }
+
+  .dp-desk-albums button {
+    transition: none;
+  }
+}
