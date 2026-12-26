@@ -102,28 +102,24 @@ One project stands apart from the four above. It has no brief and no client, and
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 1. Physics-Based Bento Grid (`components/tiles/BentoTile.tsx`)
-- High-frequency pointer-tracked 3D tilt built with `gsap.quickTo` (`rotateX`, `rotateY`, `scale`) for zero-lag 60fps tracking.
-- Specular spotlight illumination dynamically tracks cursor coordinates over Apple continuous squircle borders (`rounded-[32px]`).
-
-### 2. Pin, the Narrator (`components/narrator/` & `components/three/MascotScene.tsx`)
+### 1. Pin, the Narrator (`components/narrator/` & `components/three/MascotScene.tsx`)
 - A 3D robot, built with **React Three Fiber**, that stands in the corner and tells the story of each page as its sections scroll by.
 - Its name and every line live in `content/story.ts`. Each chapter names the section it belongs to, so adding one means adding a line there.
 - Visitors can go on to the next chapter, have the story read aloud (browser speech synthesis, off by default) or stop it; the choice to stop is remembered.
 - Pin can be patted, flung and woken up. Without WebGL a drawing takes its place.
 
-### 3. Interactive Systems Workbench (`app/about/page.tsx` & `components/about/`)
+### 2. Interactive Systems Workbench (`app/about/page.tsx` & `components/about/`)
 - Embedded telemetry simulators allowing visitors to test and inspect backend mechanics directly in the browser:
   - **Kafka Outbox:** Visualizes ACID database commits, Debezium CDC polling, topic partitioning, and consumer acknowledgments.
   - **AST Parser:** Visualizes streaming prompt ingestion, Zod schema validation, and safe component tree compilation.
   - **WebSocket Gateway:** Demonstrates client connection upgrade handshakes, Arcjet rate limiting, room subscriptions, and broadcast fanout.
 
-### 4. Cinematic Motion Choreography & Transitions
+### 3. Cinematic Motion Choreography & Transitions
 - **Character & Line Masking:** SplitText typography reveals using custom `"apple-spring"` bezier easing (`cubic-bezier(0.16, 1, 0.3, 1)`).
 - **Lenis Velocity Marquee:** Continuously synchronizes tech stack marquee speed with the user's scroll inertia, pausing on pointer hover.
 - **Route Portal Transitions:** Dynamic geometric clip-path wipes between pages to eliminate jarring layout shifts.
 
-### 5. Accessibility & Reduced Motion
+### 4. Accessibility & Reduced Motion
 - Full compliance with **WCAG 2.1 AA** standards (color contrast ratios, accessible ARIA labeling, logical heading hierarchy, and keyboard focus rings).
 - Strictly honors `(prefers-reduced-motion: reduce)` across all GSAP timelines, Lenis smooth scrolling, Three.js animations, and 3D tilt effects.
 
@@ -146,10 +142,9 @@ portfolio/
 │   ├── case-study/             # Case study view, hero clips, architecture diagrams, bugs
 │   ├── design-study/           # The design case study: pictures, films, comparisons
 │   ├── fun/                    # The "Made for fun" room on the home page and on /projects
-│   ├── motion/                 # BentoGrid, CustomCursor, Lenis provider, RouteTransition
-│   ├── stageshow/              # Frame, browser chrome, and screen preview wrappers
-│   ├── three/                  # Three.js canvas, prism shaders, and the mascot
-│   └── tiles/                  # Individual Bento Grid tile components
+│   ├── motion/                 # Intro, route transition, scroll reveal, smooth scroll and theme
+│   ├── system-study/           # The system pages: the whiteboard, its blocks and the live drawings
+│   └── three/                  # The 3D mascot
 ├── content/
 │   └── site.ts                 # Centralized profile, experience, stack, and resource data
 ├── data/
