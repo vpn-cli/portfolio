@@ -17,7 +17,6 @@ import { chromium } from "playwright-core";
 const ROOT = process.cwd();
 const FILM = "/scripts/streammart-film/film.html";
 const OUT_DIR = path.join(ROOT, "public/projects/stream-mart");
-const VID_DIR = path.join(ROOT, "public/videos/stream-mart");
 const TMP = path.join(os.tmpdir(), "streammart-film");
 const FPS = 30;
 // The film is laid out at 1440x900 and captured at 4/3 scale: 1920x1200.
@@ -97,7 +96,6 @@ await browser.close();
 server.close();
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
-fs.mkdirSync(VID_DIR, { recursive: true });
 const input = ["-framerate", String(FPS), "-i", path.join(frames, "f-%05d.png")];
 // Flat colour and slow moves: tagged BT.709 so the panel tone matches the page around it.
 const colour = ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
@@ -106,14 +104,10 @@ const webm = path.join(OUT_DIR, "stream-mart-demo.webm");
 ffmpeg(...input, "-an", ...colour, "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-movflags", "+faststart", mp4);
 ffmpeg(...input, "-an", ...colour, "-c:v", "libvpx-vp9", "-crf", "38", "-b:v", "0", "-row-mt", "1", webm);
 
-// Stills, all from the film's closing frame: the clip's poster, the home page card and the project image.
+// Stills, all from the film's closing frame: the clip's poster and the project image.
 const poster = path.join(OUT_DIR, "stream-mart-demo-poster.webp");
 ffmpeg("-i", posterPng, "-q:v", "90", poster);
-ffmpeg("-i", posterPng, "-vf", "scale=1600:1000", "-q:v", "90", path.join(ROOT, "public/projects/teaser-stream-mart.webp"));
 ffmpeg("-i", posterPng, "-vf", "scale=1600:1000", path.join(ROOT, "public/projects/stream-mart.png"));
-fs.copyFileSync(mp4, path.join(VID_DIR, "brag.mp4"));
-fs.copyFileSync(webm, path.join(VID_DIR, "brag.webm"));
-ffmpeg("-i", posterPng, "-vf", "scale=1440:900", "-q:v", "3", path.join(VID_DIR, "brag.jpg"));
 
 const kb = (file) => `${Math.round(fs.statSync(file).size / 1024)} KB`;
 console.log(`StreamMart film: ${film.duration}s, ${total} frames. mp4 ${kb(mp4)}, webm ${kb(webm)}, poster ${kb(poster)}`);

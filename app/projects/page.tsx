@@ -20,8 +20,8 @@ function toShowcaseItem(project: (typeof siteConfig.projects)[number]): Showcase
   const demoUrl = project.links?.demo || project.liveUrl;
   const repoUrl = project.links?.repo || project.githubUrl;
   const clip = project.heroClip ?? {
-    mp4: project.videoUrl ?? "",
-    poster: project.videoPoster ?? project.image,
+    mp4: "",
+    poster: project.image,
     caption: project.tagline,
   };
 

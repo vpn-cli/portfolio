@@ -29,9 +29,9 @@ function toCard(project: (typeof siteConfig.projects)[number]): Card {
     lead: PROJECT_WORK_META[project.slug]?.lead ?? project.tagline,
     role: project.role,
     media: {
-      mp4: clip?.mp4 ?? project.videoUrl ?? "",
+      mp4: clip?.mp4 ?? "",
       webm: clip?.webm,
-      poster: clip?.poster ?? project.videoPoster ?? project.image,
+      poster: clip?.poster ?? project.image,
     },
     diagram: DIAGRAMS.has(project.slug),
   };

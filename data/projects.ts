@@ -197,8 +197,6 @@ export interface CaseStudy {
   tryItSteps: string[];
   // Legacy / fallback compat fields
   image: string;
-  videoUrl?: string;
-  videoPoster?: string;
   githubUrl?: string;
   liveUrl?: string;
 }
@@ -730,8 +728,6 @@ const normalizedKey = buildCopilotCacheKey(prompt, currentComponents);`,
       "Submit a dashboard or CRUD prompt and inspect the validated JSON AST mounted live with zero eval().",
     ],
     image: "/projects/appforge.jpg",
-    videoUrl: "/videos/appforge/brag.mp4",
-    videoPoster: "/videos/appforge/brag.jpg",
     githubUrl: "https://github.com/vpn-cli/appforge",
     liveUrl: "https://appforge-studios.vercel.app",
   },
@@ -1252,8 +1248,6 @@ if (activeClientReplaysCount >= maxConcurrentClientReplays) {
       "Watch Window 2 update score, commentary, and reactions instantaneously without refreshing.",
     ],
     image: "/projects/sockets.jpg",
-    videoUrl: "/videos/sockets/brag.mp4",
-    videoPoster: "/videos/sockets/brag.jpg",
     githubUrl: "https://github.com/vpn-cli/sportz",
     liveUrl: "https://sportz-rho.vercel.app",
   },
