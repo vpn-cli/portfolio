@@ -4,6 +4,14 @@ import { SITE_URL } from "./site-url";
 export type Project = CaseStudy;
 export type { CaseStudy };
 
+// The order of the projects on every page, first to last. The narrator tells them in the same order:
+// change PROJECTS and the `next` links in content/story.ts with it. A project not named here comes last.
+const PROJECT_ORDER = ["stream-mart", "appforge", "woodnote", "sockets"];
+const placeOf = (slug: string) => {
+  const place = PROJECT_ORDER.indexOf(slug);
+  return place < 0 ? PROJECT_ORDER.length : place;
+};
+
 export interface ProjectDecision {
   title: string;
   description: string;
@@ -97,7 +105,7 @@ export const siteConfig = {
   ],
 
   // === PROJECTS & CASE STUDIES ===
-  projects: projects as Project[],
+  projects: [...(projects as Project[])].sort((a, b) => placeOf(a.slug) - placeOf(b.slug)),
 
   // === EXPERIENCE ===
   experience: [

@@ -207,22 +207,6 @@ const PROJECTS: StoryChapter[] = [
     lines: [{ text: "Four projects, four kinds of trouble. Scroll, and I’ll tell you each one. Try to keep up." }],
   },
   {
-    id: "appforge",
-    target: "#appforge",
-    lines: [
-      { text: "AppForge turns a sentence into a working screen. The catch is that AI makes things up. I would never." },
-      { text: "So every piece is checked against strict rules before it gets drawn." },
-    ],
-  },
-  {
-    id: "sportz",
-    target: "#sockets",
-    lines: [
-      { text: "Sportz is a live score feed. For the big test, two servers sent 625,000 updates to 5,000 connections." },
-      { text: "Not one went missing. I counted. Fine, the test counted." },
-    ],
-  },
-  {
     id: "streammart",
     target: "#stream-mart",
     lines: [
@@ -231,11 +215,27 @@ const PROJECTS: StoryChapter[] = [
     ],
   },
   {
+    id: "appforge",
+    target: "#appforge",
+    lines: [
+      { text: "AppForge turns a sentence into a working screen. The catch is that AI makes things up. I would never." },
+      { text: "So every piece is checked against strict rules before it gets drawn." },
+    ],
+  },
+  {
     id: "woodnote",
     target: "#woodnote",
     lines: [
       { text: "woodnote is the sounds this site makes, packed up so any site can have them. 39 sounds, and not one audio file." },
       { text: "They all play in one key, so no two ever clash. I tried to sing along. We don’t talk about it.", blush: true },
+    ],
+  },
+  {
+    id: "sportz",
+    target: "#sockets",
+    lines: [
+      { text: "Sportz is a live score feed. For the big test, two servers sent 625,000 updates to 5,000 connections." },
+      { text: "Not one went missing. I counted. Fine, the test counted." },
     ],
   },
   {
@@ -257,19 +257,19 @@ const PROJECTS: StoryChapter[] = [
 const CASE_STUDY_OPENINGS: Record<string, { opening: string; next: { href: string; label: string } }> = {
   appforge: {
     opening: "Get comfortable. This is the long version of AppForge: how an AI that makes things up learned to follow rules.",
-    next: { href: "/work/sockets", label: "Next story: Sportz" },
+    next: { href: "/work/woodnote", label: "Next story: woodnote" },
   },
   sockets: {
     opening: "This is the long version of Sportz: how two servers learned to act like one. It took some convincing.",
-    next: { href: "/work/stream-mart", label: "Next story: StreamMart" },
+    next: { href: "/about", label: "Meet Vipin" },
   },
   "stream-mart": {
     opening: "This is the long version of StreamMart: how a checkout keeps working when Kafka doesn’t. Yes, that’s allowed.",
-    next: { href: "/work/woodnote", label: "Next story: woodnote" },
+    next: { href: "/work/appforge", label: "Next story: AppForge" },
   },
   woodnote: {
     opening: "This is the long version of woodnote: how the sounds on this site moved out and got a place of their own on npm. They grow up so fast.",
-    next: { href: "/about", label: "Meet Vipin" },
+    next: { href: "/work/sockets", label: "Next story: Sportz" },
   },
 };
 

@@ -67,8 +67,8 @@ export default function ProjectsPage() {
             data-reveal-order="2.5"
             className="mt-8 max-w-[52ch] text-[18px] sm:text-[20px] leading-[1.5] text-[var(--text-primary)]"
           >
-            Four projects: an AI app builder, a live sports engine, an event-driven store, and the sounds this site
-            makes, as an npm package. Each one links to a case study that shows where every number came from.
+            Four projects: an event-driven store, an AI app builder, an npm package of the sounds this site makes, and
+            a live sports engine. Each one links to a case study that shows where every number came from.
           </p>
           {/* Down this page to each project, not to its case study: every button wears its project's colours. */}
           <nav data-reveal data-reveal-order="3" aria-label="Jump to a project" className="project-jumps mt-10 flex flex-wrap gap-2.5 sm:gap-3">
