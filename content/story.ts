@@ -103,7 +103,7 @@ const HOME: StoryChapter[] = [
     lines: [
       { text: "Every story needs some trouble. Vipin went and found four." },
       {
-        text: "An AI that made things up, scores that couldn’t go missing, a checkout that had to work with Kafka switched off, and sounds that all had to share one key. Relaxing.",
+        text: "A checkout that had to work with Kafka switched off, an AI that made things up, sounds that all had to share one key, and scores that couldn’t go missing. Relaxing.",
       },
     ],
   },
