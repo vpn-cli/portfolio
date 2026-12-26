@@ -47,23 +47,23 @@ Each featured project includes an in-depth case study analyzing real production 
 - **Architecture:** Implements the **Transactional Outbox Pattern** with **Apache Kafka** and **PostgreSQL**. Atomically commits order states and outbox events in a single SQL transaction; a dedicated relay worker continuously polls and reliably dispatches events to partitioned Kafka topics.
 - **Tech Stack:** Node.js, Express, Apache Kafka, PostgreSQL, Docker, JWT Authentication.
 
-### 2. [Sportz Sockets Engine](https://github.com/vpn-cli/sockets) — Real-Time Match Broadcasting Hub
-> **Category:** Real-Time Networking & Distributed State · [Live App](https://sportz-rho.vercel.app) · [Read Case Study](https://vipin-kaushik.vercel.app/work/sockets) · [GitHub](https://github.com/vpn-cli/sockets)
-- **Problem Solved:** Eliminates client polling overhead for live sports scores by maintaining stateful persistent WebSocket connections with topic-based fanout.
-- **Architecture:** High-throughput `ws` gateway with partitioned match room subscriptions. Scores are ingested via authenticated REST webhooks, persisted to PostgreSQL via Drizzle ORM, and broadcasted to subscriber clusters in $O(k)$ time. Shielded against scraping and abuse via **Arcjet** rate limiting.
-- **Tech Stack:** Node.js, TypeScript, WebSockets (`ws`), Drizzle ORM, PostgreSQL, Arcjet, React.
-
-### 3. [AppForge](https://github.com/vpn-cli/appforge) — Generative AI Application Engine
+### 2. [AppForge](https://github.com/vpn-cli/appforge) — Generative AI Application Engine
 > **Category:** Generative AI & Developer Tools · [Live App](https://appforge-studios.vercel.app) · [Read Case Study](https://vipin-kaushik.vercel.app/work/appforge) · [GitHub](https://github.com/vpn-cli/appforge)
 - **Problem Solved:** Generates executable UI components and schemas from natural language while strictly eliminating arbitrary `eval()` and client-side code injection vulnerabilities.
 - **Architecture:** Streams prompt tokens through **Groq LPU (Llama-3.3-70B)** directly into structured JSON Abstract Syntax Tree (AST) definitions. Validates AST nodes against strict **Zod** boundary schemas before mounting nodes onto a constrained, pre-compiled React component registry.
 - **Tech Stack:** Next.js 15, TypeScript, Groq LPU, Llama-3.3-70B, Zod, Upstash Redis, Upstash Kafka, Supabase, Tailwind CSS.
 
-### 4. [woodnote](https://github.com/vpn-cli/woodnote) — Interface Sounds as an npm Package
+### 3. [woodnote](https://github.com/vpn-cli/woodnote) — Interface Sounds as an npm Package
 > **Category:** Open Source & Web Audio · [Live Demo](https://vpn-cli.github.io/woodnote/) · [Read Case Study](https://vipin-kaushik.vercel.app/work/woodnote) · [GitHub](https://github.com/vpn-cli/woodnote)
 - **Problem Solved:** This site's interface sounds lived in its own source, so no other project could use them.
 - **Architecture:** `attachSounds()` picks a sound for each press from the control's role and ARIA state. Every tuned sound takes its notes from one pentatonic scale and is made with the **Web Audio API** as it plays: 39 sounds, four kits, no audio files, no dependencies. This portfolio imports it.
 - **Tech Stack:** TypeScript, Web Audio API, Node.js test runner, Playwright, GitHub Actions, npm trusted publishing.
+
+### 4. [Sportz Sockets Engine](https://github.com/vpn-cli/sockets) — Real-Time Match Broadcasting Hub
+> **Category:** Real-Time Networking & Distributed State · [Live App](https://sportz-rho.vercel.app) · [Read Case Study](https://vipin-kaushik.vercel.app/work/sockets) · [GitHub](https://github.com/vpn-cli/sockets)
+- **Problem Solved:** Eliminates client polling overhead for live sports scores by maintaining stateful persistent WebSocket connections with topic-based fanout.
+- **Architecture:** High-throughput `ws` gateway with partitioned match room subscriptions. Scores are ingested via authenticated REST webhooks, persisted to PostgreSQL via Drizzle ORM, and broadcasted to subscriber clusters in $O(k)$ time. Shielded against scraping and abuse via **Arcjet** rate limiting.
+- **Tech Stack:** Node.js, TypeScript, WebSockets (`ws`), Drizzle ORM, PostgreSQL, Arcjet, React.
 
 ---
 
@@ -115,8 +115,8 @@ One project stands apart from the four above. It has no brief and no client, and
 ### 3. Interactive Systems Workbench (`app/about/page.tsx` & `components/about/`)
 - Embedded telemetry simulators allowing visitors to test and inspect backend mechanics directly in the browser:
   - **Kafka Outbox:** Visualizes ACID database commits, Debezium CDC polling, topic partitioning, and consumer acknowledgments.
-  - **WebSocket Gateway:** Demonstrates client connection upgrade handshakes, Arcjet rate limiting, room subscriptions, and broadcast fanout.
   - **AST Parser:** Visualizes streaming prompt ingestion, Zod schema validation, and safe component tree compilation.
+  - **WebSocket Gateway:** Demonstrates client connection upgrade handshakes, Arcjet rate limiting, room subscriptions, and broadcast fanout.
 
 ### 4. Cinematic Motion Choreography & Transitions
 - **Character & Line Masking:** SplitText typography reveals using custom `"apple-spring"` bezier easing (`cubic-bezier(0.16, 1, 0.3, 1)`).
@@ -137,7 +137,7 @@ portfolio/
 │   ├── about/                  # About page: IIT KGP, experience, interactive workbench
 │   ├── api/                    # API routes (Arcjet defense, telemetry, pats-regions)
 │   ├── projects/               # Project listing & filter views
-│   ├── work/[slug]/            # Deep-dive case studies (StreamMart, Sportz, AppForge, woodnote)
+│   ├── work/[slug]/            # Deep-dive case studies (StreamMart, AppForge, woodnote, Sportz)
 │   ├── work/punkrose/          # The design case study of punkrose (made for fun)
 │   ├── globals.css             # Tailwind CSS v4 design tokens & locked film-grain
 │   └── layout.tsx              # Root layout with providers, fonts, and metadata
