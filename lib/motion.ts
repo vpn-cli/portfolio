@@ -36,28 +36,3 @@ export const MOTION = {
     linear: "none",
   },
 };
-
-/**
- * Executes animation callback strictly within matchMedia reduced-motion condition.
- */
-export function withReducedMotionCheck(
-  activeAnimation: (mm: gsap.MatchMedia) => void,
-  reducedAnimation?: (mm: gsap.MatchMedia) => void
-) {
-  if (typeof window === "undefined") return;
-  registerGSAPPlugins();
-
-  const mm = gsap.matchMedia();
-  mm.add("(prefers-reduced-motion: no-preference)", () => {
-    activeAnimation(mm);
-  });
-
-  if (reducedAnimation) {
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      reducedAnimation(mm);
-    });
-  }
-
-  return mm;
-}
-

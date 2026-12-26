@@ -6,8 +6,6 @@ import type { AvatarId } from "./recs-shared";
 export const DURATIONS = [15, 30] as const;
 export type Duration = (typeof DURATIONS)[number];
 
-export const isDuration = (value: unknown): value is Duration => value === 15 || value === 30;
-
 // A word can be over-typed, but not without end.
 export const MAX_EXTRA = 8;
 

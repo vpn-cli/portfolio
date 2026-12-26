@@ -9,8 +9,6 @@ import { join } from "node:path";
 
 const OG = join(process.cwd(), "lib", "og");
 
-export const OG_SIZE = { width: 1200, height: 630 };
-
 export async function ogFonts() {
   const read = (file: string) => readFile(join(OG, "fonts", file));
   const [regular, medium, semibold, bold, hand] = await Promise.all([

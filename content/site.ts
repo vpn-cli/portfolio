@@ -12,31 +12,6 @@ const placeOf = (slug: string) => {
   return place < 0 ? PROJECT_ORDER.length : place;
 };
 
-export interface ProjectDecision {
-  title: string;
-  description: string;
-}
-
-export interface ProjectArchitectureStep {
-  id: string;
-  label: string;
-  role: string;
-  tech: string;
-}
-
-export interface ProjectMetricResult {
-  value: string;
-  label: string;
-  source: string;
-}
-
-export interface ProjectCodeSnippet {
-  filename: string;
-  language: string;
-  code: string;
-  explanation?: string;
-}
-
 export interface Experience {
   period: string;
   role: string;

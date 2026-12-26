@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <main className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-4">
-      {/* 404 Bento Card (Exact Match to references/Screenshot 2026-10-31 210323.png) */}
+      {/* 404 card */}
       <div className="w-full max-w-lg rounded-[32px] bento-surface p-10 sm:p-14 text-center shadow-2xl flex flex-col items-center justify-center">
         <h1 className="text-8xl sm:text-9xl font-bold font-display text-[var(--text-primary)] tracking-tight mb-6">
           404
