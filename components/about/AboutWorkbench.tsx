@@ -181,25 +181,13 @@ const EMITTED: Record<SystemsSubTab, Omit<StreamLog, "id">[]> = {
   ],
 };
 
-const SUB_TABS: SystemsSubTab[] = ["kafka", "sockets", "ast"];
+const SUB_TABS: SystemsSubTab[] = ["kafka", "ast", "sockets"];
 
 // One hop from a station to the next, and how long the last one stays lit.
 const HOP_MS = 360;
 const SETTLE_MS = 520;
 
 const TRADE_OFFS = [
-  {
-    theme: "sockets",
-    project: "Sportz",
-    title: "Rooms in memory",
-    body: (
-      <>
-        Sportz keeps per-instance rooms in a{" "}
-        <code className="about-code">Map&lt;matchId, Set&lt;WebSocket&gt;&gt;</code> and syncs across nodes
-        over Redis 7 Pub/Sub with a 500-seq dedupe ring.
-      </>
-    ),
-  },
   {
     theme: "stream-mart",
     project: "StreamMart",
@@ -220,6 +208,18 @@ const TRADE_OFFS = [
       <>
         AppForge checks model output against strict per-component Zod schemas before mounting registered
         React primitives. It never calls eval().
+      </>
+    ),
+  },
+  {
+    theme: "sockets",
+    project: "Sportz",
+    title: "Rooms in memory",
+    body: (
+      <>
+        Sportz keeps per-instance rooms in a{" "}
+        <code className="about-code">Map&lt;matchId, Set&lt;WebSocket&gt;&gt;</code> and syncs across nodes
+        over Redis 7 Pub/Sub with a 500-seq dedupe ring.
       </>
     ),
   },
